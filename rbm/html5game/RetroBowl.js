@@ -60673,8 +60673,14 @@ function _EM(_dm, _em) {
 									}
 									;_HM._KM = _IM(_HM, _dm, true);
 									_HM._LM = _JM(_HM, _dm);
-									_HM._Hr = _6n(_5n(_HM._7q, "uid"));
-									if (yyfequal(_Jm(_dm, _em, 100035)._qA, true)) {
+									if(campus){
+ for(let i=0;i<_1n(_HM._CC);i++){
+ const team=_4n(_HM._CC,i)
+ if(Number(_5n(team,"uid"))===0){_HM._7q=team;break}
+ }
+}
+_HM._Hr = _6n(_5n(_HM._7q, "uid"));
+									if (campus||yyfequal(_Jm(_dm, _em, 100035)._qA, true)) {
 											{
 													_Nm(_HM, _dm, "Choosing fave team!");
 													_HM._Er = _6n(_5n(_HM._7q, "uid"));
@@ -81884,7 +81890,7 @@ function _rv1(_dm, _em) {
 	(_dm._sv1 = _um(_dm, _tv1));
 }
 function _tv1(_dm, _em) {
- if(proBall?.pro?.role===4&&proBall.pro.hero&&proBall._qA===3&&_dm._K71&&proBall.pro.hero!==_dm)return false;
+ if(proBall?.pro?.role===4&&proBall.pro.target&&proBall._qA===3&&_dm._K71&&proBall.pro.target!==_dm)return false;
 	{
 			if (yyfgreater(_dm._S71, 20)) {
 					return false
@@ -87304,6 +87310,7 @@ function _v11(_dm, _em, _mm) {
 			}
 			;_Mg1(yyfplus("Down = ", _Mm(_Om(_dm._Oo))));
 			_Mg1(yyfplus("Scrimmage = ", _Mm(_Om(_dm._r11))));
+ if(!_Jm(_dm,_em,92)._LF)rbPenalty(_dm);
 			_dm._Vg1 = yyfplus(1300, _Mm(yyftime(yyftime(_Mm(_dm._r11), 20), _Mm(_dm._uW))));
 			_dm._Wg1 = yyfplus(_Mm(_dm._Vg1), _Mm(yyftime(yyftime(_Mm(_dm._ky), 20), _Mm(_dm._uW))));
 			_dm._Xg1 = 276;
@@ -91927,6 +91934,7 @@ function _UJ1(_dm, _em) {
 	(_dm._VJ1 = _um(_dm, _Rv1));
 }
 function _Rv1(_dm, _em, _mm) {
+ if(_mm===12)rbSafety();
 	{
 			{
 					var _WJ1 = _Qm(107);
@@ -92349,7 +92357,7 @@ function _xK1(_dm, _em) {
 			var rbTO=[null,null], rbList=_Qm(99);
 for(var rbId in rbList){if(rbList.hasOwnProperty(rbId)){var rbObj=rbList[rbId];rbTO[rbObj._No]=Number(rbObj._q11)}}
 var rbShow=yyfnotequal(_dm._3C,13);
-window.RBMlive=_dm._qA===2;window.RBMdialog=!!_2a1(29)||_dm._Oo===6;
+window.rbSpot=_dm._qA===2&&!_dm._Lo&&_dm._Oo<=4?Math.max(-49,Math.min(49,Math.round(_dm._r11))):null;window.RBMlive=_dm._qA===2;window.RBMdialog=!!_2a1(29)||_dm._Oo===6;
 window.RBMscore(_5n(_dm._My[0],"tla"),_5n(_dm._My[1],"tla"),_Om(_dm._fE1[0]),_Om(_dm._fE1[1]),
  rbShow?_Wm(_dm,_em,"quarter_"+_Om(_dm._rV)):"",rbShow?_LK1(_dm,_em,_dm._yt1,_dm._zt1):"",
  rbShow&&(_dm._qA==2||(_dm._MK1==2&&_dm._qA==10))&&!_dm._Lo&&_dm._Oo>0&&_dm._Oo<5?_kK1(_dm,_em) :"",rbTO,Number(_dm._Mo),_dm._My.slice(0,2).map(t=>{
@@ -102495,7 +102503,7 @@ function _Iv1(_dm, _em, _mm, _nm) {
 			switch (_u12) {
 			case 0:
 					{
-							return min(yyfplus(_Mm(_5n(_mm, _nm)), _Mm(_p12(_dm, _em, _mm, _nm))), 10);
+							return min(yyfplus(_Mm(_5n(_mm, _nm)), _Mm(_p12(_dm, _em, _mm, _nm))), _5n(_mm,"rbFocus")||_5n(_mm,"rbCreated")?12:10);
 							break;
 					}
 			default:
@@ -116578,7 +116586,7 @@ function _58(_dm, _em) {
 			}
 	case 6:
 			{
-					_pO1(_dm, _em, 8);
+					rbSafety();_pO1(_dm, _em, 8);
 					break;
 			}
 	case 7:
@@ -184814,7 +184822,7 @@ function _9i5() {
 	return _Ii5 + "." + _Vo._7i5 + ".";
 }
 function _9o3(_0o3) {
-	return (_Vo._ci5 + _0o3)
+	return ((campus?"college18-"+campus.id+"-":"")+_Vo._ci5 + _0o3)
 }
 var _Lj3 = 0;
 var _Pj3 = 1;
@@ -191759,6 +191767,11 @@ function _ga3(_ba3, _Bh5) {
 	}
 }
 function _ja3(_zx5, _Ax5) {
+ if(campus&&typeof _zx5==="string"){
+ const filename=_zx5.split("/").pop().toLowerCase()
+ if(filename==="teams.txt")return campus.teams
+ if(filename==="uniforms_default.txt")return campus.uniforms
+ }
 	return __x5(_zx5, _Ax5, _Yx5)
 }
 function _0y5(_zx5, _Ax5) {

@@ -55,6 +55,14 @@ const teams={}
 for(const [code,,,color,,url] of RBMteams){
  const logo=new Image;logo.onload=()=>logos++;logo.src=url;teams[code]={color,logo}
 }
+window.loadCollegeMarks=rows=>{
+ for(const [code,,,color,,src] of rows){
+ const logo=new Image()
+ logo.onload=()=>logos++
+ logo.src=src;teams[code]={color,logo}
+ }
+ names.fill('COLLEGE FOOTBALL')
+}
 const slots={"1-DAL-PHI": "THU", "1-KC-LAC": "FRI", "1-TB-ATL": "SUN", "1-CIN-CLE": "SUN", "1-MIA-IND": "SUN", "1-CAR-JAX": "SUN", "1-LV-NE": "SUN", "1-ARI-NO": "SUN", "1-PIT-NYJ": "SUN", "1-NYG-WSH": "SUN", "1-TEN-DEN": "SUN", "1-SF-SEA": "SUN", "1-DET-GB": "SUN", "1-HOU-LAR": "SUN", "1-BAL-BUF": "SNF", "1-MIN-CHI": "MON", "2-WSH-GB": "THU", "2-CLE-BAL": "SUN", "2-JAX-CIN": "SUN", "2-NYG-DAL": "SUN", "2-CHI-DET": "SUN", "2-NE-MIA": "SUN", "2-SF-NO": "SUN", "2-BUF-NYJ": "SUN", "2-SEA-PIT": "SUN", "2-LAR-TEN": "SUN", "2-CAR-ARI": "SUN", "2-DEN-IND": "SUN", "2-PHI-KC": "SUN", "2-ATL-MIN": "SNF", "2-TB-HOU": "MON", "2-LAC-LV": "MON", "3-MIA-BUF": "THU", "3-ATL-CAR": "SUN", "3-GB-CLE": "SUN", "3-HOU-JAX": "SUN", "3-CIN-MIN": "SUN", "3-PIT-NE": "SUN", "3-LAR-PHI": "SUN", "3-NYJ-TB": "SUN", "3-IND-TEN": "SUN", "3-LV-WSH": "SUN", "3-DEN-LAC": "SUN", "3-NO-SEA": "SUN", "3-DAL-CHI": "SUN", "3-ARI-SF": "SUN", "3-KC-NYG": "SNF", "3-DET-BAL": "MON", "4-SEA-ARI": "THU", "4-MIN-PIT": "INT", "4-WSH-ATL": "SUN", "4-NO-BUF": "SUN", "4-CLE-DET": "SUN", "4-TEN-HOU": "SUN", "4-CAR-NE": "SUN", "4-LAC-NYG": "SUN", "4-PHI-TB": "SUN", "4-IND-LAR": "SUN", "4-JAX-SF": "SUN", "4-BAL-KC": "SUN", "4-CHI-LV": "SUN", "4-GB-DAL": "SNF", "4-NYJ-MIA": "MON", "4-CIN-DEN": "MON", "5-SF-LAR": "THU", "5-MIN-CLE": "INT", "5-HOU-BAL": "SUN", "5-MIA-CAR": "SUN", "5-LV-IND": "SUN", "5-NYG-NO": "SUN", "5-DAL-NYJ": "SUN", "5-DEN-PHI": "SUN", "5-TEN-ARI": "SUN", "5-TB-SEA": "SUN", "5-DET-CIN": "SUN", "5-WSH-LAC": "SUN", "5-NE-BUF": "SNF", "5-KC-JAX": "MON", "6-PHI-NYG": "THU", "6-DEN-NYJ": "INT", "6-LAR-BAL": "SUN", "6-DAL-CAR": "SUN", "6-ARI-IND": "SUN", "6-SEA-JAX": "SUN", "6-LAC-MIA": "SUN", "6-NE-NO": "SUN", "6-CLE-PIT": "SUN", "6-TEN-LV": "SUN", "6-CIN-GB": "SUN", "6-SF-TB": "SUN", "6-DET-KC": "SNF", "6-BUF-ATL": "MON", "6-CHI-WSH": "MON", "7-PIT-CIN": "THU", "7-LAR-JAX": "INT", "7-NO-CHI": "SUN", "7-MIA-CLE": "SUN", "7-LV-KC": "SUN", "7-PHI-MIN": "SUN", "7-CAR-NYJ": "SUN", "7-NE-TEN": "SUN", "7-NYG-DEN": "SUN", "7-IND-LAC": "SUN", "7-GB-ARI": "SUN", "7-WSH-DAL": "SUN", "7-ATL-SF": "SNF", "7-TB-DET": "MON", "7-HOU-SEA": "MON", "8-MIN-LAC": "THU", "8-MIA-ATL": "SUN", "8-CHI-BAL": "SUN", "8-BUF-CAR": "SUN", "8-NYJ-CIN": "SUN", "8-SF-HOU": "SUN", "8-CLE-NE": "SUN", "8-NYG-PHI": "SUN", "8-TB-NO": "SUN", "8-DAL-DEN": "SUN", "8-TEN-IND": "SUN", "8-GB-PIT": "SNF", "8-WSH-KC": "MON", "9-BAL-MIA": "THU", "9-CHI-CIN": "SUN", "9-MIN-DET": "SUN", "9-CAR-GB": "SUN", "9-DEN-HOU": "SUN", "9-ATL-NE": "SUN", "9-SF-NYG": "SUN", "9-IND-PIT": "SUN", "9-LAC-TEN": "SUN", "9-NO-LAR": "SUN", "9-JAX-LV": "SUN", "9-KC-BUF": "SUN", "9-SEA-WSH": "SNF", "9-ARI-DAL": "MON", "10-LV-DEN": "THU", "10-ATL-IND": "INT", "10-NO-CAR": "SUN", "10-NYG-CHI": "SUN", "10-JAX-HOU": "SUN", "10-BUF-MIA": "SUN", "10-BAL-MIN": "SUN", "10-CLE-NYJ": "SUN", "10-NE-TB": "SUN", "10-ARI-SEA": "SUN", "10-LAR-SF": "SUN", "10-DET-WSH": "SUN", "10-PIT-LAC": "SNF", "10-PHI-GB": "MON", "11-NYJ-NE": "THU", "11-WSH-MIA": "INT", "11-CAR-ATL": "SUN", "11-TB-BUF": "SUN", "11-LAC-JAX": "SUN", "11-CHI-MIN": "SUN", "11-GB-NYG": "SUN", "11-CIN-PIT": "SUN", "11-HOU-TEN": "SUN", "11-SF-ARI": "SUN", "11-SEA-LAR": "SUN", "11-BAL-CLE": "SUN", "11-KC-DEN": "SUN", "11-DET-PHI": "SNF", "11-DAL-LV": "MON", "12-BUF-HOU": "THU", "12-NYJ-BAL": "SUN", "12-PIT-CHI": "SUN", "12-NE-CIN": "SUN", "12-NYG-DET": "SUN", "12-MIN-GB": "SUN", "12-IND-KC": "SUN", "12-SEA-TEN": "SUN", "12-JAX-ARI": "SUN", "12-CLE-LV": "SUN", "12-PHI-DAL": "SUN", "12-ATL-NO": "SUN", "12-TB-LAR": "SNF", "12-CAR-SF": "MON", "13-GB-DET": "SUN", "13-KC-DAL": "SUN", "13-CIN-BAL": "THU", "13-CHI-PHI": "FRI", "13-LAR-CAR": "SUN", "13-SF-CLE": "SUN", "13-HOU-IND": "SUN", "13-NO-MIA": "SUN", "13-ATL-NYJ": "SUN", "13-ARI-TB": "SUN", "13-JAX-TEN": "SUN", "13-MIN-SEA": "SUN", "13-LV-LAC": "SUN", "13-BUF-PIT": "SUN", "13-DEN-WSH": "SNF", "13-NYG-NE": "MON", "14-DAL-DET": "THU", "14-SEA-ATL": "SUN", "14-PIT-BAL": "SUN", "14-CIN-BUF": "SUN", "14-TEN-CLE": "SUN", "14-IND-JAX": "SUN", "14-WSH-MIN": "SUN", "14-MIA-NYJ": "SUN", "14-NO-TB": "SUN", "14-DEN-LV": "SUN", "14-LAR-ARI": "SUN", "14-CHI-GB": "SUN", "14-HOU-KC": "SNF", "14-PHI-LAC": "MON", "15-ATL-TB": "THU", "15-CLE-CHI": "SUN", "15-BAL-CIN": "SUN", "15-ARI-HOU": "SUN", "15-NYJ-JAX": "SUN", "15-LAC-KC": "SUN", "15-BUF-NE": "SUN", "15-WSH-NYG": "SUN", "15-LV-PHI": "SUN", "15-GB-DEN": "SUN", "15-DET-LAR": "SUN", "15-CAR-NO": "SUN", "15-IND-SEA": "SUN", "15-TEN-SF": "SUN", "15-MIN-DAL": "SNF", "15-MIA-PIT": "MON", "16-LAR-SEA": "THU", "16-PHI-WSH": "SAT", "16-GB-CHI": "SAT", "16-TB-CAR": "SUN", "16-BUF-CLE": "SUN", "16-LAC-DAL": "SUN", "16-CIN-MIA": "SUN", "16-NYJ-NO": "SUN", "16-MIN-NYG": "SUN", "16-KC-TEN": "SUN", "16-ATL-ARI": "SUN", "16-JAX-DEN": "SUN", "16-PIT-DET": "SUN", "16-LV-HOU": "SUN", "16-NE-BAL": "SNF", "16-SF-IND": "MON", "17-DAL-WSH": "SUN", "17-DET-MIN": "SUN", "17-DEN-KC": "THU", "17-HOU-LAC": "SAT", "17-BAL-GB": "SAT", "17-SEA-CAR": "SUN", "17-ARI-CIN": "SUN", "17-PIT-CLE": "SUN", "17-JAX-IND": "SUN", "17-TB-MIA": "SUN", "17-NE-NYJ": "SUN", "17-NO-TEN": "SUN", "17-NYG-LV": "SUN", "17-PHI-BUF": "SUN", "17-CHI-SF": "SNF", "17-LAR-ATL": "MON", "18-CAR-TB": "SAT", "18-SEA-SF": "SAT", "18-NO-ATL": "SUN", "18-CLE-CIN": "SUN", "18-IND-HOU": "SUN", "18-TEN-JAX": "SUN", "18-GB-MIN": "SUN", "18-DAL-NYG": "SUN", "18-NYJ-BUF": "SUN", "18-DET-CHI": "SUN", "18-LAC-DEN": "SUN", "18-ARI-LAR": "SUN", "18-KC-LV": "SUN", "18-MIA-NE": "SUN", "18-WSH-PHI": "SUN", "18-BAL-PIT": "SNF"}
 const normalize=s=>({WAS:'WSH',JAC:'JAX'})[s]||s
 let gameWeek=0,fixture='',automatic=0,slot='',art
@@ -172,6 +180,22 @@ function type(t,x,y,size,f='#fff',max=150,italic=false,face=['BC','Barlow','Teko
  c.fillText(t,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);c.restore()
 }
 function poly(points,color){c.fillStyle=color;c.beginPath();for(const [x,y] of points)c.lineTo(x,y);c.closePath();c.fill()}
+function bulletin(notice){
+ const safety=notice.label==='SAFETY',color=safety?'#78eaff':'#ffda22'
+ c.clearRect(0,-24,800,124)
+ const g=c.createLinearGradient(0,0,0,78)
+ g.addColorStop(0,'#293348');g.addColorStop(1,'#060c16')
+ poly([[45,3],[755,3],[729,78],[71,78]],g)
+ poly([[45,3],[220,3],[194,78],[71,78]],color)
+ box(46,1,708,3,color)
+ type(safety?'+2':'FLAG',133,40,37,'#080f18',128,true,'Barlow')
+ type(notice.label,470,27,32,'white',461,true,'BC')
+ type(notice.detail,465,60,21,color,405,false,'Barlow')
+ for(let i=0;i<3;i++){
+ const x=699+i*10
+ poly([[x,16],[x+6,16],[x-11,65],[x-17,65]],color)
+ }
+}
 function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.clearRect(0,-24,800,124)
  const accent=['#ebc477','#66bdff','#ffd54d','#ff474a','#35dcff','#50abff','#ff4b57','#ffca34','#fed486'][n]
@@ -243,6 +267,58 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type(period,x-w*.29,y,size*.77,'#e7ebf2',w*.37)
  box(x-w*.06,y-10,1,20,'#ffffff50')
  type(clock,x+w*.21,y,size,urgent,w*.48,false,'BC')
+ }
+ if(campus){
+ c.clearRect(0,-24,800,124)
+ const variant=(Number(gameWeek)+Number(campus.id))%3
+ const tint=['#ffbf29','#71d6ff','#ff5346'][variant]
+ const network=['SATURDAY PRIME','CAMPUS LIVE','COLLEGE GAMEDAY'][variant]
+
+ if(variant===2){
+ box(12,12,776,66,'#fafafa')
+ team(0,14,236,14,62);team(1,252,236,14,62)
+ box(490,14,296,62,'#131b2c')
+ timer(561,45,135,26)
+ poly([[635,14],[786,14],[786,76],[617,76]],tint)
+ type(detail||possession,706,45,21,'white',142,true,'BC')
+ box(12,-13,260,25,'#101829')
+ type(network+'   /   WK '+gameWeek,142,0,15,'white',250,true,'Barlow')
+ }else if(variant===1){
+ box(0,-20,465,114,'#090f22',6)
+ team(0,4,252,-16,52);team(1,4,252,38,52)
+ box(256,-16,5,106,tint);type(network,356,-1,16,tint,172)
+ timer(358,29,173,32)
+ box(264,51,195,38,tint);type(detail||possession,361,70,21,dark,186)
+ }else{
+ box(4,2,792,76,'#0b1020',variant?0:9)
+ box(4,2,792,4,tint)
+ team(0,8,268,7,65);team(1,524,268,7,65,true)
+ type(network,400,21,19,tint,232,true,'Barlow')
+ timer(400,52,206,32)
+ poly([[247,73],[553,73],[536,99],[264,99]],tint)
+ type(detail||possession,400,86,19,dark,262,false,'Barlow')
+ box(14,-20,166,22,'#0b1020')
+ type('WEEK '+gameWeek+'   /   CFB',97,-9,15,'white',153)
+ }
+ return
+ }
+ if(!scoring&&!window.RBMweather&&[1,2,3].includes(n)){
+ const offset=n===2?-22:0
+ const spot=window.rbSpot
+ const red=spot!=null&&spot>=30
+ const stripe=red?'#ff4545':accent
+ const start=n===2?149:5,end=n===2?651:795
+ box(start,offset,end-start,23,'#0b1424')
+ poly([[start,offset],[start+105,offset],[start+96,offset+23],[start,offset+23]],stripe)
+ type(tag,start+50,offset+11,15,dark,88,false,'Barlow')
+ type(red?'RED ZONE':titles[n].toUpperCase(),(start+end)/2,offset+11,16,red?stripe:'white',218,true,'Barlow')
+ const yard=spot==null?'LIVE':spot===0?'MIDFIELD':(spot<0?'OWN ':'OPP ')+(50-Math.abs(spot))
+ type(yard,end-55,offset+11,16,'white',93,false,'BC')
+ if(spot!=null){
+ const left=start+114,w=end-start-228
+ box(left,offset+20,w,3,'#ffffff27')
+ box(left+w*(spot+50)/100-4,offset+18,8,5,stripe)
+ }
  }
  if(n===0){
  box(36,4,728,63,'#a9afb7',32)
@@ -394,7 +470,7 @@ window.RBMscore=(...args)=>{
  if(previous&&now-stamp<2000&&args[0]===previous[0]&&args[1]===previous[1]){
  for(let i=0;i<2;i++){
  const points=Number(args[i+2])-Number(previous[i+2])
- const event=({1:'EXTRA POINT',2:'TWO POINTS',3:'FIELD GOAL',6:'TOUCHDOWN',7:'TOUCHDOWN',8:'TOUCHDOWN'})[points]
+ const event=points===2&&window.rbNotice?.label==='SAFETY'&&rbNotice.end>now?'SAFETY':({1:'EXTRA POINT',2:'TWO POINTS',3:'FIELD GOAL',6:'TOUCHDOWN',7:'TOUCHDOWN',8:'TOUCHDOWN'})[points]
  if(points>=6&&points<=8){
  const teamCode=normalize(String(args[i]).replaceAll('.',''))
  if(pending!==teamCode){tdAt=now;tdTeam=teamCode;scorer=''}
@@ -418,8 +494,8 @@ window.RBMpresent=()=>{
  const now=performance.now()
  tex.classList.toggle('high',!!window.RBMdialog)
  if(window.rbReplayActive)frame[6]='INSTANT REPLAY'
- const age=performance.now()-tdAt,anim=age<2150&&!reducedMotion.matches;const id=JSON.stringify([n,logos,window.RBMweather,frame,anim?Math.floor(age/16):-1]),dirty=key!==id
- if(dirty){paint(frame);if(anim)celebrate(age)}
+ const notice=window.rbNotice?.end>now?rbNotice:null;const age=performance.now()-tdAt,anim=age<2150&&!reducedMotion.matches;const id=JSON.stringify([n,logos,notice,window.rbSpot,window.RBMweather,frame,anim?Math.floor(age/16):-1]),dirty=key!==id
+ if(dirty){paint(frame);if(anim)celebrate(age);else if(notice)bulletin(notice)}
  frame=null
  key=id
 }

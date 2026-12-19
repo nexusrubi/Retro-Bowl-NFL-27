@@ -167,3 +167,17 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 #locker header{padding:.55em 1.3em}
 #locker header button{padding:.6em .8em}
 }
+#choices #openPro,#choices #college{height:6cqw;font-size:1.3cqw}
+#choices #college{background:#ab203a;box-shadow:inset 0 -.45cqw #680b23}
+#collegePicker{font:clamp(9px,1.6vh,16px)/1.6 ProPixel;background:#092961;border:3px solid white;box-sizing:border-box;max-height:90dvh}
+#collegePicker main{height:48dvh;display:grid;gap:6px;margin-top:10px}
+#collegePicker button,#collegePicker input{font:inherit;background:#204cb1;padding:.9em;border:2px solid white}
+#collegePicker input{width:100%;box-sizing:border-box;background:#071c43}
+#collegePicker main button{text-align:left;border-left-width:1.2em}
+#collegePicker button:hover{background:#3269ed}
+@media(max-aspect-ratio:1/1){#choices #openPro,#choices #college{height:12cqw;font-size:2.7cqw}}
+#path #bonus{float:right;font-size:.62em;color:#ffe72e}
+#path main:has(#bonus)>button{font-size:.85em}
+#path main:has(#bonus) h2{min-height:1.8em;line-height:1.7}
+#path main:has(#bonus) p{margin:.32em 0}
+#path main:has(#bonus) h2,#path main:has(#bonus) section{margin:.22em 0}

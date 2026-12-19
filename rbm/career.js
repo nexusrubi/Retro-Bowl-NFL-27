@@ -8,7 +8,7 @@ function rbPath(p,prefix='career_'){
  const pos=Number(_5n(p,'position')),stat=k=>Number(_5n(p,prefix+k))||0
  const [label,value,step]=pos===10?['Field goals',stat('complete'),6]:
  pos>=6?['Tackles',stat('tackles'),25]:pos===5?['Games',stat('games'),5]:
- ['Total yards',stat('yards')+stat('rush_yards'),pos===1?1000:400]
+ ['Total yards',stat('yards')+stat('rush_yards'),pos===1?500:180]
  return {label,value,step,games:stat('games'),level:Math.floor(Math.max(0,value)/step)}
 }
 function rbTrain(p){
@@ -17,7 +17,11 @@ function rbTrain(p){
  if(level<=old)return
  _yn(p,'rbLevel',level)
  const k=_5n(p,'rbDrill')
- _yn(p,k,Math.min(_5n(p,'max_'+k),Number(_5n(p,k))+level-old))
+ if(!['skill','strength','speed','stamina'].includes(k))return
+ const v=Number(_5n(p,k))+level-old
+ _yn(p,'max_'+k,12)
+ _yn(p,k,Math.min(12,v))
+ if(v>12)_yn(p,'rbBank',(Number(_5n(p,'rbBank'))||0)+v-12)
 }
 const pathPanel=document.createElement('dialog')
 pathPanel.id='path'
@@ -41,7 +45,7 @@ function openCareer(){
  const position=p=>['','QB','RB','TE','WR','OL','DL','LB','DB','DB','K'][_5n(p,'position')]||'ST'
  function builder(){
  const keys=['skill','strength','speed','stamina']
- const profiles={1:[[6,6,3,5],[10,10,7,10]],2:[[4,5,6,5],[6,9,10,9]],4:[[6,3,6,5],[10,6,10,8]]}
+ const profiles={1:[[8,8,4,6],[10,10,7,10]],2:[[5,7,8,6],[6,9,10,9]],4:[[8,4,8,6],[10,6,10,8]]}
  const slots=[1,2,4].flatMap(pos=>roster.filter(q=>Number(_5n(q,'position'))===pos))
  main.innerHTML='<section><b>CREATE PRO</b><button id="track">Play as starter</button></section><section><input placeholder="First name" maxlength="10"><input placeholder="Last name" maxlength="13"></section><section><select id="skin" aria-label="Skin tone"><option value="0">Dark</option><option value="1" selected>Medium</option><option value="2">Light</option></select><select id="slot" aria-label="Replace starter"></select></section><div id="ratings"></div><section><strong></strong><button id="start">Start career</button></section><small>One rookie per roster. Replaces the selected player. Saves with your next game save.</small>'
  const $=s=>main.querySelector(s),sel=$('#slot'),start=$('#start')
@@ -51,19 +55,19 @@ function openCareer(){
  let values,limits
  const inputs=[...main.querySelectorAll('input')]
  function valid(){
- return inputs.every(el=>/^[\p{L}' -]+$/u.test(el.value.trim())&&/\p{L}/u.test(el.value))&&values.every((v,i)=>Number.isInteger(v)&&v>=2&&v<=Math.min(7,limits[i]))&&values.reduce((a,b)=>a+b)===20
+ return inputs.every(el=>/^[\p{L}' -]+$/u.test(el.value.trim())&&/\p{L}/u.test(el.value))&&values.every((v,i)=>Number.isInteger(v)&&v>=2&&v<=9)&&values.reduce((a,b)=>a+b)===26
  }
  function draw(){
- const remaining=20-values.reduce((a,b)=>a+b)
+ const remaining=26-values.reduce((a,b)=>a+b)
  $('strong').textContent=remaining+' POINTS LEFT'
  start.disabled=!valid()
  $('#ratings').innerHTML=''
  keys.forEach((key,i)=>{
  const row=document.createElement('article')
- row.innerHTML='<b>'+(Number(_5n(+sel.value,'position'))===1?['Accuracy','Arm','Speed','Stamina'][i]:['Catching','Strength','Speed','Stamina'][i])+'</b><button>−</button><meter max="10" value="'+values[i]+'"></meter><span>'+values[i]+' / '+Math.min(7,limits[i])+'</span><button>+</button>'
+ row.innerHTML='<b>'+(Number(_5n(+sel.value,'position'))===1?['Accuracy','Arm','Speed','Stamina'][i]:['Catching','Strength','Speed','Stamina'][i])+'</b><button>−</button><meter max="12" value="'+values[i]+'"></meter><span>'+values[i]+' / '+9+'</span><button>+</button>'
  const [minus,plus]=row.querySelectorAll('button')
  minus.disabled=values[i]<=2
- plus.disabled=!remaining||values[i]>=Math.min(7,limits[i])
+ plus.disabled=!remaining||values[i]>=9
  minus.onclick=()=>{values[i]--;draw()}
  plus.onclick=()=>{values[i]++;draw()}
  $('#ratings').append(row)
@@ -107,7 +111,7 @@ function openCareer(){
  const old=+sel.value,index=roster.indexOf(old),pos=_5n(old,'position')
  const p=_X41(club,club,pos,0,2,4)
  const data={skin:Number($('#skin').value),fname:inputs[0].value.trim(),lname:inputs[1].value.trim(),age:21,teamid:club._Er,signed_year:-1,contract:2,condition:100,salary:_5n(old,'salary'),rbCreated:1,rbFocus:1,rbLevel:0,skill_points:0}
- keys.forEach((k,i)=>{data[k]=values[i];data['max_'+k]=Math.min(limits[i],values[i]+3)})
+ keys.forEach((k,i)=>{data[k]=values[i];data['max_'+k]=12})
  for(const k in data)_yn(p,k,data[k])
  for(const q of roster)_yn(q,'rbFocus',0)
  _RM(club._sp,index,p)
@@ -134,10 +138,49 @@ function openCareer(){
  row.append(btn);main.append(row)
  }
  }
+ function rewards(p){
+ main.innerHTML='<section><b>TRAINING CENTER</b><button>BACK</button></section><section><input maxlength="22" placeholder="Promo code" aria-label="Promo code"><button>REDEEM</button></section><p role="status">Codes grant training points once per player.</p><strong></strong><div></div>'
+ const [back,redeem]=main.querySelectorAll('button')
+ const input=main.querySelector('input'),status=main.querySelector('p')
+ const bank=()=>Number(_5n(p,'rbBank'))||0
+ back.onclick=()=>dashboard(p)
+ function draw(){
+ main.querySelector('strong').textContent=bank()+' POINTS AVAILABLE'
+ const list=main.querySelector('div')
+ list.replaceChildren()
+ for(const k of ['skill','strength','speed','stamina']){
+ const row=document.createElement('article'),v=Number(_5n(p,k))
+ row.innerHTML='<b>'+k+'</b><meter max="12" value="'+v+'"></meter><span>'+v+' / 12</span><button>+1</button>'
+ const plus=row.querySelector('button')
+ plus.disabled=v>=12||!bank()
+ plus.onclick=()=>{
+ if(bank()<1||_5n(p,k)>=12)return
+ _yn(p,'rbBank',bank()-1);_yn(p,'max_'+k,12);_yn(p,k,v+1);save();draw()
+ }
+ list.append(row)
+ }
+ }
+ redeem.onclick=()=>{
+ const code=input.value.trim().toUpperCase()
+ const codes={RBM27:3,PLAYMAKER:2,SATURDAY:2}
+ if(!Object.hasOwn(codes,code)){status.textContent='Code not recognized.';return}
+ if(_5n(p,'rbUsed'+code)){status.textContent='Already redeemed on this player.';return}
+ _yn(p,'rbUsed'+code,1);_yn(p,'rbBank',bank()+codes[code])
+ status.textContent='+'+codes[code]+' training points';input.value='';save();draw()
+ }
+ input.onkeydown=e=>{if(e.key==='Enter')redeem.click()}
+ draw()
+ }
  function dashboard(p){
+ for(const key of ['skill','strength','speed','stamina'])_yn(p,'max_'+key,12)
  const a=rbPath(p),s=rbPath(p,'season_'),target=(a.level+1)*a.step
  main.innerHTML='<h2></h2><strong></strong><article>Season <span>'+s.games+' GP   /   '+s.value+' '+s.label+'</span></article><article>Career <span>'+a.games+' GP   /   '+a.value+' '+a.label+'</span></article><section>Next milestone<span>'+target+' '+a.label+'</span></section><progress max="'+a.step+'" value="'+Math.max(0,a.value-a.step*a.level)+'"></progress><section>Training focus<select></select></section><p>Earn +1 at each new milestone after a game, up to your attribute limit. Change focus before reaching the limit.</p><button>Switch player</button>'
  main.querySelector('h2').textContent=name(p)
+ const bonus=document.createElement('button')
+ bonus.textContent='PROMO CODES'
+ bonus.id='bonus'
+ bonus.onclick=()=>rewards(p)
+ main.querySelector('h2').append(bonus)
  main.querySelector('strong').textContent=position(p)+'   /   LEVEL '+(a.level+1)
  const sel=main.querySelector('select')
  for(const key of ['skill','strength','speed','stamina']){
@@ -149,7 +192,7 @@ function openCareer(){
  sel.value=[...sel.options].find(o=>o.value===preferred&&!o.disabled)?.value||[...sel.options].find(o=>!o.disabled)?.value||'skill'
  sel.onchange=()=>_yn(p,'rbDrill',sel.value)
  sel.onchange()
- const change=main.querySelector('button')
+ const change=main.querySelector(':scope > button')
  change.onclick=choose
  const role=_5n(p,'position')
  main.querySelector('p').textContent=proHelp[role]||'Choose a QB, RB or WR for position lock.'

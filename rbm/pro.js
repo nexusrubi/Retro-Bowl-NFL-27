@@ -56,7 +56,7 @@ function proStep(b,m){
  if(!hero&&++pro.ticks<40)return true
  pro.ticks=0
  _Ts1(b,b);_wz(b,116);_wz(b,118)
- if(hero&&role===2){
+ if(hero&&(role===2||(role===4&&Math.random()<.18&&pro.players.some(p=>p._4r===2)))){
  b._qA=19;m._Rs1=_Vo._Ys();m._Ss1=true
  }else b._qA=2
  return true
@@ -68,7 +68,8 @@ function proStep(b,m){
  _Is1(b,qb)
  const t=++pro.ticks
  if(t<12||(!pro.call&&t<78))return true
- const target=hero||pro.players.find(o=>o._4r===4)
+ const target=readCoverage(pro,qb,Object.values(_Qm(100)).filter(o=>!o._K71))
+ pro.target=target
  if(!target){_it1(b,b,false);return true}
  // Lead the receiver using the same drag and gravity as the game's forward pass.
  const vx=Math.max(-2.6,Math.min(2.6,target._Rb)),vy=Math.max(-1.9,Math.min(1.9,target._Sb))
@@ -122,7 +123,7 @@ function proRun(o,b){
  if(b.pro.hero===o){
  if(b.pro.role===4&&(b._qA===2||b._qA===3)){
  let stick=window.RBMstick()
- if(!stick&&b._qA===3&&b.pro.landing){
+ if(!stick&&b._qA===3&&b.pro.target===o&&b.pro.landing){
  const dx=b.pro.landing[0]-o.x,dy=b.pro.landing[1]-o.y,d=Math.hypot(dx,dy)
  stick=d>4?[dx/d,dy/d]:[0,0]
  }
@@ -152,4 +153,32 @@ function hasPro(c){
  if(_5n(p,'rbFocus')&&proRoles[_5n(p,'position')])return true
  }
  return false
+}
+
+// A call raises priority but the QB still reads separation and the sticks.
+function readCoverage(pro,qb,defenders){
+ const eligible=pro.players.filter(o=>[2,3,4].includes(o._4r)&&o._K71&&!o._uv1&&o.y>=132&&o.y<=468)
+ const choices=eligible.map(o=>{
+ const gap=Math.min(90,...defenders.map(d=>Math.hypot(o.x-d.x,o.y-d.y)))
+ const depth=(o.x-qb.x)*qb._H71
+ const range=Math.hypot(o.x-qb.x,o.y-qb.y)
+ const route=depth<0?.18:depth<55?.65:1
+ const bonus=o===pro.hero&&pro.call?2.4:1
+ return {o,weight:(.15+gap/36)*route*bonus*(range>450?.12:1)}
+ })
+ let roll=Math.random()*choices.reduce((sum,c)=>sum+c.weight,0)
+ return choices.find(c=>(roll-=c.weight)<=0)?.o||choices[0]?.o
+}
+function rbPenalty(m,roll=Math.random()){
+ if(m._Lo||m._Oo<1||m._Oo>4||!Number.isFinite(m._r11)||Math.abs(m._r11)>=49||roll>=.044)return
+ const defense=roll<.022
+ const yards=Math.min(5,Math.max(1,Math.floor((50-(defense?m._r11:-m._r11))/2)))
+ const delta=defense?yards:-yards
+ m._r11+=delta
+ m._ky-=delta
+ if(m._ky<=0){m._Oo=1;m._ky=Math.min(10,50-m._r11)}
+ window.rbNotice={label:defense?'DEFENSE • OFFSIDE':'OFFENSE • FALSE START',detail:yards+' YD PENALTY',end:performance.now()+3200}
+}
+function rbSafety(){
+ window.rbNotice={label:'SAFETY',detail:'DEFENSE  +2',end:performance.now()+3800}
 }
