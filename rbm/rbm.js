@@ -198,17 +198,17 @@ function bulletin(notice){
 }
 function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.clearRect(0,-24,800,124)
- const accent=['#ebc477','#66bdff','#ffd54d','#ff474a','#35dcff','#50abff','#ff4b57','#ffca34','#fed486'][n]
+ const accent=['#ebc477','#dadada','#ffd54d','#ff474a','#dadada','#dadada','#ff4b57','#ffca34','#fed486'][n]
  const barY=[4,23,2,19,7,20,4,23,5][n]-23
  const scoring=typeof down==='string'&&/TOUCHDOWN|EXTRA POINT|FIELD GOAL|TWO POINTS/.test(down)
  const label=scoring?down:titles[n].toUpperCase()
  const tag=gameWeek?'WK '+gameWeek:'RBM'
  // Keep the single-strip packages flat, with the clock alongside the down.
  if(![1,2,3].includes(n)){
- poly([[203,barY],[597,barY],[586,barY+23],[214,barY+23]],'#0c111bf5')
+ poly([[203,barY],[597,barY],[586,barY+23],[214,barY+23]],'#131313f5')
  poly([[203,barY],[280,barY],[289,barY+23],[214,barY+23]],accent)
- type(tag,246,barY+12,15,'#0a1423',55,false,'Barlow')
- type(label,405,barY+12,17,scoring?accent:'#f4f7ff',221,false,'BC')
+ type(tag,246,barY+12,15,'#131313',55,false,'Barlow')
+ type(label,405,barY+12,17,scoring?accent:'#eeeeee',221,false,'BC')
  box(526,barY+5,1,13,'#ffffff55')
  box(537,barY+9,6,6,'#ff434c',3)
  type(window.RBMweather===2?'SNOW':window.RBMweather===1?'RAIN':'LIVE',562,barY+12,13,'white',32,false,'BC')
@@ -250,7 +250,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  box(left,top+h-2,width,2,'#0005')
  box(pos(.676),top+5,1,h-10,'#ffffff35')
  if(logo?.naturalWidth){c.save();c.filter="drop-shadow(0px 2px 2px #0009)";c.drawImage(logo,pos(.16)-sz/2,top+(h-sz)/2,sz,sz);c.restore()}
- box(pos(.84)-width*.16,top,width*.32,h,n===2?'#0005':'#080c194d')
+ box(pos(.84)-width*.16,top,width*.32,h,n===2?'#0005':'#1313134d')
  c.shadowColor='#000a';c.shadowBlur=4
  type(code,pos(.495),top+h*.36,h*.45,'white',width*.335,n===2)
  type(records[i]||'',pos(.495),top+h*.746,h*.244,'#fff',width*.32,false,'BC')
@@ -264,7 +264,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.restore()
  }
  function timer(x,y,w,size){
- type(period,x-w*.29,y,size*.77,'#e7ebf2',w*.37)
+ type(period,x-w*.29,y,size*.77,'#eeeeee',w*.37)
  box(x-w*.06,y-10,1,20,'#ffffff50')
  type(clock,x+w*.21,y,size,urgent,w*.48,false,'BC')
  }
@@ -272,7 +272,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.clearRect(0,-24,800,124)
  const mode=(Number(gameWeek)+Number(campus.id))%3
  const spot=window.rbSpot,red=spot!=null&&spot>=30
- const metal=['#e7c578','#a6e0ff','#ffda46'][mode]
+ const metal=['#e7c578','#dadada','#ffda46'][mode]
  const ink='#0b0e14',line=red?'#ff594c':metal
  const yard=spot==null?'LIVE':spot===0?'MIDFIELD':(spot<0?'OWN ':'OPP ')+(50-Math.abs(spot))
  const headline=['SATURDAY PRIME','BIG SATURDAY','COLLEGE FOOTBALL'][mode]
@@ -293,7 +293,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  poly([[l, y0],[l+5*d,y0],[l-11*d,y0+h],[l-16*d,y0+h]],'#ffffff18')
  }
  const edge=at(.745)
- box(flip?start:edge,y0,width*.255,h,mode===1?'#101621':'#090c12bb')
+ box(flip?start:edge,y0,width*.255,h,mode===1?'#131313':'#131313bb')
  box(edge,y0,1,h,'#ffffff66')
  if(mark?.naturalWidth){
  const size=Math.min(h*.96,width*.26)
@@ -316,7 +316,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  if(mode===0){
  box(2,2,796,72,ink)
  panel(0,4,309,5,66);panel(1,487,309,5,66,true)
- box(313,5,174,66,'#181b22')
+ box(313,5,174,66,'#242424')
  for(const l of [312,486])box(l,2,2,72,metal)
  timer(400,38,164,31)
  poly([[318,-22],[482,-22],[468,5],[332,5]],ink)
@@ -361,7 +361,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const red=spot!=null&&spot>=30
  const stripe=red?'#ff4545':accent
  const start=n===2?149:5,end=n===2?651:795
- box(start,offset,end-start,23,'#0b1424')
+ box(start,offset,end-start,23,'#131313')
  poly([[start,offset],[start+105,offset],[start+96,offset+23],[start,offset+23]],stripe)
  type(tag,start+50,offset+11,15,dark,88,false,'Barlow')
  type(red?'RED ZONE':titles[n].toUpperCase(),(start+end)/2,offset+11,16,red?stripe:'white',218,true,'Barlow')
@@ -376,24 +376,24 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  if(n===0){
  // Curved team wings and a silver rail around the clock.
  c.save();c.beginPath();c.roundRect(34,2,732,65,[10,10,62,62]);c.clip()
- box(34,2,732,65,'#dfe5ec')
+ box(34,2,732,65,'#eeeeee')
  team(0,47,273,10,57);team(1,480,273,10,57,true)
- for(const [l,r] of [[34,47],[753,766]])box(l,10,r-l,57,'#101920')
+ for(const [l,r] of [[34,47],[753,766]])box(l,10,r-l,57,'#131313')
  c.restore()
- poly([[294,8],[506,8],[486,65],[314,65]],'#030910')
- poly([[298,8],[502,8],[483,62],[317,62]],'#1c2a33')
+ poly([[294,8],[506,8],[486,65],[314,65]],'#131313')
+ poly([[298,8],[502,8],[483,62],[317,62]],'#242424')
  ;['#f4a825','#fa4d25','#c82963','#735ab7','#21aeed','#40bc60'].forEach((col,i)=>{
  c.save();c.translate(376,27);c.rotate((i-2.5)*.53);box(-2.8,-14,5.6,13,col,3);c.restore()})
  type('NBC  SNF',423,20,14,'white',68,false,'Barlow');timer(400,46,136,26)
- box(296,64,208,31,'#141922',10);box(314,64,172,2,'#d3b572')
+ box(296,64,208,31,'#131313',10);box(314,64,172,2,'#d3b572')
  type(detail||possession,400,80,19,'white',181)
  }else if(n===1){
- box(5,23,790,54,'#181e26');box(5,23,54,54,'#121723')
+ box(5,23,790,54,'#242424');box(5,23,54,54,'#131313')
  c.fillStyle='white';c.beginPath();c.arc(32,50,19,0,7);c.fill()
  c.fillStyle=dark;c.beginPath();c.ellipse(32,50,17,10,0,0,7);c.fill()
  c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.arc(32,50,9,0,7);c.stroke()
  team(0,59,196,23,54);team(1,255,196,23,54)
- timer(528,50,145,26);box(605,23,4,54,gold);box(609,23,186,54,'#111820')
+ timer(528,50,145,26);box(605,23,4,54,gold);box(609,23,186,54,'#131313')
  type(detail||possession,702,50,22,'white',170)
  }else if(n===2){
  box(146,2,508,58,'#eee',5);team(0,149,250,5,52);team(1,401,250,5,52,true)
@@ -408,36 +408,36 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  poly([[610,30],[775,30],[794,50],[775,70],[610,70]],'#c4e127')
  type(detail||possession,696,50,21,dark,158,true)
  }else if(n===4){
- const blue='#39c9ff'
+ const silver='#dadada'
  c.save();c.beginPath()
  c.moveTo(45,6);c.lineTo(755,6);c.quadraticCurveTo(762,6,760,13)
  c.lineTo(746,62);c.quadraticCurveTo(745,67,738,67)
  c.lineTo(62,67);c.quadraticCurveTo(55,67,54,62)
  c.lineTo(40,13);c.quadraticCurveTo(38,6,45,6);c.closePath();c.clip()
  team(0,40,267,6,61);team(1,493,267,6,61,true)
- poly([[279,6],[521,6],[493,67],[307,67]],'#081628')
+ poly([[279,6],[521,6],[493,67],[307,67]],'#131313')
  c.restore()
- box(326,9,148,2,blue)
- type('PRIME',360,23,15,blue,58,true,'Barlow');type('TNF',435,23,19,'white',56,true,'Barlow')
+ box(326,9,148,1,'#ffffff70')
+ type('PRIME',360,23,15,silver,58,true,'Barlow');type('TNF',435,23,19,'white',56,true,'Barlow')
  timer(400,48,151,27)
- poly([[243,65],[557,65],[540,94],[260,94]],blue)
- type(detail||possession,400,80,20,'#001b32',267,true)
+ poly([[243,67],[557,67],[540,96],[260,96]],'#191919')
+ type(detail||possession,400,81,20,'white',267,true)
  }else if(n===5){
- box(6,20,788,61,'#101729',6)
- box(6,20,91,61,'#163a72',6);box(6,77,90,4,'#ee4051')
+ box(6,20,788,61,'#131313',6)
+ box(6,20,91,61,'#242424',6);box(6,77,90,4,'#ee4051')
  type('NFL',51,40,27,'white',65);type('NETWORK',51,65,13,'white',74,false,'Barlow')
  team(0,97,191,20,61);team(1,289,191,20,61)
  timer(555,51,135,27)
- box(632,20,162,61,'#eef4ff')
+ box(632,20,162,61,'#eeeeee')
  box(632,20,162,5,'#c01f3d')
- type(detail||possession,713,52,24,'#132846',145)
+ type(detail||possession,713,52,24,'#131313',145)
  }else if(n===6){
  box(124,4,552,61,'#52040e',9)
  team(0,127,218,7,55);team(1,455,218,7,55,true)
  const red=c.createLinearGradient(0,6,0,62);red.addColorStop(0,'#ff404c');red.addColorStop(1,'#9e0017')
  poly([[331,5],[469,5],[453,64],[347,64]],red)
  type('RED',400,22,24,'white',90,true);type('ZONE',400,48,26,'white',90,true)
- box(195,64,410,32,'#18181f',5);timer(280,80,143,22)
+ box(195,64,410,32,'#242424',5);timer(280,80,143,22)
  box(365,68,2,24,'#ff3647');type(detail||possession,486,80,21,'white',212,true)
  }else if(n===7){
  box(21,23,758,55,'#0b0b0b',3)
@@ -454,7 +454,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  poly([[45,5],[755,5],[727,68],[73,68]],metal)
  c.save();c.beginPath();c.moveTo(51,9);c.lineTo(749,9);c.lineTo(725,64);c.lineTo(75,64);c.clip()
  team(0,66,249,9,55);team(1,485,249,9,55,true);c.restore()
- poly([[298,9],[502,9],[484,65],[316,65]],'#111624')
+ poly([[298,9],[502,9],[484,65],[316,65]],'#131313')
  type('RETRO BOWL',400,22,17,gold,145,false,'Barlow')
  timer(400,48,145,26)
  poly([[266,66],[534,66],[515,96],[285,96]],metal)
