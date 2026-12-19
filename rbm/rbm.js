@@ -196,6 +196,8 @@ function bulletin(notice){
  poly([[x,16],[x+6,16],[x-11,65],[x-17,65]],color)
  }
 }
+const foxFace='"Industry Bold","Industry-Bold",Industry,BC'
+document.fonts.load('700 38px '+foxFace).then(()=>logos++)
 const pxzMark=new Image()
 pxzMark.onload=()=>logos++
 pxzMark.src='shield.svg'
@@ -215,7 +217,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  box(526,barY+5,1,13,'#ffffff55')
  box(537,barY+9,6,6,'#ff434c',3)
  type(window.RBMweather===2?'SNOW':window.RBMweather===1?'RAIN':'LIVE',562,barY+12,13,'white',32,false,'BC')
- }else if(scoring||window.RBMweather){
+ }else if(n!==2&&(scoring||window.RBMweather)){
  const info=scoring?down:window.RBMweather===2?'SNOW':'RAIN'
  box(311,barY,178,23,'#12171f');box(311,barY,4,23,accent)
  type(info,402,barY+12,17,'white',158)
@@ -295,10 +297,17 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  if(kind==='image'){
  const mark=fox?(i===3?clubs[0]:clubs[1]).logo:i===5?pxzMark:clubs[i===6?0:1].logo
  if(mark?.naturalWidth){
- if(!fox&&i===5)c.drawImage(mark,-27,-30,44,60)
+ if(fox){
+ // Fill the original Pixlr image layer without changing the logo aspect ratio.
+ const scale=Math.max(w/mark.naturalWidth,h/mark.naturalHeight)
+ const mw=mark.naturalWidth*scale,mh=mark.naturalHeight*scale
+ c.beginPath();c.rect(-w/2,-h/2,w,h);c.clip()
+ c.filter="drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white)"
+ c.drawImage(mark,-mw/2,-mh/2,mw,mh)
+ }else if(i===5)c.drawImage(mark,-27,-30,44,60)
  else{
  const size=Math.min(w,h)
- if(!fox)c.translate(14,0)
+ c.translate(14,0)
  c.filter='drop-shadow(1px 1px 1px white) drop-shadow(-1px -1px 1px white)'
  c.drawImage(mark,-size/2,-size/2,size,size)
  }
@@ -330,12 +339,11 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  })
  if(fox){
  for(const [value,left,width,size] of [[clubs[0].code,820,110,38],[x,912,65,45],[y,1018,65,45],[clubs[1].code,1113,110,38],['FOX',684,78,25],[period,788,85,24],[clock,905,116,28],[state,1130,260,25]]){
- type(value,left,size>30?974:1034,size,'white',width,false,'BC')
+ type(value,left,size>30?974:1034,size,'white',width,false,foxFace)
  }
  }
- if((ball===0||ball===1)&&football.naturalWidth){
- const left=fox?(ball?1167:732):ball?796:516
- c.drawImage(football,left,fox?958:940,31,31)
+ if(!fox&&(ball===0||ball===1)&&football.naturalWidth){
+ c.drawImage(football,ball?796:516,940,31,31)
  }
  c.restore()
  }
