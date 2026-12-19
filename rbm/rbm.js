@@ -1,6 +1,6 @@
 (()=>{
 const screen=document.querySelector('#canvas'),chip=document.querySelector('#tv'),names=['NBC • SNF','CBS','FOX','ESPN • MNF','Prime • TNF','NFL Network','RedZone','ABC','Retro Bowl']
-let n=0,hide,frame,key,upload,logos=0
+let n=0,hide,frame,key,logos=0
 
 function show(){chip.hidden=false;chip.textContent=fixture?names[n]:'RBM';clearTimeout(hide);hide=setTimeout(()=>chip.hidden=true,2400)}
 
@@ -73,7 +73,14 @@ function venue(code){
  const col=x===w||pixels[j+3]<112?-1:(pixels[j]&248)|((pixels[j+1]&248)<<8)|((pixels[j+2]&248)<<16)
  if(col!==prev){if(prev>=0)out.push([start,y,x-start,prev]);prev=col;start=x}
  }}
- return out
+ // Merge matching scanlines once per stadium.
+ const spans=new Map(),tiles=[]
+ for(const [x,y,width,color] of out){
+ const id=x+'/'+width+'/'+color,last=spans.get(id)
+ if(last&&last[1]+last[4]===y)last[4]++
+ else {const tile=[x,y,width,color,1];spans.set(id,tile);tiles.push(tile)}
+ }
+ return tiles
  }
  const logo=raster(64,64,()=>{
  g.filter='drop-shadow(0 1px 1px #0006)'
@@ -139,22 +146,22 @@ window.RBMfield=(away,home,week,year,playoffs,view)=>{
  rect(x,y,5,8,_6B(255,88,12));rect(x,y,5,2,16777215)
  }
  if(left<1440&&right>1160){
-  for(const [x,y,w,col] of art.logo)rect(1236+x*2,238+y*2,w*2,2,col)
+  for(const [x,y,w,col,h] of art.logo)rect(1236+x*2,238+y*2,w*2,h*2,col)
  }
  for(const [x,y,w,v] of [[300,124,2000,art.color],[300,128,2000,art.accent],[300,472,2000,art.color],[300,476,2000,art.accent]])rect(x,y,w,4,rgb(v))
  for(const side of [0,1]){
  const start=side?2302:100
  if(start>right||start+200<left)continue
- for(const [x,y,w,col] of art.zone){
- if(side)rect(start+196-y*4,132+x*4,4,w*4,col)
- else rect(start+y*4,132+(84-x-w)*4,4,w*4,col)
+ for(const [x,y,w,col,h] of art.zone){
+ if(side)rect(start+200-(y+h)*4,132+x*4,h*4,w*4,col)
+ else rect(start+y*4,132+(84-x-w)*4,h*4,w*4,col)
  }
  }
 }
 
 show()
 const tex=document.createElement('canvas'),c=tex.getContext('2d')
-const quality=Math.min(4,Math.max(2,Math.ceil(Math.max(innerWidth,innerHeight)*devicePixelRatio/1000)));tex.width=800*quality;tex.height=124*quality;c.scale(quality,quality);c.translate(0,24)
+const quality=Math.min(2,Math.max(1,Math.ceil(Math.max(innerWidth,innerHeight)*devicePixelRatio/1000)));tex.width=800*quality;tex.height=124*quality;c.scale(quality,quality);c.translate(0,24)
 function box(x,y,w,h,f,r=0){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 function type(t,x,y,size,f='#fff',max=150,italic=false,face=['BC','Barlow','Teko','Barlow','BC','BC','Teko','BC','Barlow'][n]){
  c.save();c.fillStyle=f;c.translate(x,y);if(italic)c.transform(1,0,-.16,1,0,0)
@@ -318,87 +325,21 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
 
  }
 }
-// Composite the broadcast texture in the game's WebGL framebuffer after the game flush.
-function compositor(g){
- const vao=g.getExtension('OES_vertex_array_object'),v=vao.createVertexArrayOES(),buf=g.createBuffer(),p=g.createProgram(),texture=g.createTexture()
- for(const [kind,src] of [[g.VERTEX_SHADER,'attribute vec2 a;varying vec2 uv;void main(){uv=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}'],[g.FRAGMENT_SHADER,'precision mediump float;varying vec2 uv;uniform sampler2D s;void main(){gl_FragColor=texture2D(s,uv);}']]){
- const sh=g.createShader(kind);g.shaderSource(sh,src);g.compileShader(sh);g.attachShader(p,sh)}
- g.bindAttribLocation(p,0,'a');g.linkProgram(p)
- const get=k=>g.getParameter(g[k]),prior=()=>g.getParameter(vao.VERTEX_ARRAY_BINDING_OES),old=prior(),prev=get('ARRAY_BUFFER_BINDING')
- vao.bindVertexArrayOES(v);g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),g.STATIC_DRAW);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.enableVertexAttribArray(0);vao.bindVertexArrayOES(old);g.bindBuffer(g.ARRAY_BUFFER,prev)
- return dirty=>{
- const program=get('CURRENT_PROGRAM'),view=get('VIEWPORT'),active=get('ACTIVE_TEXTURE'),obj=prior(),fb=get('FRAMEBUFFER_BINDING')
- const caps=[g.DEPTH_TEST,g.CULL_FACE,g.SCISSOR_TEST,g.BLEND,g.STENCIL_TEST],enabled=caps.map(k=>g.isEnabled(k)),blend=['BLEND_SRC_RGB','BLEND_DST_RGB','BLEND_SRC_ALPHA','BLEND_DST_ALPHA'].map(get)
- g.bindFramebuffer(g.FRAMEBUFFER,null);g.activeTexture(g.TEXTURE0);const saved=get('TEXTURE_BINDING_2D')
- g.bindTexture(g.TEXTURE_2D,texture)
- if(dirty){
- const flip=get('UNPACK_FLIP_Y_WEBGL'),pre=get('UNPACK_PREMULTIPLY_ALPHA_WEBGL')
- g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)
- g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,tex)
- g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,flip);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,pre)
- for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE)
- g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR)}
- caps.forEach(k=>g.disable(k));g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
- const w=Math.round(Math.min(screen.width*(n===2?.65:.69),screen.height*1.27))
- g.viewport((screen.width-w)>>1,window.RBMdialog?screen.height*.974-w*.155:screen.height*.023,w,w*.155)
- g.useProgram(p);vao.bindVertexArrayOES(v);g.drawArrays(g.TRIANGLE_STRIP,0,4)
- vao.bindVertexArrayOES(obj);g.useProgram(program);g.viewport(...view);g.blendFuncSeparate(...blend);caps.forEach((k,i)=>enabled[i]?g.enable(k):g.disable(k));g.bindTexture(g.TEXTURE_2D,saved);g.activeTexture(active);g.bindFramebuffer(g.FRAMEBUFFER,fb)
- }
-}
+// Keep the scoreboard separate to avoid GPU state queries and texture uploads.
 const football=new Image()
 football.onload=()=>logos++
 football.src='football.png'
-const film=[],reel=document.createElement('div')
-reel.id='rbmReplay'
-reel.hidden=true
-reel.innerHTML='<canvas></canvas><div><b>INSTANT REPLAY</b><span></span></div><button type="button">Skip ›</button>'
-document.body.append(reel)
-const video=reel.querySelector('canvas'),vctx=video.getContext('2d')
-let lastCapture=-1,writer=0,scorer='',pending=null,clip=null,playAt=0,finishCapture=0
-function capture(now){
- if(!window.RBMlive||now-lastCapture<30||clip||window.RBMdialog)return
- if(now-lastCapture>650){film.length=0;writer=0}
- lastCapture=now
- const dest=film[writer]||(film[writer]=document.createElement('canvas'))
- const w=Math.min((navigator.deviceMemory||4)<=4?768:1024,screen.width,Math.round(((navigator.deviceMemory||4)<=4?432:576)*screen.width/screen.height)),h=Math.round(w*screen.height/screen.width)
- if(dest.width!==w||dest.height!==h){dest.width=w;dest.height=h}
- dest.getContext('2d',{alpha:false}).drawImage(screen,0,0,w,h)
- dest.time=now;writer=(writer+1)%86
-}
-function resume(){
- reel.hidden=true;clip=null;playAt=0;film.length=0;writer=0;held.clear();drag=null
-}
-reel.querySelector('button').onclick=resume
-addEventListener('keydown',e=>{if(!reel.hidden&&['Escape','Space','Enter'].includes(e.code)){e.preventDefault();resume()}},true)
-window.RBMreplaying=()=>{
- if(!clip)return false
- const now=performance.now()
- if(now<playAt)return false
- const t=(now-playAt)*.88
- const first=clip[0],last=clip[clip.length-1]
- if(t>last.time-first.time+210){resume();return false}
- if(reel.hidden){
-  video.width=first.width;video.height=first.height
-  reel.querySelector('span').textContent=names[n]+'   /   '+(scorer||tdTeam)
-  reel.style.setProperty('--club',teams[tdTeam]?.color||'#122843')
-  reel.hidden=false
- }
- let f=first,next
- for(const shot of clip)if(shot.time-first.time<=t)f=shot
- else {next=shot;break}
- vctx.drawImage(f,0,0,video.width,video.height)
- if(next&&next.time-f.time<95){
- vctx.globalAlpha=Math.min(1,Math.max(0,(first.time+t-f.time)/(next.time-f.time)))
- vctx.drawImage(next,0,0,video.width,video.height)
- vctx.globalAlpha=1
- }
- return true
-}
+
+let scorer='',pending=null
+function resume(){window.rbReplayPending=false;window.rbReplayActive=false}
+tex.id='gameScore'
+tex.hidden=true
+document.body.append(tex)
 window.RBMtouchdown=(code,name)=>{
  const now=performance.now()
  if(now-tdAt<1000)return
  tdTeam=normalize(code.replaceAll('.',''));tdAt=now;scorer=name;pending=tdTeam
- finishCapture=now+180
+ window.rbReplayPending=true;window.rbCut=now+170
 }
 
 function celebrate(t){
@@ -469,18 +410,14 @@ window.RBMscore=(...args)=>{
 }
 window.RBMpresent=()=>{
  document.documentElement.classList.toggle('rbMatch',!!frame)
+ tex.hidden=!frame
  if(!frame)return
  const now=performance.now()
- capture(now)
- if(finishCapture&&now>=finishCapture){
- finishCapture=0
- const shots=film.filter(f=>f.time>=tdAt-2650&&f.time<=tdAt+200).sort((a,b)=>a.time-b.time)
- if(shots.length>=4){clip=shots;playAt=tdAt+2160}
- }
+ tex.classList.toggle('high',!!window.RBMdialog)
+ if(window.rbReplayActive)frame[6]='INSTANT REPLAY'
  const age=performance.now()-tdAt,anim=age<2150&&!matchMedia("(prefers-reduced-motion: reduce)").matches;const id=JSON.stringify([n,logos,window.RBMweather,frame,anim?Math.floor(age/16):-1]),dirty=key!==id
  if(dirty){paint(frame);if(anim)celebrate(age)}
  frame=null
- if(!upload){const gl=screen.getContext('webgl');upload=gl?compositor(gl):()=>screen.getContext('2d').drawImage(tex,screen.width*.155,screen.height*(window.RBMdialog?.025:.787),screen.width*.69,screen.width*.10695)}
- upload(dirty);key=id
+ key=id
 }
 })()

@@ -33753,6 +33753,9 @@ var _W = {
 					_ub: 768
 			}],
 			_vb: [{
+
+ x:48,y:232,index:31,id:199501,_wb:rbCareerButton,rotation:0,scaleX:1,scaleY:1,imageSpeed:1,imageIndex:0,_kb:4294967295
+ }, {
 					x: 240,
 					y: 72,
 					index: 79,
@@ -34081,7 +34084,7 @@ var _W = {
 					_Ub: "",
 					_Vb: [],
 					_Wb: 12,
-					_Xb: [100226, 100227, 100228, 100229, 100230, 100231, 100232, 100233, 100234, 100235, 100236, 100237]
+					_Xb: [100226, 100227, 100228, 100229, 100230, 100231, 100232, 100233, 100234, 100235, 100236, 100237, 199501]
 			}, {
 					_31: "Background",
 					id: 47,
@@ -56286,7 +56289,7 @@ function _Jw(_dm, _em) {
 											_Cq = _1n(_Tw._Uw)
 									}
 							}
-							;if (yyfless(_Cq, 1)) {
+if(_Cq<2||global._Yw>=_Cq-1){_Pw(_dm,_em);
 									return
 							}
 							;if (yyGetBool(global._Vw)) {
@@ -56323,7 +56326,7 @@ function _Jw(_dm, _em) {
 															if (yyGetBool(__w(1))) {
 																	global._Yw = yyfplus(global._Yw, 0.125)
 															} else {
-																	global._Yw = yyfplus(global._Yw, 0.25)
+																	global._Yw = yyfplus(global._Yw, 0.5)
 															}
 													}
 											}
@@ -82000,7 +82003,7 @@ function _tv1(_dm, _em) {
 															_Fv1(_dm, _em);
 if(_dm._K71&&[2,3,4].includes(Number(_dm._4r))){
  _dm.rbPose=_dm._S71>10?'dive':_dm._S71>4||_dm._mk2>1?'reach':''
- _dm.rbSince=performance.now()
+ const roll=Math.random();_dm.rbPose=roll<.01?'dive':roll<.02?'reach':''
  if(_dm.rbPose)window.rbHighlight={time:_dm.rbSince,title:_dm.rbPose==='dive'?'DIVING CATCH':'ONE-HAND CATCH'}
 }
 															if ((yyGetBool(!yyGetBool(_Jm(_dm, _em, _ws1)._Ss1))) && (yyGetBool(!yyGetBool(_Jm(_dm, _em, 92)._LF))) && (yyGetBool(yyfless(_Jm(_dm, _em, 99)._Oo, 5))) && (yyGetBool(!yyGetBool(_Jm(_dm, _em, 99)._Kv1)))) {
@@ -82076,7 +82079,7 @@ if(_dm._K71&&[2,3,4].includes(Number(_dm._4r))){
 															_Fv1(_dm, _em);
 if(_dm._K71&&[2,3,4].includes(Number(_dm._4r))){
  _dm.rbPose=_dm._S71>10?'dive':_dm._S71>4||_dm._mk2>1?'reach':''
- _dm.rbSince=performance.now()
+ const roll=Math.random();_dm.rbPose=roll<.01?'dive':roll<.02?'reach':''
  if(_dm.rbPose)window.rbHighlight={time:_dm.rbSince,title:_dm.rbPose==='dive'?'DIVING CATCH':'ONE-HAND CATCH'}
 }
 															if (yyfequal(_Jm(_dm, _em, global._Rw)._Sv1, 0)) {
@@ -93819,17 +93822,15 @@ function _eO1(_dm, _em) {
 	(_dm._fO1 = _um(_dm, _gO1));
 }
 function _gO1(_dm, _em) {
+ if(window.rbReplayPending&&performance.now()>window.rbCut)return
 	{
-			if (yyGetBool(global._UO)) {
-					return
-			}
 			;var _hO1;
 			{
 					_dr(53644366);
 					_hO1 = _5N([_dm.x, _dm.y, _dm._au1, _dm._Us, _dm._2t, _dm._bn, _dm._Qb, _dm._iO1, _dm._bu1]);
 			}
 			;_Or(_dm._Uw, _hO1);
-			if (yyfgreater(_1n(_dm._Uw), 300)) {
+			if (yyfgreater(_1n(_dm._Uw), 110)) {
 					_QA(_dm._Uw, 0)
 			}
 			;
@@ -93839,10 +93840,8 @@ function _jO1(_dm, _em) {
 	(_dm._kO1 = _um(_dm, _3x));
 }
 function _3x(_dm, _em) {
+ if(!window.rbReplayActive&&!window.rbReplayPending)return
 	{
-			if (yyGetBool(global._UO)) {
-					return
-			}
 			;var _Cq = _1n(_dm._Uw);
 			if (yyfless(_Cq, 1)) {
 					return
@@ -93879,6 +93878,7 @@ function _pO1(_dm, _em, _mm) {
 			_Nm(_dm, _em, "s_start_replay");
 			_Jm(_dm, _em, 99)._qA = 3;
 			global._Yw = 0;
+global._Yw=Math.max(0,_1n(_Jm(_dm,_em,global._Rw)._Uw)-95);
 			global._qO1 = _mm;
 			{
 					var _rO1 = _Qm(117);
@@ -93898,13 +93898,15 @@ function _pO1(_dm, _em, _mm) {
 							_3x(_wO1, _dm)
 					}
 			}
-			;if ((yyGetBool(_Jm(_dm, _em, 92)._LF)) || (yyGetBool(global._UO))) {
+;if(_Jm(_dm,_em,92)._LF||!window.rbReplayPending){
+ window.rbReplayPending=false;
 					{
 							_Pw(_dm, _em);
 							return;
 					}
 			}
-			;var _xO1 = _5n(_Jm(_dm, _em, 92)._uA, "op_replays");
+window.rbReplayPending=false;var _xO1=2;
+window.rbReplayActive=true;
 			var _yO1 = -1;
 			if (yyCompareVal(_xO1, 0, g_GMLMathEpsilon, false) == 0) {
 					_yO1 = 0;
@@ -93940,6 +93942,13 @@ function _zO1(_dm, _em) {
 function _Pw(_dm, _em) {
 	{
 			_Nm(_dm, _em, "s_end_replay");
+if(window.rbReplayActive){
+ for(const actor of Object.values(_Qm(100))){
+ const count=_1n(actor._Uw)
+ if(count){global._Yw=count-.001;_3x(actor,_dm)}
+ }
+}
+window.rbReplayActive=false;
 			_Jm(_dm, _em, 99)._qA = 2;
 			var _BO1 = global._qO1;
 			var _CO1 = -1;
@@ -104441,7 +104450,7 @@ function _l52(_dm, _em) {
 }
 function rbDensity(){
  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight)
- return Math.min(Math.max(1,devicePixelRatio||1),3840/w,2160/h)
+ return Math.min(Math.max(1,devicePixelRatio||1),1920/w,1080/h)
 }
 function _Mn1(_dm,_em,_mm,_nm,_om,_4o,_Hu){
  // Keep the menu's logical coordinate system independent of device pixels.
@@ -116709,7 +116718,7 @@ function _78(_dm, _em) {
 													_dm._Sg1[_gr(0)] = 100;
 											}
 											;if ((yyGetBool(yyfequal(_7k2._qA, 6))) || (yyGetBool(yyfequal(_7k2._qA, 4)))) {
-													_dm._Sg1[_gr(0)] = 200
+													_dm._Sg1[_gr(0)] = window.rbReplayPending?85:200
 											}
 											;
 									}
@@ -117646,7 +117655,7 @@ function _C8(_dm, _em) {
 			_dm._2t = _Jm(_dm, _em, 92)._wO
 	}
 	;_lM1(_dm, _em);
-	if ((yyGetBool(yyfequal(_Jm(_dm, _em, 99)._qA, 2))) && (yyGetBool(yyfnotequal(_Jm(_dm, _em, global._Rw)._qA, 0))) && (yyGetBool(yyfequal(yyfmod(_Mm(global._Ij2), 4), 0)))) {
+	if ((yyGetBool(yyfequal(_Jm(_dm, _em, 99)._qA, 2))) && (yyGetBool(yyfnotequal(_Jm(_dm, _em, global._Rw)._qA, 0))) && (yyGetBool(yyfequal(yyfmod(_Mm(global._Ij2), 2), 0)))) {
 			_gO1(_dm, _em)
 	}
 	;
@@ -118296,7 +118305,7 @@ function _R8(_dm, _em) {
 	;
 }
 function _S8(_dm, _em) {
-	if ((yyGetBool(yyfequal(_Jm(_dm, _em, 99)._qA, 2))) && (yyGetBool(yyfnotequal(_Jm(_dm, _em, global._Rw)._qA, 0))) && (yyGetBool(yyfequal(yyfmod(_Mm(global._Ij2), 4), 0)))) {
+	if ((yyGetBool(yyfequal(_Jm(_dm, _em, 99)._qA, 2))) && (yyGetBool(yyfnotequal(_Jm(_dm, _em, global._Rw)._qA, 0))) && (yyGetBool(yyfequal(yyfmod(_Mm(global._Ij2), 2), 0)))) {
 			_gO1(_dm, _em)
 	}
 	;
@@ -215287,7 +215296,7 @@ function GameMaker_Init() {
 	window.requestAnimFrame(_7a6)
 }
 function _7a6() {
- if(_P96===3&&window.RBMreplaying()){
+ if(_P96===3&&pathPanel.open){
   window.requestAnimFrame(_7a6)
   return
  }
@@ -216057,4 +216066,9 @@ function rbDrawCatch(p,ball){
  }
  p.rbPose=''
  return false
+}
+
+function rbCareerButton(o){
+ o._Vm='MY\r\nPRO'
+ o._9n=function(){setTimeout(()=>openCareer(),0)}
 }
