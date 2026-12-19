@@ -371,7 +371,9 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  c.restore()
  }
- const panel=[[299,10],[501,10],[491,40],[309,40]]
+ c.restore()
+ c.save()
+ const panel=[[295,7],[505,7],[494,40],[306,40]]
  glow(lights[ball]||'transparent',10)
  poly(panel,downFill)
  c.restore()
@@ -398,11 +400,11 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.restore()
  }
  glow(lights[ball]||'transparent',6)
- type(state===possession?'':state.replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase()),400,25,23,downInk,172,false,'Barlow')
- glow('#0009',4)
- box(308,45,184,40,'#444',20)
- box(310,47,180,36,'#000',18)
+ type(state===possession?'':state.replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase()),400,24,23,downInk,172,false,'Barlow')
+ glow('#dbe7ffbf',5)
+ box(308,45,184,40,grad(0,45,0,85,['#fff','#aeb6c1','#f2f5fa']),20)
  glow('transparent',0)
+ box(310,47,180,36,'#000',18)
  type(period,343,65,18,'white',42,false,'Barlow')
  type(clock,406,65,25,'white',77,false,'Barlow')
  type(window.rbSpot==null?'–':50-Math.abs(window.rbSpot),463,65,19,'white',31,false,'Barlow')
