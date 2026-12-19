@@ -373,7 +373,12 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  for(const side of [0,1]){
  c.save()
  c.beginPath();c.rect(side*400,-24,400,124);c.clip()
- c.strokeStyle=lights[side];c.lineWidth=2.5
+ // Fade the stroke and its shadow into the black base before midfield.
+ const rim=c.createLinearGradient(side?793:7,0,side?485:315,0)
+ rim.addColorStop(0,lights[side])
+ rim.addColorStop(.25,lights[side])
+ rim.addColorStop(1,'transparent')
+ c.strokeStyle=rim;c.lineWidth=2.5
  glow(lights[side],8)
  c.beginPath();c.roundRect(7,10,786,79,9);c.stroke()
  c.restore()
