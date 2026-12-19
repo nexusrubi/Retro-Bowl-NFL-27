@@ -1,5 +1,5 @@
 (()=>{
-const screen=document.querySelector('#canvas'),chip=document.querySelector('#tv'),names=['NBC • SNF','CBS','FOX','ESPN • MNF','Prime • TNF','NFL Network','RedZone','ABC','Retro Bowl']
+const screen=document.querySelector('#canvas'),chip=document.querySelector('#tv'),names=['NBC • SNF','CBS','FOX','ESPN • MNF','TNF','NFL Network','RedZone','ABC','Retro Bowl']
 let n=0,hide,frame,key,logos=0
 
 function show(){chip.hidden=false;chip.textContent=fixture?names[n]:'RBM';clearTimeout(hide);hide=setTimeout(()=>chip.hidden=true,2400)}
@@ -63,9 +63,8 @@ window.loadCollegeMarks=rows=>{
  }
  names.fill('COLLEGE FOOTBALL')
 }
-const slots={"1-DAL-PHI": "THU", "1-KC-LAC": "FRI", "1-TB-ATL": "SUN", "1-CIN-CLE": "SUN", "1-MIA-IND": "SUN", "1-CAR-JAX": "SUN", "1-LV-NE": "SUN", "1-ARI-NO": "SUN", "1-PIT-NYJ": "SUN", "1-NYG-WSH": "SUN", "1-TEN-DEN": "SUN", "1-SF-SEA": "SUN", "1-DET-GB": "SUN", "1-HOU-LAR": "SUN", "1-BAL-BUF": "SNF", "1-MIN-CHI": "MON", "2-WSH-GB": "THU", "2-CLE-BAL": "SUN", "2-JAX-CIN": "SUN", "2-NYG-DAL": "SUN", "2-CHI-DET": "SUN", "2-NE-MIA": "SUN", "2-SF-NO": "SUN", "2-BUF-NYJ": "SUN", "2-SEA-PIT": "SUN", "2-LAR-TEN": "SUN", "2-CAR-ARI": "SUN", "2-DEN-IND": "SUN", "2-PHI-KC": "SUN", "2-ATL-MIN": "SNF", "2-TB-HOU": "MON", "2-LAC-LV": "MON", "3-MIA-BUF": "THU", "3-ATL-CAR": "SUN", "3-GB-CLE": "SUN", "3-HOU-JAX": "SUN", "3-CIN-MIN": "SUN", "3-PIT-NE": "SUN", "3-LAR-PHI": "SUN", "3-NYJ-TB": "SUN", "3-IND-TEN": "SUN", "3-LV-WSH": "SUN", "3-DEN-LAC": "SUN", "3-NO-SEA": "SUN", "3-DAL-CHI": "SUN", "3-ARI-SF": "SUN", "3-KC-NYG": "SNF", "3-DET-BAL": "MON", "4-SEA-ARI": "THU", "4-MIN-PIT": "INT", "4-WSH-ATL": "SUN", "4-NO-BUF": "SUN", "4-CLE-DET": "SUN", "4-TEN-HOU": "SUN", "4-CAR-NE": "SUN", "4-LAC-NYG": "SUN", "4-PHI-TB": "SUN", "4-IND-LAR": "SUN", "4-JAX-SF": "SUN", "4-BAL-KC": "SUN", "4-CHI-LV": "SUN", "4-GB-DAL": "SNF", "4-NYJ-MIA": "MON", "4-CIN-DEN": "MON", "5-SF-LAR": "THU", "5-MIN-CLE": "INT", "5-HOU-BAL": "SUN", "5-MIA-CAR": "SUN", "5-LV-IND": "SUN", "5-NYG-NO": "SUN", "5-DAL-NYJ": "SUN", "5-DEN-PHI": "SUN", "5-TEN-ARI": "SUN", "5-TB-SEA": "SUN", "5-DET-CIN": "SUN", "5-WSH-LAC": "SUN", "5-NE-BUF": "SNF", "5-KC-JAX": "MON", "6-PHI-NYG": "THU", "6-DEN-NYJ": "INT", "6-LAR-BAL": "SUN", "6-DAL-CAR": "SUN", "6-ARI-IND": "SUN", "6-SEA-JAX": "SUN", "6-LAC-MIA": "SUN", "6-NE-NO": "SUN", "6-CLE-PIT": "SUN", "6-TEN-LV": "SUN", "6-CIN-GB": "SUN", "6-SF-TB": "SUN", "6-DET-KC": "SNF", "6-BUF-ATL": "MON", "6-CHI-WSH": "MON", "7-PIT-CIN": "THU", "7-LAR-JAX": "INT", "7-NO-CHI": "SUN", "7-MIA-CLE": "SUN", "7-LV-KC": "SUN", "7-PHI-MIN": "SUN", "7-CAR-NYJ": "SUN", "7-NE-TEN": "SUN", "7-NYG-DEN": "SUN", "7-IND-LAC": "SUN", "7-GB-ARI": "SUN", "7-WSH-DAL": "SUN", "7-ATL-SF": "SNF", "7-TB-DET": "MON", "7-HOU-SEA": "MON", "8-MIN-LAC": "THU", "8-MIA-ATL": "SUN", "8-CHI-BAL": "SUN", "8-BUF-CAR": "SUN", "8-NYJ-CIN": "SUN", "8-SF-HOU": "SUN", "8-CLE-NE": "SUN", "8-NYG-PHI": "SUN", "8-TB-NO": "SUN", "8-DAL-DEN": "SUN", "8-TEN-IND": "SUN", "8-GB-PIT": "SNF", "8-WSH-KC": "MON", "9-BAL-MIA": "THU", "9-CHI-CIN": "SUN", "9-MIN-DET": "SUN", "9-CAR-GB": "SUN", "9-DEN-HOU": "SUN", "9-ATL-NE": "SUN", "9-SF-NYG": "SUN", "9-IND-PIT": "SUN", "9-LAC-TEN": "SUN", "9-NO-LAR": "SUN", "9-JAX-LV": "SUN", "9-KC-BUF": "SUN", "9-SEA-WSH": "SNF", "9-ARI-DAL": "MON", "10-LV-DEN": "THU", "10-ATL-IND": "INT", "10-NO-CAR": "SUN", "10-NYG-CHI": "SUN", "10-JAX-HOU": "SUN", "10-BUF-MIA": "SUN", "10-BAL-MIN": "SUN", "10-CLE-NYJ": "SUN", "10-NE-TB": "SUN", "10-ARI-SEA": "SUN", "10-LAR-SF": "SUN", "10-DET-WSH": "SUN", "10-PIT-LAC": "SNF", "10-PHI-GB": "MON", "11-NYJ-NE": "THU", "11-WSH-MIA": "INT", "11-CAR-ATL": "SUN", "11-TB-BUF": "SUN", "11-LAC-JAX": "SUN", "11-CHI-MIN": "SUN", "11-GB-NYG": "SUN", "11-CIN-PIT": "SUN", "11-HOU-TEN": "SUN", "11-SF-ARI": "SUN", "11-SEA-LAR": "SUN", "11-BAL-CLE": "SUN", "11-KC-DEN": "SUN", "11-DET-PHI": "SNF", "11-DAL-LV": "MON", "12-BUF-HOU": "THU", "12-NYJ-BAL": "SUN", "12-PIT-CHI": "SUN", "12-NE-CIN": "SUN", "12-NYG-DET": "SUN", "12-MIN-GB": "SUN", "12-IND-KC": "SUN", "12-SEA-TEN": "SUN", "12-JAX-ARI": "SUN", "12-CLE-LV": "SUN", "12-PHI-DAL": "SUN", "12-ATL-NO": "SUN", "12-TB-LAR": "SNF", "12-CAR-SF": "MON", "13-GB-DET": "SUN", "13-KC-DAL": "SUN", "13-CIN-BAL": "THU", "13-CHI-PHI": "FRI", "13-LAR-CAR": "SUN", "13-SF-CLE": "SUN", "13-HOU-IND": "SUN", "13-NO-MIA": "SUN", "13-ATL-NYJ": "SUN", "13-ARI-TB": "SUN", "13-JAX-TEN": "SUN", "13-MIN-SEA": "SUN", "13-LV-LAC": "SUN", "13-BUF-PIT": "SUN", "13-DEN-WSH": "SNF", "13-NYG-NE": "MON", "14-DAL-DET": "THU", "14-SEA-ATL": "SUN", "14-PIT-BAL": "SUN", "14-CIN-BUF": "SUN", "14-TEN-CLE": "SUN", "14-IND-JAX": "SUN", "14-WSH-MIN": "SUN", "14-MIA-NYJ": "SUN", "14-NO-TB": "SUN", "14-DEN-LV": "SUN", "14-LAR-ARI": "SUN", "14-CHI-GB": "SUN", "14-HOU-KC": "SNF", "14-PHI-LAC": "MON", "15-ATL-TB": "THU", "15-CLE-CHI": "SUN", "15-BAL-CIN": "SUN", "15-ARI-HOU": "SUN", "15-NYJ-JAX": "SUN", "15-LAC-KC": "SUN", "15-BUF-NE": "SUN", "15-WSH-NYG": "SUN", "15-LV-PHI": "SUN", "15-GB-DEN": "SUN", "15-DET-LAR": "SUN", "15-CAR-NO": "SUN", "15-IND-SEA": "SUN", "15-TEN-SF": "SUN", "15-MIN-DAL": "SNF", "15-MIA-PIT": "MON", "16-LAR-SEA": "THU", "16-PHI-WSH": "SAT", "16-GB-CHI": "SAT", "16-TB-CAR": "SUN", "16-BUF-CLE": "SUN", "16-LAC-DAL": "SUN", "16-CIN-MIA": "SUN", "16-NYJ-NO": "SUN", "16-MIN-NYG": "SUN", "16-KC-TEN": "SUN", "16-ATL-ARI": "SUN", "16-JAX-DEN": "SUN", "16-PIT-DET": "SUN", "16-LV-HOU": "SUN", "16-NE-BAL": "SNF", "16-SF-IND": "MON", "17-DAL-WSH": "SUN", "17-DET-MIN": "SUN", "17-DEN-KC": "THU", "17-HOU-LAC": "SAT", "17-BAL-GB": "SAT", "17-SEA-CAR": "SUN", "17-ARI-CIN": "SUN", "17-PIT-CLE": "SUN", "17-JAX-IND": "SUN", "17-TB-MIA": "SUN", "17-NE-NYJ": "SUN", "17-NO-TEN": "SUN", "17-NYG-LV": "SUN", "17-PHI-BUF": "SUN", "17-CHI-SF": "SNF", "17-LAR-ATL": "MON", "18-CAR-TB": "SAT", "18-SEA-SF": "SAT", "18-NO-ATL": "SUN", "18-CLE-CIN": "SUN", "18-IND-HOU": "SUN", "18-TEN-JAX": "SUN", "18-GB-MIN": "SUN", "18-DAL-NYG": "SUN", "18-NYJ-BUF": "SUN", "18-DET-CHI": "SUN", "18-LAC-DEN": "SUN", "18-ARI-LAR": "SUN", "18-KC-LV": "SUN", "18-MIA-NE": "SUN", "18-WSH-PHI": "SUN", "18-BAL-PIT": "SNF"}
 const normalize=s=>({WAS:'WSH',JAC:'JAX'})[s]||s
-let postseason=false,gameWeek=0,fixture='',automatic=0,slot='',art
+let postseason=false,gameWeek=0,fixture='',art,feed=0,lastField=0
 function venue(code){
  const club=RBMteams.find(t=>t[0]===code)
  if(!club||!teams[code].logo.naturalWidth)return
@@ -130,22 +129,29 @@ function venue(code){
  })
  return {zone,logo,banner,style,seed,accent:parseInt(accent.slice(1),16),color:parseInt(primary.slice(1),16)}
 }
+const pools={}
+function drawFeed(league,choices){
+ const key='rbmRotation53.'+league
+ let pool=pools[league]
+ if(!pool)try{pool=JSON.parse(localStorage.getItem(key))}catch{}
+ if(!pool||!Array.isArray(pool.bag))pool={bag:[]}
+ if(!pool.bag.length)pool.bag=choices.slice()
+ const available=pool.bag.filter(v=>v!==pool.last)
+ pool.last=available[Math.floor(Math.random()*available.length)]??pool.bag[0]
+ pool.bag.splice(pool.bag.indexOf(pool.last),1)
+ pools[league]=pool
+ try{localStorage.setItem(key,JSON.stringify(pool))}catch{}
+ return pool.last
+}
 window.RBMfield=(away,home,week,year,playoffs,view)=>{
  const a=normalize(away.replaceAll('.','')),b=normalize(home.replaceAll('.',''))
- const id=[year,week,a,b].join('/')
+ lastField=performance.now()
+ const id=[campus?.id,year,week,a,b].join('/')
  if(fixture!==id){
  fixture=id;gameWeek=week;postseason=week>=playoffs;art=null;pending=null;previous=null;tdAt=scoredAt=-5000;resume()
- const code=week+'-'+a+'-'+b
- let seed=0
- for(const ch of id)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0
- const rotation=seed%16
- // Generated fixtures rarely match the real schedule. Give each six-week
- // block a Monday broadcast while preserving all listed games and playoffs.
- const monday=week>0 && (week-1)%6===0
- slot=slots[code]|| (week>=playoffs?(week===playoffs+3?'FINAL':rotation<5?'SAT':'SUN'):monday?'MON':rotation===0?'THU':rotation===1?'MON':rotation===2?'SNF':rotation===3&&week>=15?'SAT':'SUN')
- const afc='BUF MIA NE NYJ DEN KC LAC LV BAL CIN CLE PIT HOU IND JAX TEN'.split(' ').includes(a)
- automatic=({FINAL:8,FRI:5,THU:4,MON:3,SNF:0,SAT:7,INT:5})[slot]??(afc?1:2)
- n=automatic;key=null;previous=null
+ if(campus){feed=drawFeed('college',Array.from({length:18},(_,i)=>i));n=0}
+ else n=drawFeed('pro',[1,2,3,4])
+ key=null;scoreTimes.fill(-5000)
  show()
  }
  if(!art||art.version!==logos){art=venue(b);if(art)art.version=logos}
@@ -242,6 +248,21 @@ const tex=document.createElement('canvas'),c=tex.getContext('2d')
 const quality=Math.min(2,Math.max(1,Math.ceil(Math.max(innerWidth,innerHeight)*devicePixelRatio/1000)));tex.width=800*quality;tex.height=124*quality;c.scale(quality,quality);c.translate(0,24)
 function box(x,y,w,h,f,r=0){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 let clockText='',clockPulse=0,scoredAt=-5000
+const scoreTimes=[-5000,-5000],pulses=[0,0],oldScores=[],roll=[1,1]
+function scoreType(side,t,x,y,size,...rest){
+ const p=pulses[side]
+ if(!p)return type(t,x,y,size,...rest)
+ if(roll[side]<1){
+  const step=roll[side],h=size*1.04
+  c.save();c.beginPath();c.rect(x-size*1.4,y-h/2,size*2.8,h);c.clip()
+  type(oldScores[side],x,y-h*step,size,...rest)
+  type(t,x,y+h*(1-step),size,...rest)
+  c.restore();return
+ }
+ c.save();c.translate(x,y-size*.055*p);c.scale(1+.12*p,1+.18*p)
+ c.shadowColor='white';c.shadowBlur=12*p*quality
+ type(t,0,0,size,...rest);c.restore()
+}
 function type(t,x,y,size,f='#fff',max=150,italic=false,face=['BC','Barlow','Teko','Barlow','BC','BC','Teko','BC','Barlow'][n]){
  c.save();c.fillStyle=f;c.translate(x,y);if(italic)c.transform(1,0,-.16,1,0,0)
  if(clockPulse&&clockText&&t===clockText){
@@ -284,10 +305,10 @@ async function useFoxFont(src,strip){
  logos++
  fontButton.textContent=Object.keys(foxFonts).length===2?'FOX FONTS ✓':'FOX FONT 1/2'
 }
-for(const key of ['foxFont30','foxBold34'])try{
- const saved=localStorage.getItem(key)
- if(saved?.startsWith('data:font/otf;base64,'))useFoxFont(saved,key==='foxBold34').catch(()=>{})
-}catch{}
+for(const strip of [false,true]){
+ const url='fonts/industry'+(strip?'Bold':'Black')+'.woff'
+ useFoxFont(url,strip).catch(()=>{fontButton.textContent='LOAD FOX FONT'})
+}
 fontButton.onclick=()=>fileInput.click()
 fileInput.onchange=async()=>{
  const files=Array.from(fileInput.files)
@@ -325,7 +346,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const label=scoring?down:titles[n].toUpperCase()
  const tag=gameWeek?'WK '+gameWeek:'RBM'
  // Keep the single-strip packages flat, with the clock alongside the down.
- if(![1,2,3].includes(n)){
+ if(![1,2,3,4].includes(n)){
  poly([[203,barY],[597,barY],[586,barY+23],[214,barY+23]],'#131313f5')
  poly([[203,barY],[280,barY],[289,barY+23],[214,barY+23]],accent)
  type(tag,246,barY+12,15,'#131313',55,false,'Barlow')
@@ -333,7 +354,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  box(526,barY+5,1,13,'#ffffff55')
  box(537,barY+9,6,6,'#ff434c',3)
  type(window.RBMweather===2?'SNOW':window.RBMweather===1?'RAIN':'LIVE',562,barY+12,13,'white',32,false,'BC')
- }else if(n!==2&&(scoring||window.RBMweather)){
+ }else if(n!==4&&n!==2&&(scoring||window.RBMweather)){
  const info=scoring?down:window.RBMweather===2?'SNOW':'RAIN'
  box(311,barY,178,23,'#12171f');box(311,barY,4,23,accent)
  type(info,402,barY+12,17,'white',158)
@@ -375,7 +396,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.shadowColor='#000a';c.shadowBlur=4
  type(code,pos(.495),top+h*.36,h*.45,'white',width*.335,n===2)
  type(records[i]||'',pos(.495),top+h*.746,h*.244,'#fff',width*.32,false,'BC')
- type(i?y:x,pos(.84),top+h*.49,h*.72,'white',width*.285,n===2)
+ scoreType(i,i?y:x,pos(.84),top+h*.49,h*.72,'white',width*.285,n===2)
  c.shadowBlur=0
  if(tos[i]!=null)for(let j=0;j<3;j++)box(pos(.84)-21+j*15,top+h-6,12,4,j<tos[i]?accent:'#ffffff40')
  if(ball===i&&football.naturalWidth){
@@ -437,9 +458,9 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }else type(code,at(89),48,31,'white',116)
  c.save()
  glow('#ffffffcc',13)
- type(i?y:x,at(246),43,54,'white',83,false,'Barlow')
+ scoreType(i,i?y:x,at(246),43,54,'white',83,false,'Barlow')
  glow('#ffffffaa',5)
- type(i?y:x,at(246),43,54,'white',83,false,'Barlow');c.restore()
+ scoreType(i,i?y:x,at(246),43,54,'white',83,false,'Barlow');c.restore()
  if(tos[i]!=null)for(let j=0;j<3;j++){
  glow(j<tos[i]?light:'transparent',7)
  const u=at(246)+23*(j-1)
@@ -558,7 +579,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const cx=({13:869,17:749,18:1171})[i]??(l+w/2)
  const cy=score?970:i===19?937:996
  const width=score?96:i===19?266:i===13?89:w
- type(fields[i],cx-l-w/2,cy-t-h/2,i===13?39:format.size,ink,width,false,cbsFonts.get(format.font.content))
+ scoreType(score?i-17:-1,fields[i],cx-l-w/2,cy-t-h/2,i===13?39:format.size,ink,width,false,cbsFonts.get(format.font.content))
  }else{
  const v=format.fill.value
  let fill=v
@@ -592,7 +613,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.fillStyle='white';c.beginPath();c.arc(ball?1071:858,974,5,0,Math.PI*2);c.fill()
  }
  for(const [value,left,width,size] of [[x,908,79,54],[y,1022,79,54],[period,719,110,31],[clock,880,155,33],[state===possession?'':state,1125,260,31]]){
- type(value,left,size>40?974:1034,size,'white',width,false,size>40?foxFace:foxStrip)
+ scoreType(size>40?(left===908?0:1):-1,value,left,size>40?974:1034,size,'white',width,false,size>40?foxFace:foxStrip)
  }
  }
  if(!fox&&(ball===0||ball===1)&&football.naturalWidth){
@@ -609,7 +630,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  ['ESPN2',5,'#efefef'],['ESPNU',2,'#e9e5dc'],['THE CW',4,'#ff9745'],
  ['CBS SPORTS NET',6,'#d6dade'],['TNT SPORTS',4,'#f4f4f4'],['ESPN+',5,'#ffc646'],
  ['PEACOCK',3,'#f5ce86'],['FS2',2,'#dedede'],['ABC PRIME',0,'#ddd']]
- const [headline,mode,metal]=postseason?['COLLEGE PLAYOFF',0,'#e7c578']:feeds[(Number(gameWeek)-1+Number(campus.id))%feeds.length]||feeds[0]
+ const [headline,mode,metal]=postseason?['COLLEGE PLAYOFF',0,'#e7c578']:feeds[feed]||feeds[0]
  const spot=window.rbSpot,red=spot!=null&&spot>=30
 
  const ink='#0b0e14',line=red?'#ff594c':metal
@@ -643,7 +664,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.shadowColor='#000';c.shadowBlur=3
  type(title.length>10?key:title,at(.504),cy-h*.12,h*.41,'white',width*.414,mode===1,'BC')
  type(records[i]||key,at(.504),cy+h*.222,h*.23,'white',width*.32,false,'Barlow')
- type(i?y:x,at(.87),cy-2,h*.685,'white',width*.223,mode===1,'BC')
+ scoreType(i,i?y:x,at(.87),cy-2,h*.685,'white',width*.223,mode===1,'BC')
  c.shadowBlur=0
  if(tos[i]!=null)for(let j=0;j<3;j++)box(at(.87)-22+j*16,y0+h-7,13,4,j<tos[i]?metal:'#ffffff38')
  if(ball===i){
@@ -754,20 +775,62 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }else if(n===3){
  espn(scoring?down:detail||possession)
  }else if(n===4){
- const silver='#dadada'
- c.save();c.beginPath()
- c.moveTo(45,6);c.lineTo(755,6);c.quadraticCurveTo(762,6,760,13)
- c.lineTo(746,62);c.quadraticCurveTo(745,67,738,67)
- c.lineTo(62,67);c.quadraticCurveTo(55,67,54,62)
- c.lineTo(40,13);c.quadraticCurveTo(38,6,45,6);c.closePath();c.clip()
- team(0,40,267,6,61);team(1,493,267,6,61,true)
- poly([[279,6],[521,6],[493,67],[307,67]],'#131313')
+ // Thursday night strip, mirrored team wings around the two-tier clock.
+ c.save()
+ c.translate(-9,-28);c.scale(1.4,1.4)
+ const grad=(x,y,u,v,colors)=>{
+  const g=c.createLinearGradient(x,y,u,v)
+  colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));return g
+ }
+ const rim=grad(0,26,0,83,['#e1e4e9','#585b65','#edeff8','#737783','#252632','#bbbcc4'])
+ const shell=new Path2D('M15 28 Q293 24 574 28 C567 48 554 67 532 80 Q294 85 54 80 C35 67 21 48 15 28Z')
+ c.shadowColor='#000';c.shadowBlur=4*quality;c.shadowOffsetY=2
+ c.fillStyle='#151521';c.fill(shell);c.shadowBlur=0;c.shadowOffsetY=0
+ c.strokeStyle=rim;c.lineWidth=2;c.stroke(shell);c.clip(shell)
+ box(15,27,560,56,grad(0,27,0,83,['#10101a','#343340','#090912','#262634','#08080e']))
+ for(const i of [0,1]){
+  const code=normalize(String(i?b:a).replaceAll('.',''))
+  const club=teams[code],color=({NE:'#dc0014',BUF:'#0639a2'})[code]||club?.color||'#293950'
+  c.save()
+  if(i){c.translate(589,0);c.scale(-1,1)}
+  const wing=new Path2D('M14 27 L194 27 Q200 54 214 80 L14 80Z')
+  c.clip(wing);box(14,27,200,54,color)
+  box(14,27,200,54,grad(114,33,201,57,['#0009','#0001','#ffffff16','#0002','#0008']))
+  c.save()
+  const panel=new Path2D('M13 28 L111 28 Q116 55 130 79 L13 79Z')
+  c.shadowColor='#000';c.shadowBlur=5*quality;c.fillStyle=code==='NE'?'#101933':code==='BUF'?'#fff':color;c.fill(panel)
+  c.shadowBlur=0;c.clip(panel)
+  if(i){c.translate(144,0);c.scale(-1,1)}
+  if(club?.logo.naturalWidth)c.drawImage(club.logo,i?9:17,-3,112,112)
+  c.restore()
+  poly([[98,65],[123,65],[130,79],[93,79]],'#f0f1fae6')
+  box(15,27,200,53,grad(0,27,0,80,['#ffffff35','#ffffff00','#0000','#0001','#0003']))
+  c.restore()
+  const at=u=>i?589-u:u
+  c.save()
+  if(i){c.translate(589,0);c.scale(-1,1)}
+  const rail=new Path2D('M193 28 Q200 56 214 79')
+  c.strokeStyle='#020914';c.lineWidth=7;c.stroke(rail)
+  c.strokeStyle=rim;c.lineWidth=4;c.stroke(rail)
+  for(let j=0;j<3;j++){
+   c.setLineDash([15,45]);c.lineDashOffset=-j*18
+   c.lineWidth=2.6;c.strokeStyle=j<(tos[i]??3)?'#fff':'#535668';c.stroke(rail)
+  }
+  c.restore()
+  type(records[i]||code,at(112),72,12,'#192849',25,false,'Barlow')
+  c.save();c.shadowColor='#0009';c.shadowBlur=4*quality
+  scoreType(i,i?y:x,at(159),53,47,'white',65,false,'Barlow');c.restore()
+  if(ball===i)box(at(159)-19,28,38,2,'#fff')
+ }
+ c.fillStyle=grad(0,27,0,58,['#999fad','#fff','#e8ecf7','#d5deef'])
+ c.fill(new Path2D('M245 27 H391 Q387 44 381 58 H256 Q249 44 245 27Z'))
+ type('TNF',226,44,25,'#ecedf4',37,true,'Barlow')
+ const text=(scoring?down:detail||possession).replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase())
+ type(text,318,43,23,'#102b59',114,false,'Barlow')
+ type(period.toLowerCase(),236,69,16,'white',34,false,'Barlow')
+ type(clock,295,69,21,'white',66,false,'Barlow')
+ type(window.rbSpot==null?'–':50-Math.abs(window.rbSpot),351,69,18,'#e3e6ef',31,false,'Barlow')
  c.restore()
- box(326,9,148,1,'#ffffff70')
- type('PRIME',360,23,15,silver,58,true,'Barlow');type('TNF',435,23,19,'white',56,true,'Barlow')
- timer(400,48,151,27)
- poly([[243,67],[557,67],[540,96],[260,96]],'#191919')
- type(detail||possession,400,81,20,'white',267,true)
  }else if(n===5){
  box(6,20,788,61,'#131313',6)
  box(6,20,91,61,'#242424',6);box(6,77,90,4,'#ee4051')
@@ -833,42 +896,49 @@ window.RBMtouchdown=(code,name)=>{
  window.rbReplayPending=true;window.rbCut=now+170
 }
 
-let tdTeam="",tdAt=-5000,previous,stamp=0,headline='',until=0
+let tdTeam="",tdAt=-5000,previous,headline='',until=0
 window.RBMscore=(...args)=>{
  const now=performance.now()
- if(previous&&now-stamp<2000&&args[0]===previous[0]&&args[1]===previous[1]){
+ if(previous&&args[0]===previous[0]&&args[1]===previous[1]){
  for(let i=0;i<2;i++){
  const points=Number(args[i+2])-Number(previous[i+2])
  const event=points===2&&window.rbNotice?.label==='SAFETY'&&rbNotice.end>now?'SAFETY':({1:'EXTRA POINT',2:'TWO POINTS',3:'FIELD GOAL'})[points]
- if(points>0)scoredAt=now
+ if(points>0){oldScores[i]=previous[i+2];scoreTimes[i]=scoredAt=now}
  if(points>=6&&points<=8){
  const teamCode=normalize(String(args[i]).replaceAll('.',''))
- if(pending!==teamCode||now-tdAt>2150)showScorer(teamCode,'',now)
+ if(pending!==teamCode||now-tdAt>4200)showScorer(teamCode,'',now)
  pending=null
  }
- if(event){headline=args[i].replaceAll('.','')+'  '+event;until=now+2350}
+ if(event){headline=args[i].replaceAll('.','')+'  '+event;until=now+3200}
  }
  }else {until=0;if(!pending)tdAt=-5000}
- previous=args.slice();stamp=now
+ previous=args.slice()
  if(now<until)args[6]=headline
  else if(window.rbHighlight&&now-rbHighlight.time<1050)args[6]=rbHighlight.title
  frame=args
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 window.RBMpresent=()=>{
+ const time=performance.now()
+ if(!frame&&previous&&time-scoredAt<3600&&time-lastField<250)frame=previous.slice()
  season17.match(!!frame||!!window.rbReplayActive)
  updateCallButton(!!frame)
  document.documentElement.classList.toggle('rbMatch',!!frame||!!window.rbReplayActive)
- scoreName.hidden=!frame||performance.now()-tdAt>=2150
+ scoreName.hidden=!frame||performance.now()-tdAt>=4200
  tex.hidden=!frame
  if(!frame)return
  const now=performance.now()
  tex.classList.toggle('high',!!window.RBMdialog)
  if(window.rbReplayActive)frame[6]='INSTANT REPLAY'
  const notice=window.rbNotice?.end>now?rbNotice:null;const age=now-scoredAt
- clockPulse=age<900&&!reducedMotion.matches?Math.sin(Math.PI*Math.floor(age/30)/30):0
- const id=JSON.stringify([n,logos,notice,window.rbSpot,window.RBMweather,frame,clockPulse]),dirty=key!==id
- if(dirty){paint(frame);if(notice&&scoreName.hidden)bulletin(notice)}
+ clockPulse=age<2100&&!reducedMotion.matches?Math.sin(Math.PI*Math.floor(age/35)/60):0
+ for(const side of [0,1]){
+  const u=Math.floor((now-scoreTimes[side])/35)/80
+  roll[side]=.5-.5*Math.cos(Math.PI*Math.min(1,u*3.5))
+  pulses[side]=u>=1||reducedMotion.matches?0:Math.sin(Math.PI*u)**.65
+ }
+ const id=JSON.stringify([n,logos,notice,window.rbSpot,window.RBMweather,frame,clockPulse,pulses,roll]),dirty=key!==id
+ if(dirty){paint(frame);if(notice&&scoreName.hidden&&age>2800)bulletin(notice)}
  frame=null
  key=id
 }

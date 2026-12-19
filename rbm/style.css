@@ -285,3 +285,17 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 #gameResults span{font-size:.87em;line-height:1.8}
 #scoreName{font:normal clamp(10px,2.5dvh,21px) ProPixel,monospace}
 @media(max-aspect-ratio:1/1){#gameResults{font-size:clamp(9px,2.45vw,15px)}#gameResults div{display:grid}}
+#launch h1{font:normal calc(6 * var(--u))/1.1 ProPixel,monospace;letter-spacing:0;text-shadow:0 .1em #062c90}
+#launch em{font-style:normal;color:#ffdb22}
+#launch .edition{font:normal calc(1.27 * var(--u)) ProPixel;letter-spacing:0}
+#launch #choices button,#launch #returnMenu,#launch #choices :is(#openPro,#college),#launch #choices #play{
+ font:normal calc(1.38 * var(--u))/1.3 ProPixel,monospace;background:#285eff;letter-spacing:0;border:calc(.24 * var(--u)) solid white;border-radius:0;box-shadow:0 calc(.35 * var(--u)) #031d64,inset 0 calc(-.45 * var(--u)) #1146c2}
+#launch #choices #play{font-size:calc(1.95 * var(--u));background:#14983b;box-shadow:0 .19em #082159,inset 0 -.26em #076524}
+#launch #choices :is([data-music],#foxFont){font-size:calc(1.2 * var(--u));background:#072e93;color:white}
+#launch #manual,#launch #manual p{font:normal calc(1.22 * var(--u))/1.6 ProPixel;color:white}
+dialog:not([id]),#locker,#appearance,#collegePicker,#rbOptionsMenu{border-radius:0;background:#3069ff;color:white}
+dialog:not([id]),dialog:not([id]) :is(header,article,button,select,input,small,p,b),#tv{font:normal clamp(9px,1.65vmin,15px)/1.55 ProPixel,monospace;letter-spacing:0;color:white}
+dialog:not([id]) :is(button,input,select),#locker button,#collegePicker button,#appearance button,#path button,#askBall{border-radius:0}
+dialog:not([id]) :is(header,article,button,input,select),#tv{background:#103ea7}
+dialog:not([id]) :is(button,input,select){border:2px solid white}
+dialog:not([id]) article:nth-child(even){background:#1b50d3}
