@@ -81891,9 +81891,12 @@ function _rv1(_dm, _em) {
 	(_dm._sv1 = _um(_dm, _tv1));
 }
 function _tv1(_dm, _em) {
+ const called=proBall?._qA===3&&proBall.pro?.call&&proBall.pro.target===_dm
+ if(proBall?._qA===3&&proBall.pro?.call&&proBall.pro.target===proBall.pro.hero&&_dm._K71&&!called)return false
+
 
 	{
-			if (yyfgreater(_dm._S71, 20)) {
+			if (yyfgreater(_dm._S71, called?32:20)) {
 					return false
 			}
 			;if (yyGetBool(_dm._uv1)) {
@@ -82001,7 +82004,7 @@ function _tv1(_dm, _em) {
 																	_Hv1 = yyfdivide(_Mm(_Iv1(_dm, _em, _dm._4q, "skill")), 11)
 															}
 															;var _Jv1 = _W41(0.75, 1, _Hv1);
-															if (yyfgreater(_dm._S71, yyftime(20, _Mm(_Jv1)))) {
+															if (yyfgreater(_dm._S71, called?32:yyftime(20, _Mm(_Jv1)))) {
 																	{
 																			_Nm(_dm, _em, "catch radius fail");
 																			return false;
@@ -82057,7 +82060,7 @@ if(_dm._K71&&[2,3,4].includes(Number(_dm._4r))){
 							if (yyfgreaterequal(_Jm(_dm, _em, 92)._3Q, 3)) {
 									_Jv1 = _W41(0.95, 0.8, _Hv1)
 							}
-							;if (yyfgreater(_dm._S71, yyftime(20, _Mm(_Jv1)))) {
+							;if (yyfgreater(_dm._S71, called?32:yyftime(20, _Mm(_Jv1)))) {
 									return false
 							}
 							;if (yyfless(_Du1(_dm, _Jm(_dm, _em, _F71)._yv1, _Jm(_dm, _em, _F71)._zv1), 100)) {
@@ -102508,7 +102511,7 @@ function _Iv1(_dm, _em, _mm, _nm) {
 			switch (_u12) {
 			case 0:
 					{
-							return min(yyfplus(_Mm(_5n(_mm, _nm)), _Mm(_p12(_dm, _em, _mm, _nm))), _5n(_mm,"rbFocus")||_5n(_mm,"rbCreated")?12:10);
+							return _Um(_Mm(_5n(_mm,_nm))+_Mm(_p12(_dm,_em,_mm,_nm))+heightBoost(_mm,_nm),1,_5n(_mm,"rbFocus")||_5n(_mm,"rbCreated")?12:10);
 							break;
 					}
 			default:
@@ -121348,6 +121351,21 @@ function _8a(_dm, _em) {
 	;
 }
 function _9a(_dm, _em) {
+ if(window.playerTeam){
+ if(!_dm.proMenu){
+ _dm.proMenu=true
+ const get=id=>_Jm(_dm,_em,id)
+ get(100225)._Vm="MY PRO"
+ get(100225)._9n=()=>setTimeout(()=>openCareer(),0)
+ get(199501)._Vm="MAIN\r\nMENU"
+ get(199501)._9n=()=>location.reload()
+ get(100231)._9n=()=>document.getElementById("players").click()
+ get(100227)._Vm=_JL(_dm,_em,get(92)._Hq)<0?"Advance":"Play"
+ get(100227)._9n=()=>{window.proPlay=true}
+ for(const id of [100233,100234,100237]){get(id)._g2=false;get(id)._dn=false}
+ }
+ return
+ }
 	if (yyfless(_Jm(_dm, _em, 100233).x, (-500))) {
 			{
 					_Jm(_dm, _em, 100233).x = yyfplus(_Mm(_ev()), 500);

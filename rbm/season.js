@@ -59,7 +59,7 @@ const season17=(()=>{
  el('openPro').onclick=()=>pickProTeam()
  return {
  home(){
- if(window.playerTeam){setTimeout(()=>{if(_Vo._jx()===14)openCareer()},180);return}
+ if(window.playerTeam){setTimeout(()=>{if(_Vo._jx()===14)openCareer(true)},180);return}
  el('careerTip').hidden=true
 
  },

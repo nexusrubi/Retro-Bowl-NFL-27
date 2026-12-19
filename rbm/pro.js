@@ -1,6 +1,6 @@
 // One controller per football. A new formation resolves its own on-field actors.
 const proRoles={1:'QB',2:'RB',4:'WR'}
-const proHelp={1:'Drag back and release to pass. Pull forward to scramble. Drag or use WASD to steer the catcher.',2:'Tap or press Space for a handoff. Drag or use WASD to cut once you have the ball.',4:'Tap or press Space to snap. Drag or use WASD to run your route. CALL or Space requests a pass. Steer the catcher after the catch.'}
+const proHelp={1:'Drag back and release to pass. Pull forward to scramble. Teammates run their own catches.',2:'Tap or press Space for a handoff. Drag or use WASD to cut once you have the ball.',4:'Tap or press Space to snap. Drag or use WASD to run your route. CALL or Space targets you. Keep dragging to run after the catch.'}
 let proBall=null
 function proAction(){
  const b=proBall
@@ -67,7 +67,7 @@ function proStep(b,m){
  if(!_Ys1(qb._Zs1)&&!__s1(qb,b)&&qb._S71<10)_0t1(qb,b,11)
  _Is1(b,qb)
  const t=++pro.ticks
- if(t<12||(!pro.call&&t<78))return true
+ if(t<20||(!pro.call&&t<92))return true
  const target=readCoverage(pro,qb,Object.values(_Qm(100)).filter(o=>!o._K71))
  pro.target=target
  if(!target){_it1(b,b,false);return true}
@@ -76,8 +76,8 @@ function proStep(b,m){
  let dx,dy,v=5
  for(let i=0;i<4;i++){
  const frames=Math.max(8,8.75*v)
- dx=Math.max(200,Math.min(2400,target.x+vx*frames))-qb.x
- dy=Math.max(144,Math.min(456,target.y+vy*frames))-qb.y
+ dx=Math.max(200,Math.min(2400,target.x+vx*frames*(pro.call?.65:1)))-qb.x
+ dy=Math.max(144,Math.min(456,target.y+vy*frames*(pro.call?.45:1)))-qb.y
  const d=Math.hypot(dx,dy)
  let low=1,high=100*qb._nt1
  for(let j=0;j<10;j++){
@@ -120,6 +120,11 @@ function proKick(b){
 }
 function proRun(o,b){
  if(b._Lu1||o._uv1||o._wu1!==2||window.rbReplayActive)return
+ if(b.pro&&b.pro.hero!==o){
+ o.rbSteer=null
+ if(b._qA===5&&b._J71===o.id&&o._K71){o._I71=o._H71===1?0:180;o._G71=1}
+ return
+ }
  if(b._qA===5&&b._J71===o.id&&o._K71&&o.rbReception===b.id){
  // Keep a held drag across the catch, and brake instead of running on release.
  const input=window.RBMstick()
@@ -135,7 +140,7 @@ function proRun(o,b){
  const path=_Jm(o,o,106)
  const [tx,ty]=path?._j81?[path._j81,path._k81]:b.pro.landing
  const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy)
- if(!stick||d<52){
+ if(b.pro.call||!stick||d<52){
  const scale=Math.max(12,d)
  stick=[dx/scale,dy/scale]
  if(d<12){o._Rb*=.5;o._Sb*=.5}
@@ -148,14 +153,12 @@ function proRun(o,b){
  o._Rb=o._Rb*.75+x*o._Ex1*3.9
  o._Sb=o._Sb*.75+y*o._Ex1*2.9
  }
- }else if(o._K71&&b._qA===5&&b._J71===o.id){
- o._I71=o._H71===1?0:180;o._G71=1
+
  }
 }
 function proMark(o){
  if(!proBall?.pro||proBall._Lu1||window.rbReplayActive)return
- const carrier=proBall._qA===5&&proBall.pro.players.find(p=>p.id===proBall._J71&&p.rbReception===proBall.id)
- if((carrier||proBall.pro.hero)!==o)return
+ if(proBall.pro.hero!==o)return
  const b=proBall,role=b.pro.role
  const hint=b._qA===0?(role===1?'QB':role===2?'RB  TAP':'WR  TAP'):'YOU'
  const y=o.y-57,w=hint.length*4+6
@@ -174,6 +177,7 @@ function hasPro(c){
 // A call raises priority but the QB still reads separation and the sticks.
 function readCoverage(pro,qb,defenders){
  const eligible=pro.players.filter(o=>[2,3,4].includes(o._4r)&&o._K71&&!o._uv1&&o.y>=132&&o.y<=468)
+ if(pro.call&&pro.hero&&eligible.includes(pro.hero))return pro.hero
  const choices=eligible.map(o=>{
  const gap=Math.min(90,...defenders.map(d=>Math.hypot(o.x-d.x,o.y-d.y)))
  const depth=(o.x-qb.x)*qb._H71

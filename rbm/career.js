@@ -27,7 +27,15 @@ const pathPanel=document.createElement('dialog')
 pathPanel.id='path'
 pathPanel.addEventListener('keydown',event=>event.stopPropagation())
 document.body.append(pathPanel)
-function openCareer(){
+function heightDelta(h,k){
+ const strength=h<=68?-2:h<=71?-1:h<=73?0:h<=76?1:2
+ return k==='speed'?-strength:k==='strength'?strength:0
+}
+function heightBoost(p,k){
+ return (k==='strength'||k==='speed')?heightDelta(Number(_5n(p,'rbHeight'))||72,k):0
+}
+function heightLabel(h){return Math.floor(h/12)+' FT '+(h%12)+' IN'}
+function openCareer(auto=false){
  const panel=pathPanel
  panel.innerHTML='<header><img src="icon-180.png">MY PRO<button>Back</button></header><main></main>'
  panel.querySelector('button').onclick=()=>panel.close()
@@ -48,30 +56,48 @@ function openCareer(){
  const roster=Array.from({length:_1n(club._sp)},(_,i)=>_4n(club._sp,i))
  if(!roster.length)return
  const save=()=>_Qr(club,club)
+ function home(p){
+ if(!window.playerTeam){dashboard(p);return}
+ localStorage.setItem('proName'+playerTeam[0],position(p)+' '+_5n(p,'lname'))
+ document.body.classList.remove('playerOnly')
+ panel.close()
+ }
  const name=p=>_5n(p,'fname')+' '+_5n(p,'lname')
  const position=p=>['','QB','RB','TE','WR','OL','DL','LB','DB','DB','K'][_5n(p,'position')]||'ST'
  function builder(){
  const keys=['skill','strength','speed','stamina']
  const profiles={1:[[8,8,4,6],[10,10,7,10]],2:[[5,7,8,6],[6,9,10,9]],4:[[8,4,8,6],[10,6,10,8]]}
  const slots=[1,2,4].flatMap(pos=>roster.filter(q=>Number(_5n(q,'position'))===pos))
- main.innerHTML='<section><b>CREATE PRO</b><button id="track">Play as starter</button></section><section><input placeholder="First name" maxlength="10"><input placeholder="Last name" maxlength="13"></section><section><select id="skin" aria-label="Skin tone"><option value="0">Dark</option><option value="1" selected>Medium</option><option value="2">Light</option></select><select id="slot" aria-label="Replace starter"></select></section><div id="ratings"></div><section><strong></strong><button id="start">Start career</button></section><small>One rookie per roster. Replaces the selected player. Saves with your next game save.</small>'
+ main.innerHTML='<section><b>CREATE PRO</b><button id="track">Pick player</button></section><section><input placeholder="First name" maxlength="10"><input placeholder="Last name" maxlength="13"></section><section><select id="skin" aria-label="Skin tone"><option value="0">Dark</option><option value="1" selected>Medium</option><option value="2">Light</option></select><select id="slot" aria-label="Replace starter"></select></section><div id="ratings"></div><section><strong></strong><button id="start">Start career</button></section><small>One rookie per roster. Replaces the selected player. Saves with your next game save.</small>'
  const $=s=>main.querySelector(s),sel=$('#slot'),start=$('#start')
  $('#track').onclick=choose
  for(const q of slots)sel.add(new Option(position(q)+' / '+name(q),q))
  if(!slots.length){start.disabled=true;return}
- let values,limits
+ let values,limits,height=72
+ const stature=document.createElement('section')
+ stature.innerHTML='<button aria-label="Shorter">−</button><span></span><button aria-label="Taller">+</button>'
+ $('#ratings').before(stature)
+ function size(){
+ stature.firstChild.disabled=height<=66;stature.lastChild.disabled=height>=80
+ const d=heightDelta(height,'strength')
+ stature.querySelector('span').textContent='HEIGHT '+heightLabel(height)+' • '+(d?'Speed '+(d<0?'+':'')+(-d)+' / Strength '+(d>0?'+':'')+d:'Balanced')
+ }
+ stature.firstChild.onclick=()=>{height--;draw()}
+ stature.lastChild.onclick=()=>{height++;draw()}
  const inputs=[...main.querySelectorAll('input')]
  function valid(){
  return inputs.every(el=>/^[\p{L}' -]+$/u.test(el.value.trim())&&/\p{L}/u.test(el.value))&&values.every((v,i)=>Number.isInteger(v)&&v>=2&&v<=9)&&values.reduce((a,b)=>a+b)===26
  }
  function draw(){
+ size()
  const remaining=26-values.reduce((a,b)=>a+b)
  $('strong').textContent=remaining?remaining+' POINTS LEFT':'26 / 26 • USE − TO REALLOCATE'
  start.disabled=!valid()
  $('#ratings').innerHTML=''
  keys.forEach((key,i)=>{
  const row=document.createElement('article')
- row.innerHTML='<b>'+(Number(_5n(+sel.value,'position'))===1?['Accuracy','Arm','Speed','Stamina'][i]:['Catching','Strength','Speed','Stamina'][i])+'</b><button>−</button><meter max="12" value="'+values[i]+'"></meter><span>'+values[i]+' / '+9+'</span><button>+</button>'
+ const shown=Math.max(1,values[i]+heightDelta(height,key))
+ row.innerHTML='<b>'+(Number(_5n(+sel.value,'position'))===1?['Accuracy','Arm','Speed','Stamina'][i]:['Catching','Strength','Speed','Stamina'][i])+'</b><button>−</button><meter max="12" value="'+shown+'"></meter><span>'+shown+' / '+12+'</span><button>+</button>'
  const [minus,plus]=row.querySelectorAll('button')
  minus.disabled=values[i]<=2
  plus.disabled=!remaining||values[i]>=9
@@ -117,14 +143,14 @@ function openCareer(){
  if(!valid()||!slots.includes(+sel.value))return
  const old=+sel.value,index=roster.indexOf(old),pos=_5n(old,'position')
  const p=_X41(club,club,pos,0,2,4)
- const data={skin:Number($('#skin').value),fname:inputs[0].value.trim(),lname:inputs[1].value.trim(),age:21,teamid:club._Er,signed_year:-1,contract:2,condition:100,salary:_5n(old,'salary'),rbCreated:1,rbFocus:1,rbLevel:0,skill_points:0}
+ const data={rbDrill:'skill',rbHeight:height,skin:Number($('#skin').value),fname:inputs[0].value.trim(),lname:inputs[1].value.trim(),age:21,teamid:club._Er,signed_year:-1,contract:2,condition:100,salary:_5n(old,'salary'),rbCreated:1,rbFocus:1,rbLevel:0,skill_points:0}
  keys.forEach((k,i)=>{data[k]=values[i];data['max_'+k]=12})
  for(const k in data)_yn(p,k,data[k])
  for(const q of roster)_yn(q,'rbFocus',0)
  _RM(club._sp,index,p)
  roster[index]=p
  save()
- dashboard(p)
+ home(p)
  }
  }
  function choose(){
@@ -132,6 +158,35 @@ function openCareer(){
  const back=main.querySelector('#backBuild')
  if(roster.some(q=>_5n(q,'rbCreated')))back.remove()
  else back.onclick=builder
+ if(window.playerTeam){
+ const team=depth[club._Er]
+ main.querySelector('p').textContent='QB, RB or WR • Choose a player to start in his position. Unrated players use rookie stats.'
+ for(const [full,pos,group,num,h] of team){
+ const role=({QB:1,RB:2,WR:4})[pos]
+ if(!role)continue
+ const slot=roster.find(q=>name(q)===full&&position(q)===pos)??roster.find(q=>position(q)===pos)
+ if(slot==null)continue
+ const row=document.createElement('article'),btn=document.createElement('button')
+ row.textContent=pos+'  '+full+(num?'  #'+num:'')
+ btn.textContent='Select'
+ btn.onclick=()=>{
+ const [first,...last]=full.split(' ')
+ const rated=RBMplayers.flat().find(r=>r.name===full&&r.p===role&&r.attributes)
+ const stats=rated?.attributes||({1:[8,8,4,6],2:[5,7,8,6],4:[8,4,8,6]})[role]
+ for(const q of roster)_yn(q,'rbFocus',Number(q===slot))
+ _yn(slot,'fname',first);_yn(slot,'lname',last.join(' '))
+ const parts=h.match(/\d+/g)
+ _yn(slot,'rbHeight',parts?.length===2?Number(parts[0])*12+Number(parts[1]):72)
+ ;['skill','strength','speed','stamina'].forEach((k,i)=>{_yn(slot,k,stats[i]);_yn(slot,'max_'+k,12)})
+ _yn(slot,'age',rated?.age||22)
+ _yn(slot,'rbDrill','skill')
+ _yn(slot,'rbLevel',rbPath(slot).level)
+ rbTone(slot);save();home(slot)
+ }
+ row.append(btn);main.append(row)
+ }
+ return
+ }
  for(const p of roster){
  if(!proRoles[_5n(p,'position')])continue
  rbTone(p)
@@ -143,7 +198,7 @@ function openCareer(){
  for(const q of roster)_yn(q,'rbFocus',Number(q===p))
  _yn(p,'rbLevel',rbPath(p).level)
  save()
- dashboard(p)
+ home(p)
  }
  row.append(btn);main.append(row)
  }
@@ -205,6 +260,18 @@ function openCareer(){
  const change=main.querySelector(':scope > button')
  change.onclick=choose
  if(window.playerTeam){
+ panel.querySelector('header button').textContent='BACK'
+ panel.querySelector('header button').onclick=()=>home(p)
+ const stature=document.createElement('section')
+ stature.innerHTML='<button aria-label="Shorter">−</button><span></span><button aria-label="Taller">+</button>'
+ const h=Number(_5n(p,'rbHeight'))||72
+ const value=k=>Math.max(1,Math.min(12,Number(_5n(p,k))+heightBoost(p,k)))
+ stature.querySelector('span').textContent='Height '+heightLabel(h)+' • Speed '+value('speed')+' / Strength '+value('strength')
+ for(const [button,step] of [[stature.firstChild,-1],[stature.lastChild,1]]){
+ button.disabled=h+step<66||h+step>80
+ button.onclick=()=>{_yn(p,'rbHeight',h+step);save();dashboard(p)}
+ }
+ main.querySelector('strong').after(stature)
  localStorage.setItem('proName'+playerTeam[0],position(p)+' '+_5n(p,'lname'))
  change.remove()
  }
@@ -240,7 +307,7 @@ function openCareer(){
  }
  refresh()
  if(window.playerTeam){
- main.prepend(play)
+
  play.classList.add('kickoff')
  const result=localStorage.getItem('lastGame'+playerTeam[0])
  if(result)main.querySelector('strong').append('   /   '+result)
@@ -257,7 +324,7 @@ function openCareer(){
  }
  const active=roster.find(p=>_5n(p,'rbFocus'))
  const created=roster.find(p=>_5n(p,'rbCreated'))
- if(active!=null&&proRoles[_5n(active,'position')])dashboard(active);else if(created!=null)choose();else builder()
+ if(active!=null&&proRoles[_5n(active,'position')]){if(auto&&window.playerTeam)home(active);else dashboard(active)}else if(created!=null)choose();else builder()
 }
 
 function pickProTeam(){

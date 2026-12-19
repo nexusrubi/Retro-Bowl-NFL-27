@@ -205,3 +205,7 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 #path.personal .kickoff{margin-bottom:.65em}
 #path.personal main:has(progress) section{min-height:2.75em}
 #path.personal .clubs button{min-height:4.6em}
+#path.personal main:has(#ratings) section,#path.personal main:has(#ratings) article{margin:.25em 0;min-height:2em}
+#path.personal main:has(#ratings) button{padding:.35em .65em}
+#path.personal main:has(#ratings) meter{height:1.8em}
+#path.personal main:has(#ratings) small{font-size:.81em}
