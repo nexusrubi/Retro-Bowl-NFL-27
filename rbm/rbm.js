@@ -322,11 +322,12 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color))
  return g
  }
- const metal=grad(0,7,0,90,['#f7f7f7','#666','#222','#aaa','#090909'])
+
  const glow=(color,radius)=>{c.shadowColor=color;c.shadowBlur=radius*quality}
  glow('#0009',4)
- box(5,8,790,84,metal,10)
+ box(5,8,790,84,'#000',10)
  glow('transparent',0)
+ c.save()
  box(7,10,786,79,'#000',9);c.clip()
  const lights=[]
  for(const i of [0,1]){
@@ -367,10 +368,16 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const panel=[[299,10],[501,10],[491,40],[309,40]]
  glow(lights[ball]||'transparent',10)
  poly(panel,'#000')
- glow('transparent',0)
- c.strokeStyle="#aaa";c.lineWidth=1.5
- c.beginPath();c.roundRect(8,11,784,77,9);c.stroke()
- glow('transparent',0)
+ c.restore()
+ // Clip each rim glow to its own half, independent of possession.
+ for(const side of [0,1]){
+ c.save()
+ c.beginPath();c.rect(side*400,-24,400,124);c.clip()
+ c.strokeStyle=lights[side];c.lineWidth=2.5
+ glow(lights[side],8)
+ c.beginPath();c.roundRect(7,10,786,79,9);c.stroke()
+ c.restore()
+ }
  if(ball===0||ball===1){
  const x=ball===0?246:554
  c.save()
