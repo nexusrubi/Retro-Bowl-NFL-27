@@ -230,7 +230,17 @@ fileInput.onchange=async()=>{
 }
 const pxzMark=new Image()
 pxzMark.onload=()=>logos++
-pxzMark.src='shield.svg'
+pxzMark.src='pixlr/'+window.rbmPxz[1].stack[15].content
+const cbsFonts=new Map()
+for(const layer of window.rbmPxz[1].stack){
+ const file=layer.format?.font?.content
+ if(!file||cbsFonts.has(file))continue
+ const name='CBS'+cbsFonts.size
+ cbsFonts.set(file,name)
+ const face=new FontFace(name,'url(pixlr/'+file+')',{weight:'700'})
+ document.fonts.add(face)
+ face.load().then(()=>logos++).catch(()=>{})
+}
 function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.clearRect(0,-24,800,124)
  const accent=['#ebc477','#dadada','#ffd54d','#ff474a','#dadada','#dadada','#ff4b57','#ffca34','#fed486'][n]
@@ -312,15 +322,16 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  })
  c.save()
  if(fox){c.translate(400,1);c.scale(.8,.8);c.translate(-960,-935)}
- else{c.translate(5,23);c.scale(790/1167,790/1167);c.translate(-377,-923)}
+ else{c.translate(400,59);c.scale(.65,.65);c.translate(-960,-970)}
  // Render original Pixlr stack in document order. Only matchup fields change.
  const layers=window.rbmPxz[fox?0:1].stack
- const fields={7:x,8:clubs[0].code,19:y,20:clubs[1].code,21:period+' '+clock,22:state,23:window.rbSpot==null?tag:50-Math.abs(window.rbSpot)}
+ const quarter=period.match(/^(\d+)(ST|ND|RD|TH)?/)
+ const fields={12:clock,13:quarter?.[1]||period,14:quarter?.[2]||'',16:window.rbSpot==null?'–':50-Math.abs(window.rbSpot),17:x,18:y,19:state===possession?'':state}
  function tint(color,k){
  return 'rgb('+color.match(/[a-f0-9]{2}/gi).slice(0,3).map(v=>Math.round(parseInt(v,16)*k)).join(',')+')'
  }
  // Carry each main fill all the way under its slanted Pixlr border layers.
- if(fox)for(const [idx,left,right] of [[0,6,5],[11,14,13]]){
+ if(fox)for(const [idx,left,right] of [[0,6,5],[11,13,14]]){
  const edge=(id,y)=>{
  const {x,w,r,h,y:top}=layers[id].rect
  return x+w/2+(top+h/2-y)*Math.tan(r*Math.PI/180)
@@ -328,36 +339,45 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const stops=layers[idx].format.fill.value.stops
  const grad=c.createLinearGradient(0,939,0,1009)
  const color=clubs[idx===0?0:1].color
- for(const stop of stops)grad.addColorStop(stop.position,tint(color,stop.position?(idx===0?.56:.27):1.08))
- poly([[edge(left,939)-2,939],[edge(right,939)+2,939],[edge(right,1009)+2,1009],[edge(left,1009)-2,1009]],grad)
+ for(const stop of stops)grad.addColorStop(stop.position,tint(color,stop.position ? (idx===0 ? .56 : .27) : 1.08))
+ // Join all four outline layers as one continuous band around the inset fill.
+ const band=layers[left].rect.w
+ const panel=(pad,fill)=>{
+ const t=935+pad,b=1012-pad,d=pad-band/2
+ poly([[edge(left,t)+d,t],[edge(right,t)-d,t],[edge(right,b)-d,b],[edge(left,b)+d,b]],fill)
+ }
+ panel(0,color)
+ panel(band,grad)
  }
  layers.forEach(({type:kind,rect,format,visible,opacity,content},i)=>{
- if(!visible||fox&&([7,19,20,21,22].includes(i)||kind==="shape"&&i<13&&typeof format.fill.value==="object"))return
+ if(!visible||(fox?(i>=20||i<17&&kind==='shape'):i===20))return
  const {x:l,y:t,w,h,r}=rect
  c.save();c.globalAlpha=opacity
  c.translate(l+w/2,t+h/2);c.rotate(r*Math.PI/180)
  if(kind==='image'){
- const mark=fox?(i===3?clubs[0]:clubs[1]).logo:i===5?pxzMark:clubs[i===6?0:1].logo
+ const mark=fox?(i===3?clubs[0]:clubs[1]).logo:i===15?pxzMark:clubs[i===9?0:1].logo
  if(mark?.naturalWidth){
  if(fox){
  c.translate(i===3?46:-56,974-t-h/2)
  const edge=clubs[i===3?0:1].color
  const scale=Math.max(166/mark.naturalWidth,h/mark.naturalHeight)
  const mw=mark.naturalWidth*scale,mh=mark.naturalHeight*scale
- c.beginPath();c.moveTo(-71,-32);c.lineTo(83,-32);c.lineTo(71,32);c.lineTo(-83,32);c.closePath();c.clip()
+ c.beginPath();c.moveTo(-71,-31);c.lineTo(83,-31);c.lineTo(71,31);c.lineTo(-83,31);c.closePath();c.clip()
  c.filter=`drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white) drop-shadow(0 0 2px ${edge})`
  c.drawImage(mark,-mw/2,-mh/2,mw,mh)
- }else if(i===5)c.drawImage(mark,-27,-30,44,60)
+ }else if(i===15)c.drawImage(mark,-w/2,-h/2,w,h)
  else{
- const size=Math.min(w,h)
- c.translate(14,0)
+ const size=134
+ c.translate(i===9?-7:-4,970-t-h/2)
+ c.beginPath();c.rect(-69,-55,138,110);c.clip()
  c.filter='drop-shadow(1px 1px 1px white) drop-shadow(-1px -1px 1px white)'
  c.drawImage(mark,-size/2,-size/2,size,size)
  }
  }
  }else if(kind==='text'){
- const score=i===7||i===19
- type(fields[i],0,score?-4:i===8||i===20?-7:-3,score?48:i===23?30:37,format.fill.value,i===22?250:score?65:w,false,'BC')
+ const score=i===17||i===18
+ const ink=typeof format.fill.value==='string'?format.fill.value:'white'
+ type(fields[i],0,score?-6:i===19?-4:i===14?0:-2,format.size,ink,i===19?266:score?104:w,false,cbsFonts.get(format.font.content))
  }else{
  const v=format.fill.value
  let fill=v
@@ -366,25 +386,22 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const dx=Math.sin(angle)*w/2,dy=Math.cos(angle)*h/2
  fill=c.createLinearGradient(-dx,-dy,dx,dy)
  for(const stop of v.stops){
- fill.addColorStop(stop.position,stop.color)
+ const panel=!fox&&(i===4||i===6)
+ fill.addColorStop(stop.position,panel?tint(clubs[i===4?0:1].color,stop.position ? .68 : .96):stop.color)
  }
- }else if(fox){
- fill=clubs[i<9?0:1].color
- }else{
- if([3,4,15,16,17].includes(i))fill=tint(clubs[i===17?(ball===0?0:1):i<5?0:1].color,[3,15].includes(i)?.89:1)
- if((i>=12&&i<=14||i>=27)&&i%3>=(tos[i<15?0:1]??3)){c.restore();return}
- }
+ }else if(!fox&&i===3)fill=tint(clubs[ball]?.color||'#333333',.85)
+ else if(!fox&&[5,7,8].includes(i))fill=clubs[i===7?1:0].color
  c.fillStyle=fill
  if(format.variant==='path'){
  c.translate(-w/2,-h/2);c.scale(w/100,h/100);c.fill(new Path2D(content))
- }else c.fillRect(-w/2,-h/2,w,h)
+ }else box(-w/2,-h/2,w,h,fill,format.radii||0)
  }
  c.restore()
  })
  if(fox){
  for(let side=0;side<2;side++){
  c.save()
- c.translate(side?1274:668,946)
+ c.translate(side?1273:670,947)
  c.transform(1,0,-.19,1,0,0)
  c.beginPath();c.rect(-5,0,10,55);c.clip()
  for(let j=0;j<3;j++){box(-4.5,j*19,9,17,'#ffffff70');box(-3,j*19-0.5,6,18,j<(tos[side]??3)?'white':'#392b2b')}
@@ -398,7 +415,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  }
  if(!fox&&(ball===0||ball===1)&&football.naturalWidth){
- c.drawImage(football,ball?796:516,940,31,31)
+ c.drawImage(football,ball?1213:678,991,31,31)
  }
  c.restore()
  }
