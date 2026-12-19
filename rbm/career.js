@@ -11,17 +11,27 @@ function rbPath(p,prefix='career_'){
  ['Total yards',stat('yards')+stat('rush_yards'),pos===1?500:180]
  return {label,value,step,games:stat('games'),level:Math.floor(Math.max(0,value)/step)}
 }
+function proRating(p,k){
+ return Math.max(1,Math.min(12,Number(_5n(p,k))+heightBoost(p,k)))
+}
+function nextBase(p,k){return Math.max(Number(_5n(p,k))+1,proRating(p,k)+1-heightBoost(p,k))}
+function trainLimit(p,k){return 12-Math.max(0,heightBoost(p,k))}
 function rbTrain(p){
  if(!_5n(p,'rbFocus'))return
- const level=rbPath(p).level,old=Number(_5n(p,'rbLevel'))||0
- if(level<=old)return
- _yn(p,'rbLevel',level)
- const k=_5n(p,'rbDrill')
- if(!['skill','strength','speed','stamina'].includes(k))return
- const v=Number(_5n(p,k))+level-old
+ const {level,games}=rbPath(p),old=Number(_5n(p,'rbLevel'))||0
+ const k=_5n(p,'rbDrill')||'skill'
+ const earned=Math.max(0,level-old)
+ const bonus=games>0&&games%2===0&&Number(_5n(p,'rbPaidGame'))!==games?1:0
+ if(bonus)_yn(p,'rbPaidGame',games)
+ if(!earned&&!bonus)return
+ _yn(p,'rbLevel',Math.max(level,old))
+ let apply=0
  _yn(p,'max_'+k,12)
- _yn(p,k,Math.min(12,v))
- if(v>12)_yn(p,'rbBank',(Number(_5n(p,'rbBank'))||0)+v-12)
+ while(apply<earned&&_5n(p,k)<trainLimit(p,k)){
+ _yn(p,k,nextBase(p,k))
+ apply++
+ }
+ _yn(p,'rbBank',(Number(_5n(p,'rbBank'))||0)+bonus+earned-apply)
 }
 const pathPanel=document.createElement('dialog')
 pathPanel.id='path'
@@ -32,7 +42,8 @@ function heightDelta(h,k){
  return k==='speed'?-strength:k==='strength'?strength:0
 }
 function heightBoost(p,k){
- return (k==='strength'||k==='speed')?heightDelta(Number(_5n(p,'rbHeight'))||72,k):0
+ if(k!=='strength'&&k!=='speed')return 0
+ return heightDelta(Number(_5n(p,'rbHeight'))||72,k)
 }
 function heightLabel(h){return Math.floor(h/12)+' FT '+(h%12)+' IN'}
 function openCareer(auto=false){
@@ -204,7 +215,7 @@ function openCareer(auto=false){
  }
  }
  function rewards(p){
- main.innerHTML='<section><b>TRAINING CENTER</b><button>BACK</button></section><section><input maxlength="22" placeholder="Promo code" aria-label="Promo code"><button>REDEEM</button></section><p role="status">Codes grant training points once per player.</p><strong></strong><div></div>'
+ main.innerHTML='<section><b>TRAINING CENTER</b><button>BACK</button></section><section><input maxlength="22" placeholder="Promo code" aria-label="Promo code"><button>REDEEM</button></section><p role="status">Earn 1 point every 2 games. Yardage milestones upgrade your training focus.</p><strong></strong><div></div>'
  const [back,redeem]=main.querySelectorAll('button')
  const input=main.querySelector('input'),status=main.querySelector('p')
  const bank=()=>Number(_5n(p,'rbBank'))||0
@@ -214,13 +225,14 @@ function openCareer(auto=false){
  const list=main.querySelector('div')
  list.replaceChildren()
  for(const k of ['skill','strength','speed','stamina']){
- const row=document.createElement('article'),v=Number(_5n(p,k))
+ const row=document.createElement('article'),base=Number(_5n(p,k)),v=proRating(p,k)
  row.innerHTML='<b>'+k+'</b><meter max="12" value="'+v+'"></meter><span>'+v+' / 12</span><button>+1</button>'
  const plus=row.querySelector('button')
- plus.disabled=v>=12||!bank()
+ plus.disabled=base>=trainLimit(p,k)||!bank()
  plus.onclick=()=>{
- if(bank()<1||_5n(p,k)>=12)return
- _yn(p,'rbBank',bank()-1);_yn(p,'max_'+k,12);_yn(p,k,v+1);save();draw()
+ if(bank()<1||_5n(p,k)>=trainLimit(p,k))return
+ _yn(p,'rbBank',bank()-1);_yn(p,'max_'+k,12);_yn(p,k,nextBase(p,k));save();draw()
+ status.textContent=k.toUpperCase()+'   '+v+' → '+proRating(p,k)+' / 12   •   SAVED'
  }
  list.append(row)
  }
@@ -249,9 +261,9 @@ function openCareer(auto=false){
  main.querySelector('strong').textContent=position(p)+'   /   LEVEL '+(a.level+1)
  const sel=main.querySelector('select')
  for(const key of ['skill','strength','speed','stamina']){
- const v=_5n(p,key),max=_5n(p,'max_'+key)
+ const v=proRating(p,key),max=12
  const opt=new Option(key.toUpperCase()+'   '+v+' / '+max,key)
- opt.disabled=v>=max;sel.add(opt)
+ opt.disabled=_5n(p,key)>=trainLimit(p,key);sel.add(opt)
  }
  const preferred=_5n(p,'rbDrill')
  sel.value=[...sel.options].find(o=>o.value===preferred&&!o.disabled)?.value||[...sel.options].find(o=>!o.disabled)?.value||'skill'
@@ -311,7 +323,7 @@ function openCareer(auto=false){
  play.classList.add('kickoff')
  const result=localStorage.getItem('lastGame'+playerTeam[0])
  if(result)main.querySelector('strong').append('   /   '+result)
- bonus.textContent='TRAINING + CODES'
+ bonus.textContent='TRAINING + CODES  ('+(Number(_5n(p,'rbBank'))||0)+')'
  return
  }
  const exit=document.createElement('button')

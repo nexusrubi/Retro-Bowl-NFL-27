@@ -81896,7 +81896,9 @@ function _tv1(_dm, _em) {
 
 
 	{
-			if (yyfgreater(_dm._S71, called?32:20)) {
+			const qbSkill=_dm._K71&&proBall?._qA===3&&proBall.pro?.role===1?proBall.pro.hero?._as1:0
+ const reach=_dm.rbReach?(_dm.rbReach+(called?6:0)):(qbSkill?18+qbSkill:0)
+ if (yyfgreater(_dm._S71, reach||20)) {
 					return false
 			}
 			;if (yyGetBool(_dm._uv1)) {
@@ -82004,7 +82006,7 @@ function _tv1(_dm, _em) {
 																	_Hv1 = yyfdivide(_Mm(_Iv1(_dm, _em, _dm._4q, "skill")), 11)
 															}
 															;var _Jv1 = _W41(0.75, 1, _Hv1);
-															if (yyfgreater(_dm._S71, called?32:yyftime(20, _Mm(_Jv1)))) {
+															if (yyfgreater(_dm._S71, reach||yyftime(20, _Mm(_Jv1)))) {
 																	{
 																			_Nm(_dm, _em, "catch radius fail");
 																			return false;
@@ -82060,7 +82062,7 @@ if(_dm._K71&&[2,3,4].includes(Number(_dm._4r))){
 							if (yyfgreaterequal(_Jm(_dm, _em, 92)._3Q, 3)) {
 									_Jv1 = _W41(0.95, 0.8, _Hv1)
 							}
-							;if (yyfgreater(_dm._S71, called?32:yyftime(20, _Mm(_Jv1)))) {
+							;if (yyfgreater(_dm._S71, reach||yyftime(20, _Mm(_Jv1)))) {
 									return false
 							}
 							;if (yyfless(_Du1(_dm, _Jm(_dm, _em, _F71)._yv1, _Jm(_dm, _em, _F71)._zv1), 100)) {
@@ -83384,6 +83386,7 @@ function _3h1(_dm, _em) {
 							_Ij1 = _W41(yyftime(_Mm(_Ij1), 0.99), yyftime(_Mm(_Ij1), 0.5), yyftime(_Mm(_dm._Fx1), 0.1));
 							_dm._Ex1 = _W41(_dm._Ex1, yyftime(_Mm(_dm._Ex1), 0.8), _Ij1);
 							_KN = _5n(_dm._4q, "skin");
+ if(_5n(_dm._4q,"rbFocus")&&_dm._K71)proAttributes(_dm,_dm._4q);
 					}
 			} else {
 					if (!yyGetBool(_Ko(_dm, _em, true))) {
@@ -102511,6 +102514,7 @@ function _Iv1(_dm, _em, _mm, _nm) {
 			switch (_u12) {
 			case 0:
 					{
+ if(_5n(_mm,"rbFocus"))return proRating(_mm,_nm)
 							return _Um(_Mm(_5n(_mm,_nm))+_Mm(_p12(_dm,_em,_mm,_nm))+heightBoost(_mm,_nm),1,_5n(_mm,"rbFocus")||_5n(_mm,"rbCreated")?12:10);
 							break;
 					}
@@ -117319,8 +117323,9 @@ function _C8(_dm, _em) {
  if(_dm.rbSteer&&!_Jm(_dm,_em,_F71)._Lu1&&_dm._K71&&_dm._wu1===2&&_Jm(_dm,_em,global._Rw)._J71===_dm.id&&!_dm._uv1){
  const [dx,dy]=_dm.rbSteer
  _dm._I71=Math.atan2(-dy,dx)*180/Math.PI
- _dm._Rb*=.78;_dm._Sb*=.78
- const pace=Math.max(.6,_dm._G71)*_dm._Ex1*3.6
+ const cut=_dm.rbReach ? .012*_dm._as1 : 0
+ _dm._Rb*=.78-cut;_dm._Sb*=.78-cut
+ const pace=Math.max(.6,_dm._G71)*_dm._Ex1*(3.6+cut*14)
  _dm._Rb+=dx*pace;_dm._Sb+=dy*pace*.75
  _dm._G71=0
  }
@@ -117356,7 +117361,7 @@ function _C8(_dm, _em) {
 									var _vk2 = 0.9999;
 									var _Ux1 = yyfminus(11, _Mm(_dm._Fx1));
 									_vk2 = yyfminus(_vk2, yyftime(_Mm(_Ux1), 5E-05));
-									_dm._Ex1 = yyftime(_dm._Ex1, _vk2);
+									_dm._Ex1 = yyftime(_dm._Ex1, _dm.rbFatigue?1-_dm.rbFatigue:_vk2);
 							}
 					}
 					;
@@ -118433,6 +118438,7 @@ function _W8(_dm, _em) {
 			{
 					var _9s1 = _Iv1(_dm, _em, _Jm(_dm, _em, _Jm(_dm, _em, global._Rw)._J71)._4q, "skill");
 					_dm._cl2 = yyfplus(10, _Mm(_9s1));
+ if(proBall?.pro?.role===1&&proBall.pro.hero?.id===proBall._J71)_dm._cl2=8+2*proBall.pro.hero._as1;
 					_dm._dl2 = yyftime(_Mm(_Mm(-_Mm(_9s1))), 0.15);
 			}
 	}

@@ -202,3 +202,25 @@ function rbPenalty(m,roll=Math.random()){
 function rbSafety(){
  window.rbNotice={label:'SAFETY',detail:'DEFENSE  +2',end:performance.now()+3800}
 }
+
+// Applied once when the engine builds the focused player's on-field actor.
+function proAttributes(o,p){
+ const speed=proRating(p,'speed'),strength=proRating(p,'strength')
+ const stamina=proRating(p,'stamina'),skill=proRating(p,'skill')
+ const qb=o._4r===1,rb=o._4r===2
+ const attempts=Number(_5n(p,'stat_attempts'))||0
+ const yards=(Number(_5n(p,'stat_yards'))||0)+(Number(_5n(p,'stat_rush_yards'))||0)
+ const load=Math.min(1,Math.max(0,yards)/300+attempts/40)
+ const wear=(12-stamina)/11
+ o.rbFatigue=.00008+.00155*wear
+ o._Fx1=stamina
+ o._Ex1=((qb ? .062 : rb ? .084 : .09)+speed*.0075)*(1-load*.27*wear)
+ o._Cx1=1.4+strength*.28
+ o._Zv1=o._as1=skill
+ o.rbReach=14+skill*1.5
+ if(qb){
+ o._nt1=(.074+.0058*strength)*(1-Math.min(1,attempts/30)*.22*wear)
+ }else{
+ o._Gx1=Number(Math.random()<strength*.08)+Number(Math.random()<Math.max(0,strength-5)*.095)
+ }
+}
