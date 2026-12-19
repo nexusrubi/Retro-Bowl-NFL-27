@@ -37,7 +37,7 @@ document.querySelector('#career').onclick=()=>{
  const position=p=>['','QB','RB','TE','WR','OL','DL','LB','DB','DB','K'][_5n(p,'position')]||'ST'
  function choose(){
  main.innerHTML='<h2>Choose your player</h2><p>Play your regular schedule. Reach milestones to improve one attribute. Progress follows this roster and saves with the game.</p>'
- for(const p of roster){
+ for(const p of roster.filter(p=>[1,2,4].includes(Number(_5n(p,'position'))))){
  rbTone(p)
  const row=document.createElement('article')
  row.textContent=position(p)+'   '+name(p)
@@ -46,10 +46,19 @@ document.querySelector('#career').onclick=()=>{
  btn.onclick=()=>{
  for(const q of roster)_yn(q,'rbFocus',Number(q===p))
  _yn(p,'rbLevel',rbPath(p).level)
- dashboard(p)
+ if(_5n(p,'rbConfigured'))dashboard(p);else configure(p)
  }
  row.append(btn);main.append(row)
  }
+ }
+ function configure(p){
+ const keys=['skill','strength','speed','stamina'],base=keys.map(k=>Math.max(1,Math.min(4,Number(_5n(p,k))||1))),caps=keys.map(k=>Math.max(1,Math.min(6,Number(_5n(p,'max_'+k))||6))),budget=4;
+ main.innerHTML='<h2>Customize attributes</h2><p>Allocate up to 4 bonus points. Starting ratings cannot exceed 6 or the player potential.</p><section id="rbBudget"></section>';
+ const inputs=keys.map((k,i)=>{const row=document.createElement('article');row.textContent=k.toUpperCase();const input=document.createElement('input');input.type='range';input.min=0;input.max=Math.max(0,caps[i]-base[i]);input.value=0;const label=document.createElement('span');row.append(input,label);main.append(row);return {input,label}});
+ const total=()=>inputs.reduce((a,o)=>a+Number(o.input.value),0);
+ function refresh(){inputs.forEach((o,i)=>{o.input.max=Math.min(Math.max(0,caps[i]-base[i]),budget-total()+Number(o.input.value));o.label.textContent=base[i]+Number(o.input.value)});main.querySelector('#rbBudget').textContent=(budget-total())+' points remaining'}
+ inputs.forEach(o=>o.input.oninput=refresh);refresh();
+ const btn=document.createElement('button');btn.textContent='Start career';btn.onclick=()=>{if(total()>budget)return; if(!_5n(p,'rbConfigured')){keys.forEach((k,i)=>_yn(p,k,Math.min(caps[i],base[i]+Number(inputs[i].input.value))));_yn(p,'rbConfigured',1)}dashboard(p)};main.append(btn);
  }
  function dashboard(p){
  const a=rbPath(p),s=rbPath(p,'season_'),target=(a.level+1)*a.step
