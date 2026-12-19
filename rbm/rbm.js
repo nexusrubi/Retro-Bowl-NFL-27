@@ -328,6 +328,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  box(5,8,790,84,metal,10)
  glow('transparent',0)
  box(7,10,786,79,'#171719',9);c.clip()
+ const lights=[]
  const red=grad(0,9,0,41,['#f02850','#a00023','#690017'])
  for(const i of [0,1]){
  const key=String(i?b:a).replaceAll('.','').toUpperCase().trim()
@@ -335,23 +336,27 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const logo=teams[code]?.logo
  const team=RBMteams.find(row=>row[0]===code)
  const color=team?.[3]||teams[code]?.color||'#444'
- const active=ball===i
+ // Lift dark team colors into a visible halo without changing the white digits.
+ const channels=hex=>hex.match(/[a-f0-9]{2}/gi)?.slice(0,3).map(v=>parseInt(v,16))||[180,180,180]
+ let rgb=channels(color)
+ if(Math.max(...rgb)<60)rgb=channels(team?.[4]||'#dddddd')
+ const peak=Math.max(...rgb,1)
+ const light='rgb('+rgb.map(v=>Math.round(32+223*v/peak)).join(',')+')'
+ lights.push(light)
  c.save()
  const at=u=>i?800-u:u
  box(i?600:7,10,193,79,grad(at(7),0,at(200),0,[team?.[4]||color,color,'#171719']))
  if(logo?.naturalWidth){
- c.save();glow(active?'#ffffffcc':'transparent',8);c.filter='drop-shadow(1px 0 1px white) drop-shadow(-1px 0 1px white)'
+ c.save();glow(light,10);c.filter='drop-shadow(1px 0 1px white) drop-shadow(-1px 0 1px white)'
  c.drawImage(logo,at(89)-58,-9,116,116);c.restore()
  }else type(code,at(89),48,31,'white',116)
  c.save()
- if(active){
- glow('#ffffffde',14)
+ glow(light,15)
  type(i?y:x,at(246),43,54,'white',83,false,'Barlow')
- glow('#ffffffaa',5)
- }
+ glow(light,6)
  type(i?y:x,at(246),43,54,'white',83,false,'Barlow');c.restore()
  if(tos[i]!=null)for(let j=0;j<3;j++){
- glow(active&&j<tos[i]?'#ffffffcc':'transparent',7)
+ glow(j<tos[i]?light:'transparent',7)
  const u=at(246)+23*(j-1)
  poly([[u-6,75],[u+8,75],[u+6,81],[u-8,81]],j<tos[i]?'white':'#ffffff36')
  }
@@ -360,15 +365,16 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  box(7,10,786,18,grad(0,10,0,28,['#ffffff2a','#ffffff00']))
  glow("#ff003c",8)
  poly([[299,10],[501,10],[491,40],[309,40]],red)
- const rim=grad(7,0,793,0,['#aaa','#bf002e','#ef003b','#bf002e','#aaa'])
+ glow('transparent',0)
+ const rim=grad(7,0,793,0,[lights[0],lights[0],'#ef003b',lights[1],lights[1]])
  c.strokeStyle=rim;c.lineWidth=3
  c.beginPath();c.roundRect(8,11,784,77,9);c.stroke()
- glow('#ff003c',3)
+ glow('transparent',0)
  box(14,11,772,1.5,grad(0,0,800,0,['#fff3','#fff1','#fffb','#fff1','#fff3']))
  if(ball===0||ball===1){
  const x=ball===0?246:554
  c.save()
- glow('#fff',10)
+ glow('#fff',3)
  box(x-54,10,108,4,grad(x-54,0,x+54,0,['#fff0','white','#fff0']))
  poly([[x-20,11],[x+20,11],[x,20]],'white')
  c.restore()
