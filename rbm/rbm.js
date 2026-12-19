@@ -197,6 +197,17 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const pos=k=>left+width*(mirror?1-k:k)
  c.save();c.beginPath();c.rect(left,top,width,h);c.clip()
  box(left,top,width,h,color)
+ if(logo?.naturalWidth){
+ c.save();c.globalAlpha=.14
+ c.drawImage(logo,pos(.42)-h*1.14,top-h*.58,h*2.28,h*2.28);c.restore()
+ }
+ if(ball===i){
+ box(left,top,width,3,accent)
+ for(let j=0;j<3;j++){
+ const x=pos(.66-j*.032),dir=mirror?-1:1
+ poly([[x,top+5],[x+dir*4,top+9],[x,top+13],[x-dir*3,top+13],[x+dir,top+9],[x-dir*3,top+5]],accent)
+ }
+ }
  const g=c.createLinearGradient(0,top,0,top+h)
  g.addColorStop(0,'#ffffff31');g.addColorStop(.45,'#ffffff00');g.addColorStop(1,'#0006')
  box(left,top,width,h,g)
@@ -214,7 +225,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type(records[i]||'',pos(.495),top+h*.746,h*.244,'#fff',width*.32,false,'BC')
  type(i?y:x,pos(.84),top+h*.49,h*.72,'white',width*.285,n===2)
  c.shadowBlur=0
- if(tos[i]!=null)for(let j=0;j<3;j++)box(pos(.84)-21+j*15,top+h-5,13,3,j<tos[i]?'white':'#ffffff40')
+ if(tos[i]!=null)for(let j=0;j<3;j++)box(pos(.84)-21+j*15,top+h-6,12,4,j<tos[i]?accent:'#ffffff40')
  if(ball===i&&football.naturalWidth){
   c.save();c.translate(pos(.308),top+h*.76);c.rotate(.38)
   c.filter='drop-shadow(0px 1px 1px #000)';c.drawImage(football,-11,-11,22,22);c.restore()
@@ -345,14 +356,14 @@ document.body.append(reel)
 const video=reel.querySelector('canvas'),vctx=video.getContext('2d')
 let lastCapture=-1,writer=0,scorer='',pending=null,clip=null,playAt=0,finishCapture=0
 function capture(now){
- if(!window.RBMlive||now-lastCapture<65||clip||window.RBMdialog)return
+ if(!window.RBMlive||now-lastCapture<30||clip||window.RBMdialog)return
  if(now-lastCapture>650){film.length=0;writer=0}
  lastCapture=now
  const dest=film[writer]||(film[writer]=document.createElement('canvas'))
- const w=Math.min(640,screen.width,Math.round(400*screen.width/screen.height)),h=Math.round(w*screen.height/screen.width)
+ const w=Math.min((navigator.deviceMemory||4)<=4?768:1024,screen.width,Math.round(((navigator.deviceMemory||4)<=4?432:576)*screen.width/screen.height)),h=Math.round(w*screen.height/screen.width)
  if(dest.width!==w||dest.height!==h){dest.width=w;dest.height=h}
  dest.getContext('2d',{alpha:false}).drawImage(screen,0,0,w,h)
- dest.time=now;writer=(writer+1)%42
+ dest.time=now;writer=(writer+1)%86
 }
 function resume(){
  reel.hidden=true;clip=null;playAt=0;film.length=0;writer=0;held.clear();drag=null
@@ -363,7 +374,7 @@ window.RBMreplaying=()=>{
  if(!clip)return false
  const now=performance.now()
  if(now<playAt)return false
- const t=(now-playAt)*.78
+ const t=(now-playAt)*.88
  const first=clip[0],last=clip[clip.length-1]
  if(t>last.time-first.time+210){resume();return false}
  if(reel.hidden){
@@ -372,9 +383,15 @@ window.RBMreplaying=()=>{
   reel.style.setProperty('--club',teams[tdTeam]?.color||'#122843')
   reel.hidden=false
  }
- let f=first
+ let f=first,next
  for(const shot of clip)if(shot.time-first.time<=t)f=shot
+ else {next=shot;break}
  vctx.drawImage(f,0,0,video.width,video.height)
+ if(next&&next.time-f.time<95){
+ vctx.globalAlpha=Math.min(1,Math.max(0,(first.time+t-f.time)/(next.time-f.time)))
+ vctx.drawImage(next,0,0,video.width,video.height)
+ vctx.globalAlpha=1
+ }
  return true
 }
 window.RBMtouchdown=(code,name)=>{
@@ -399,10 +416,31 @@ function celebrate(t){
  poly([[x,0],[x+30,0],[x-2,79],[x-32,79]],'#ffffff0c')
  }
  box(45,-6,710,4,hue);box(72,79,656,3,hue)
- if(logo?.naturalWidth)c.drawImage(logo,76,0,78,78)
+ const ease=1-Math.pow(1-Math.min(1,u*4),3)
+ const enter=1-Math.pow(1-Math.max(0,Math.min(1,(u-.13)*5)),3)
+ if(logo?.naturalWidth){
+ c.save();c.globalAlpha=.16;c.drawImage(logo,202+u*66,-125,320,320);c.restore()
+ const size=130-ease*40
+ c.shadowColor='#0009';c.shadowBlur=8
+ c.drawImage(logo,122-size/2,37-size/2,size,size);c.shadowBlur=0
+ }
+ for(let j=0;j<3;j++){
+ const x=163+j*9+ease*8
+ poly([[x,0],[x+5,0],[x-18,78],[x-23,78]],j===2?hue:'#ffffff55')
+ }
+ c.save();c.translate((1-ease)*110,0);c.globalAlpha=ease
+ c.shadowColor='#000';c.shadowOffsetY=3
  type('TOUCHDOWN',397,scorer?26:39,scorer?48:65,'white',456,true,n===2?'Teko':'BC')
- if(scorer)type(scorer.toUpperCase(),400,63,23,hue,435,false,'Barlow')
- type('+6',674,39,47,hue,77,true,'BC')
+ c.restore()
+ if(scorer){
+ c.save();c.globalAlpha=enter
+ poly([[190,52],[612,52],[604,78],[182,78]],'#060c18dc')
+ type(scorer.toUpperCase(),397,65+15*(1-enter),22,hue,396,false,'Barlow')
+ c.restore()
+ }
+ poly([[635,0],[750,0],[721,78],[612,78]],'#040915a6')
+ type('+6',674,30,46,hue,77,true,'BC')
+ type('POINTS',671,65,14,'white',73,false,'Barlow')
  box(284,-23,232,22,'#10141e')
  type(names[n]+'   /   '+tdTeam,400,-12,16,hue,209)
  const shine=u*1200-190
@@ -426,9 +464,11 @@ window.RBMscore=(...args)=>{
  }else {until=0;if(!pending)tdAt=-5000}
  previous=args.slice();stamp=now
  if(now<until)args[6]=headline
+ else if(window.rbHighlight&&now-rbHighlight.time<1050)args[6]=rbHighlight.title
  frame=args
 }
 window.RBMpresent=()=>{
+ document.documentElement.classList.toggle('rbMatch',!!frame)
  if(!frame)return
  const now=performance.now()
  capture(now)
@@ -437,7 +477,7 @@ window.RBMpresent=()=>{
  const shots=film.filter(f=>f.time>=tdAt-2650&&f.time<=tdAt+200).sort((a,b)=>a.time-b.time)
  if(shots.length>=4){clip=shots;playAt=tdAt+2160}
  }
- const age=performance.now()-tdAt,anim=age<2150&&!matchMedia("(prefers-reduced-motion: reduce)").matches;const id=JSON.stringify([n,logos,window.RBMweather,frame,anim?Math.floor(age/40):-1]),dirty=key!==id
+ const age=performance.now()-tdAt,anim=age<2150&&!matchMedia("(prefers-reduced-motion: reduce)").matches;const id=JSON.stringify([n,logos,window.RBMweather,frame,anim?Math.floor(age/16):-1]),dirty=key!==id
  if(dirty){paint(frame);if(anim)celebrate(age)}
  frame=null
  if(!upload){const gl=screen.getContext('webgl');upload=gl?compositor(gl):()=>screen.getContext('2d').drawImage(tex,screen.width*.155,screen.height*(window.RBMdialog?.025:.787),screen.width*.69,screen.width*.10695)}

@@ -40,3 +40,14 @@ html,body,#gm4html5_div_id{width:100%;height:100%;margin:0;overflow:hidden}
 #rbmReplay b,#rbmReplay span{padding:.38em .75em}
 #rbmReplay b{background:#f5f7fb;color:#131c28}
 #rbmReplay button{position:absolute;bottom:6%;right:5%;font-size:clamp(16px,2vw,24px)}
+body{background:radial-gradient(ellipse,#153453,#060c19)}
+html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:min(100vw,177.777778dvh)!important;height:min(100dvh,56.25vw)!important}
+#rbmReplay canvas{object-fit:contain;image-rendering:auto}
+#career{background:#bdf857;color:#09132a}
+#path{box-sizing:border-box;max-height:88dvh;background:linear-gradient(135deg,#173259,#080f1c);font:18px BC,Arial}
+#path h2{margin:10px 0;font:700 34px BC,Arial}
+#path progress{width:100%;accent-color:#aff154}
+#path article{padding:6px;border-bottom:1px solid #ffffff22}
+#path button{cursor:pointer}
+#path strong{color:#bdf857}
+html.rbMatch #career{display:none}

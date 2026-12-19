@@ -81998,6 +81998,11 @@ function _tv1(_dm, _em) {
 															}
 															;_iu1(_dm, _em);
 															_Fv1(_dm, _em);
+if(_dm._K71&&[2,3,4].includes(Number(_dm._4r))){
+ _dm.rbPose=_dm._S71>10?'dive':_dm._S71>4||_dm._mk2>1?'reach':''
+ _dm.rbSince=performance.now()
+ if(_dm.rbPose)window.rbHighlight={time:_dm.rbSince,title:_dm.rbPose==='dive'?'DIVING CATCH':'ONE-HAND CATCH'}
+}
 															if ((yyGetBool(!yyGetBool(_Jm(_dm, _em, _ws1)._Ss1))) && (yyGetBool(!yyGetBool(_Jm(_dm, _em, 92)._LF))) && (yyGetBool(yyfless(_Jm(_dm, _em, 99)._Oo, 5))) && (yyGetBool(!yyGetBool(_Jm(_dm, _em, 99)._Kv1)))) {
 																	{
 																			{
@@ -82069,6 +82074,11 @@ function _tv1(_dm, _em) {
 													{
 															_iu1(_dm, _em);
 															_Fv1(_dm, _em);
+if(_dm._K71&&[2,3,4].includes(Number(_dm._4r))){
+ _dm.rbPose=_dm._S71>10?'dive':_dm._S71>4||_dm._mk2>1?'reach':''
+ _dm.rbSince=performance.now()
+ if(_dm.rbPose)window.rbHighlight={time:_dm.rbSince,title:_dm.rbPose==='dive'?'DIVING CATCH':'ONE-HAND CATCH'}
+}
 															if (yyfequal(_Jm(_dm, _em, global._Rw)._Sv1, 0)) {
 																	{
 																			_Jm(_dm, _em, _F71)._qA = 9;
@@ -83389,6 +83399,7 @@ function _3h1(_dm, _em) {
 					_dm._Xx1 = _Jm(_dm, _em, 99)._Kx1
 			}
 			;var _Yx1 = _Zx1(_dm, _em, _KN);
+if(_dm._4q>0){const rgb=rbTone(_dm._4q);if(rgb)_Yx1=_6B(...rgb)}
 			_dm._eg1 = yyfdivide(_Mm(__x1(_Yx1)), 255);
 			_dm._fg1 = yyfdivide(_Mm(_0y1(_Yx1)), 255);
 			_dm._gg1 = yyfdivide(_Mm(_1y1(_Yx1)), 255);
@@ -91007,6 +91018,7 @@ function _DH1(_dm, _em) {
 																	;
 															}
 													}
+rbTrain(_4q);
 													;if (yyfgreater(_5n(_4q, "stat_longest"), _5n(_4q, "career_longest"))) {
 															_yn(_4q, "career_longest", _5n(_4q, "stat_longest"))
 													}
@@ -117809,7 +117821,7 @@ function _F8(_dm, _em) {
 			}
 	}
 	;_7g1(_dm, _em);
-	_9s(_dm, _dm._Us, _dm._2t, _dm.x, yyfminus(_Mm(_dm.y), _Mm(_dm._mk2)), _dm._bn, _dm._cn, 0, 16777215, 1);
+if(!rbDrawCatch(_dm,_Jm(_dm,_em,_F71)))_9s(_dm, _dm._Us, _dm._2t, _dm.x, yyfminus(_Mm(_dm.y), _Mm(_dm._mk2)), _dm._bn, _dm._cn, 0, 16777215, 1);
 	_is();
 }
 function _G8(_dm, _em) {
@@ -216016,8 +216028,33 @@ function RBMseed(club,other){
  info[k]=row.attributes[i];info['max_'+k]=Math.min(caps[row.p][i],info[k]+(info.age<27?2:1))
  })
  for(const k in info)_yn(player,k,info[k])
+ rbTone(player)
  _yn(player,'salary',Math.round(row.stars*(row.p===1?5:row.p===10?1:3)))
  _Or(club._sp,player)
  }
  return true
+}
+
+function rbDrawCatch(p,ball){
+ if(!p.rbPose||ball._J71!==p.id||ball._qA!==5||p._wu1===5)return false
+ const t=performance.now()-p.rbSince,x=p.x,y=p.y-p._mk2,s=p._bn,h=p._cn
+ if(p.rbPose==='dive'&&t<590){
+ const sliding=t<340
+ _9s(p,sliding?59:43,sliding?Math.floor(t/115):Math.floor((t-340)/126),x,y-(sliding?3*Math.sin(t/340*Math.PI):0),s,h,0,16777215,1)
+ return true
+ }
+ if(p.rbPose==='reach'&&t<370){
+ const u=t/370,base=y-4*Math.sin(Math.PI*u)
+ _9s(p,50,Math.floor(u*3),x,base,s,h,0,16777215,1)
+ _is()
+ for(let j=0;j<=7;j++){
+ const a=Math.round(x+s*(2+j*(1-u*.65))),b=Math.round(base-h*(10+j*(1.3-u*1.65)))
+ const k=j>=6?16777215:_6B(p._eg1*255,p._fg1*255,p._gg1*255)
+ _zK1(a-1,b-1,a+1,b+1,k,k,k,k,0)
+ if(j===7)_9s(p,3,0,a+s,b-h,.14,.14,25,16777215,1)
+ }
+ return true
+ }
+ p.rbPose=''
+ return false
 }
