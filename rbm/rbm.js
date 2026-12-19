@@ -340,7 +340,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const mark=fox?(i===3?clubs[0]:clubs[1]).logo:i===5?pxzMark:clubs[i===6?0:1].logo
  if(mark?.naturalWidth){
  if(fox){
- c.translate(i===3?39:-49,974-t-h/2)
+ c.translate(i===3?46:-56,974-t-h/2)
  const edge=clubs[i===3?0:1].color
  const scale=Math.max(166/mark.naturalWidth,h/mark.naturalHeight)
  const mw=mark.naturalWidth*scale,mh=mark.naturalHeight*scale
@@ -384,9 +384,10 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  if(fox){
  for(let side=0;side<2;side++){
  c.save()
- c.translate(side?1280:662,942)
+ c.translate(side?1274:668,946)
  c.transform(1,0,-.19,1,0,0)
- for(let j=0;j<3;j++)box(-4,j*22,8,18,j<(tos[side]??3)?'white':'#0006')
+ c.beginPath();c.rect(-5,0,10,55);c.clip()
+ for(let j=0;j<3;j++)box(-3.5,j*19,7,16,j<(tos[side]??3)?'white':'#0006')
  c.restore()
  }
  if(ball===0||ball===1){
