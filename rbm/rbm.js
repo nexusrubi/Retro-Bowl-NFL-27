@@ -338,7 +338,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const mark=fox?(i===3?clubs[0]:clubs[1]).logo:i===5?pxzMark:clubs[i===6?0:1].logo
  if(mark?.naturalWidth){
  if(fox){
- c.translate(i===3?66:-76,974-t-h/2)
+ c.translate(i===3?28:-37,974-t-h/2)
  const edge=clubs[i===3?0:1].color
  const scale=Math.max(136/mark.naturalWidth,h/mark.naturalHeight)
  const mw=mark.naturalWidth*scale,mh=mark.naturalHeight*scale
