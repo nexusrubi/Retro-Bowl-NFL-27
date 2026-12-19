@@ -140,6 +140,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type('LIVE',562,barY+12,13,'white',32,false,'BC')
  const period=String(q).replace(/ Qtr/i,'').toUpperCase()
  const detail=String((scoring?previous?.[6]:down)||'').toUpperCase()
+ const possession=(ball===0||ball===1)?normalize(String(ball?b:a).replaceAll('.',''))+' BALL':'GAME DAY'
  const dark='#11141a',gold='#ffd654',urgent=/^0:0/.test(clock)?'#ff7765':'white'
  function team(i,left,width,top,h,mirror=false){
  const ab=String(i?b:a).replaceAll('.','').toUpperCase().trim()
@@ -183,7 +184,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.save();c.translate(376,27);c.rotate((i-2.5)*.53);box(-2.8,-14,5.6,13,col,3);c.restore()})
  type('NBC  SNF',423,20,14,'white',68,false,'Barlow');timer(400,46,136,26);c.restore()
  box(296,64,208,31,'#141922',10);box(314,64,172,2,'#d3b572')
- type(detail||'NBC SPORTS',400,80,19,'white',181)
+ type(detail||possession,400,80,19,'white',181)
  }else if(n===1){
  box(5,23,790,54,'#181e26');box(5,23,54,54,'#121723')
  c.fillStyle='white';c.beginPath();c.arc(32,50,19,0,7);c.fill()
@@ -191,19 +192,19 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.arc(32,50,9,0,7);c.stroke()
  team(0,59,196,23,54);team(1,255,196,23,54)
  timer(528,50,145,26);box(605,23,4,54,gold);box(609,23,186,54,'#e8ebee')
- type(detail||'NFL ON CBS',702,50,22,dark,170)
+ type(detail||possession,702,50,22,dark,170)
  }else if(n===2){
  box(146,2,508,58,'#eee',5);team(0,149,250,5,52);team(1,401,250,5,52,true)
  box(164,58,472,36,'#151619',4);box(164,58,76,36,gold)
  box(148,1,504,3,gold);type('FOX',202,76,23,dark,63,false,'Barlow');timer(319,76,149,24)
- box(402,64,2,24,'#ffffff44');type(detail||'NFL ON FOX',518,76,22,'white',212,true)
+ box(402,64,2,24,'#ffffff44');type(detail||possession,518,76,22,'white',212,true)
  }else if(n===3){
  box(2,23,796,54,'#16171a');box(2,19,796,4,'#eb2737');box(2,77,796,2,'#919399')
  type('ESPN',47,40,20,'white',78,true);box(12,36,70,2,dark);type('MNF',47,62,18,'#ef4545',78,true)
  team(0,92,184,23,54);team(1,276,184,23,54)
  timer(534,50,139,25)
  poly([[610,30],[775,30],[794,50],[775,70],[610,70]],'#c4e127')
- type(detail||'ESPN',696,50,21,dark,158,true)
+ type(detail||possession,696,50,21,dark,158,true)
  }else if(n===4){
  const blue='#39c9ff'
  box(58,7,684,60,'#081628',12)
@@ -214,7 +215,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type('PRIME',360,23,15,blue,58,true,'Barlow');type('TNF',435,23,19,'white',56,true,'Barlow')
  timer(400,48,151,27)
  poly([[243,65],[557,65],[540,94],[260,94]],blue)
- type(detail||'PRIME VIDEO',400,80,20,'#001b32',267,true)
+ type(detail||possession,400,80,20,'#001b32',267,true)
  }else if(n===5){
  box(6,20,788,61,'#101729',6)
  box(6,20,91,61,'#163a72',6);box(6,77,90,4,'#ee4051')
@@ -223,7 +224,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  timer(555,51,135,27)
  box(632,20,162,61,'#eef4ff')
  box(632,20,162,5,'#c01f3d')
- type(detail||'GAME DAY',713,52,24,'#132846',145)
+ type(detail||possession,713,52,24,'#132846',145)
  }else if(n===6){
  box(124,4,552,61,'#52040e',9)
  team(0,127,218,7,55);team(1,455,218,7,55,true)
@@ -231,7 +232,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  poly([[331,5],[469,5],[453,64],[347,64]],red)
  type('RED',400,22,24,'white',90,true);type('ZONE',400,48,26,'white',90,true)
  box(195,64,410,32,'#18181f',5);timer(280,80,143,22)
- box(365,68,2,24,'#ff3647');type(detail||'NFL REDZONE',486,80,21,'white',212,true)
+ box(365,68,2,24,'#ff3647');type(detail||possession,486,80,21,'white',212,true)
  }else if(n===7){
  box(21,23,758,55,'#0b0b0b',3)
  box(21,23,68,55,'#e72625',4)
@@ -239,7 +240,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  team(0,89,185,23,55);team(1,274,185,23,55)
  timer(532,50,136,26)
  box(607,23,172,55,'#ffcc39')
- type(detail||'PRIMETIME',693,50,23,'#171515',155,true)
+ type(detail||possession,693,50,23,'#171515',155,true)
  box(21,79,758,2,'#f0c973')
  }else{
  const metal=c.createLinearGradient(0,0,0,97)
@@ -251,7 +252,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type('RETRO BOWL',400,22,17,gold,145,false,'Barlow')
  timer(400,48,145,26)
  poly([[266,66],[534,66],[515,96],[285,96]],metal)
- type(detail||'CHAMPIONSHIP',400,81,20,'#14111d',205)
+ type(detail||possession,400,81,20,'#14111d',205)
 
  }
 }
