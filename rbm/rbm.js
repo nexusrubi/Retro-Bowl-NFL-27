@@ -173,7 +173,7 @@ const quality=Math.min(2,Math.max(1,Math.ceil(Math.max(innerWidth,innerHeight)*d
 function box(x,y,w,h,f,r=0){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 function type(t,x,y,size,f='#fff',max=150,italic=false,face=['BC','Barlow','Teko','Barlow','BC','BC','Teko','BC','Barlow'][n]){
  c.save();c.fillStyle=f;c.translate(x,y);if(italic)c.transform(1,0,-.16,1,0,0)
- c.font=(face===foxFace?'italic ':'')+(face===foxFace?900:face==='Barlow'?800:700)+' '+size*(face==='Teko'?1.23:face==='BC'?1.12:1)+'px '+face+',Arial'
+ c.font=((face===foxFace||face===foxStrip)?'italic ':'')+(face===foxFace?900:face==='Barlow'?800:700)+' '+size*(face==='Teko'?1.23:face==='BC'?1.12:1)+'px '+face+',Arial'
  c.textAlign='center';c.textBaseline='alphabetic'
  let m=c.measureText(t)
  if(m.width>max){const ratio=max/m.width;c.scale(ratio,ratio)}
@@ -198,32 +198,34 @@ function bulletin(notice){
 }
 const foxFace='FoxPersonal, "Industry Black Italic", Industry, BC'
 const fontButton=document.querySelector('#foxFont'),fileInput=document.querySelector('#foxFile')
-let activeFont
-async function useFoxFont(src){
- const face=await new FontFace('FoxPersonal','url('+src+')',{weight:'900',style:'italic'}).load()
- if(activeFont)document.fonts.delete(activeFont)
+const foxStrip='FoxStrip, "Industry Bold Italic", Industry, BC'
+const foxFonts={}
+async function useFoxFont(src,strip){
+ const family=strip?'FoxStrip':'FoxPersonal'
+ const face=await new FontFace(family,'url('+src+')',{weight:strip?'700':'900',style:'italic'}).load()
+ if(foxFonts[family])document.fonts.delete(foxFonts[family])
  document.fonts.add(face)
- activeFont=face
+ foxFonts[family]=face
  logos++
- fontButton.textContent='FOX FONT ✓'
+ fontButton.textContent=Object.keys(foxFonts).length===2?'FOX FONTS ✓':'FOX FONT 1/2'
 }
-try{
- const saved=localStorage.getItem('foxFont30')
- if(saved?.startsWith('data:font/otf;base64,'))useFoxFont(saved).catch(()=>{})
+for(const key of ['foxFont30','foxBold34'])try{
+ const saved=localStorage.getItem(key)
+ if(saved?.startsWith('data:font/otf;base64,'))useFoxFont(saved,key==='foxBold34').catch(()=>{})
 }catch{}
 fontButton.onclick=()=>fileInput.click()
 fileInput.onchange=async()=>{
- const file=fileInput.files[0]
- if(!file)return
+ const files=Array.from(fileInput.files)
  fileInput.value=''
- try{
+ for(const file of files)try{
  if(file.size>500000)throw Error()
+ const strip=/bold/i.test(file.name)&&!/black/i.test(file.name)
  const data=new Uint8Array(await file.arrayBuffer())
  let raw=''
  for(const byte of data)raw+=String.fromCharCode(byte)
  const src='data:font/otf;base64,'+btoa(raw)
- await useFoxFont(src)
- try{localStorage.setItem('foxFont30',src)}catch{fontButton.textContent='FOX FONT · SESSION'}
+ await useFoxFont(src,strip)
+ try{localStorage.setItem(strip?'foxBold34':'foxFont30',src)}catch{fontButton.textContent='FOX FONT · SESSION'}
  }catch{fontButton.textContent='RETRY OTF'}
 }
 const pxzMark=new Image()
@@ -338,11 +340,11 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const mark=fox?(i===3?clubs[0]:clubs[1]).logo:i===5?pxzMark:clubs[i===6?0:1].logo
  if(mark?.naturalWidth){
  if(fox){
- c.translate(i===3?28:-37,974-t-h/2)
+ c.translate(i===3?39:-49,974-t-h/2)
  const edge=clubs[i===3?0:1].color
- const scale=Math.max(136/mark.naturalWidth,h/mark.naturalHeight)
+ const scale=Math.max(166/mark.naturalWidth,h/mark.naturalHeight)
  const mw=mark.naturalWidth*scale,mh=mark.naturalHeight*scale
- c.beginPath();c.rect(-94,-32,188,64);c.clip()
+ c.beginPath();c.moveTo(-71,-32);c.lineTo(83,-32);c.lineTo(71,32);c.lineTo(-83,32);c.closePath();c.clip()
  c.filter=`drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white) drop-shadow(0 0 2px ${edge})`
  c.drawImage(mark,-mw/2,-mh/2,mw,mh)
  }else if(i===5)c.drawImage(mark,-27,-30,44,60)
@@ -380,8 +382,18 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.restore()
  })
  if(fox){
+ for(let side=0;side<2;side++){
+ c.save()
+ c.translate(side?1280:662,942)
+ c.transform(1,0,-.19,1,0,0)
+ for(let j=0;j<3;j++)box(-4,j*22,8,18,j<(tos[side]??3)?'white':'#0006')
+ c.restore()
+ }
+ if(ball===0||ball===1){
+ c.fillStyle='white';c.beginPath();c.arc(ball?1071:858,974,5,0,Math.PI*2);c.fill()
+ }
  for(const [value,left,width,size] of [[x,908,79,54],[y,1022,79,54],[period,719,110,31],[clock,880,155,33],[state===possession?'':state,1125,260,31]]){
- type(value,left,size>40?974:1034,size,'white',width,false,foxFace)
+ type(value,left,size>40?974:1034,size,'white',width,false,size>40?foxFace:foxStrip)
  }
  }
  if(!fox&&(ball===0||ball===1)&&football.naturalWidth){
