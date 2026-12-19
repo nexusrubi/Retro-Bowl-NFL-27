@@ -324,7 +324,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  const metal=grad(0,7,0,90,['#f7f7f7','#666','#222','#aaa','#090909'])
  const glow=(color,radius)=>{c.shadowColor=color;c.shadowBlur=radius*quality}
- glow('#ffffff80',6)
+ glow('#0009',4)
  box(5,8,790,84,metal,10)
  glow('transparent',0)
  box(7,10,786,79,'#171719',9);c.clip()
@@ -333,37 +333,49 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const key=String(i?b:a).replaceAll('.','').toUpperCase().trim()
  const code=campus?key:({WAS:'WSH',JAC:'JAX'})[key]||key
  const logo=teams[code]?.logo
- const color=RBMteams.find(row=>row[0]===code)?.[3]||'#444'
+ const team=RBMteams.find(row=>row[0]===code)
+ const color=team?.[3]||teams[code]?.color||'#444'
+ const active=ball===i
+ c.save()
  const at=u=>i?800-u:u
- box(i?600:7,10,193,79,grad(at(7),0,at(200),0,[i?'#e30035':'#ced2d8',color,'#171719']))
+ box(i?600:7,10,193,79,grad(at(7),0,at(200),0,[team?.[4]||color,color,'#171719']))
  if(logo?.naturalWidth){
- c.save();glow('#ffffffaa',9);c.filter='drop-shadow(1px 0 1px white) drop-shadow(-1px 0 1px white)'
+ c.save();glow(active?'#ffffffcc':'transparent',8);c.filter='drop-shadow(1px 0 1px white) drop-shadow(-1px 0 1px white)'
  c.drawImage(logo,at(89)-58,-9,116,116);c.restore()
  }else type(code,at(89),48,31,'white',116)
- c.save();glow('#ffffffcc',13)
+ c.save()
+ if(active){
+ glow('#ffffffde',14)
  type(i?y:x,at(246),43,54,'white',83,false,'Barlow')
- glow('#ffffff99',4)
+ glow('#ffffffaa',5)
+ }
  type(i?y:x,at(246),43,54,'white',83,false,'Barlow');c.restore()
  if(tos[i]!=null)for(let j=0;j<3;j++){
- glow(j<tos[i]?'#ffffffcc':'transparent',7)
+ glow(active&&j<tos[i]?'#ffffffcc':'transparent',7)
  const u=at(246)+23*(j-1)
  poly([[u-6,75],[u+8,75],[u+6,81],[u-8,81]],j<tos[i]?'white':'#ffffff36')
  }
- glow("white",9)
- if(ball===i)poly([[at(224),10],[at(268),10],[at(246),18]],'white')
+ c.restore()
  }
- glow('transparent',0)
  box(7,10,786,18,grad(0,10,0,28,['#ffffff2a','#ffffff00']))
  glow("#ff003c",8)
  poly([[299,10],[501,10],[491,40],[309,40]],red)
- const rim=grad(7,0,793,0,['white','#ff224d','#ff0044','#ff1746'])
+ const rim=grad(7,0,793,0,['#aaa','#bf002e','#ef003b','#bf002e','#aaa'])
  c.strokeStyle=rim;c.lineWidth=3
  c.beginPath();c.roundRect(8,11,784,77,9);c.stroke()
- glow('#fff',4)
- box(14,11,772,1.5,grad(0,0,800,0,['#fff','#fff6','#fff','#fff7','#fff']))
- glow('#ffffffa0',6)
+ glow('#ff003c',3)
+ box(14,11,772,1.5,grad(0,0,800,0,['#fff3','#fff1','#fffb','#fff1','#fff3']))
+ if(ball===0||ball===1){
+ const x=ball===0?246:554
+ c.save()
+ glow('#fff',10)
+ box(x-54,10,108,4,grad(x-54,0,x+54,0,['#fff0','white','#fff0']))
+ poly([[x-20,11],[x+20,11],[x,20]],'white')
+ c.restore()
+ }
+ glow('#ffffff60',3)
  type(state===possession?'':state.replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase()),400,25,23,'white',172,false,'Barlow')
- glow('#ffffff80',6)
+ glow('#0009',4)
  box(308,45,184,40,'#0a090a',20)
  box(312,49,176,32,grad(0,49,0,81,['#ddd','white','#ccc']),16)
  glow('transparent',0)
