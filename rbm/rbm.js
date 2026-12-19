@@ -322,11 +322,15 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  })
  c.save()
  if(fox){c.translate(400,1);c.scale(.8,.8);c.translate(-960,-935)}
- else{c.translate(400,59);c.scale(.65,.65);c.translate(-960,-970)}
+ else{
+ c.translate(400,59);c.scale(.64,.64);c.translate(-960,-970)
+ const {x,y,w,h}=window.rbmPxz[1].stack[2].rect
+ c.beginPath();c.roundRect(x,y,w,h,8);c.clip()
+ }
  // Render original Pixlr stack in document order. Only matchup fields change.
  const layers=window.rbmPxz[fox?0:1].stack
  const quarter=period.match(/^(\d+)(ST|ND|RD|TH)?/)
- const fields={12:clock,13:quarter?.[1]||period,14:quarter?.[2]||'',16:window.rbSpot==null?'–':50-Math.abs(window.rbSpot),17:x,18:y,19:state===possession?'':state}
+ const fields={12:clock,13:quarter ? quarter[1]+(['','st','nd','rd','th'][quarter[1]]||'') : period,16:window.rbSpot==null?'–':50-Math.abs(window.rbSpot),17:x,18:y,19:state===possession?'':state}
  function tint(color,k){
  return 'rgb('+color.match(/[a-f0-9]{2}/gi).slice(0,3).map(v=>Math.round(parseInt(v,16)*k)).join(',')+')'
  }
@@ -350,7 +354,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  panel(band,grad)
  }
  layers.forEach(({type:kind,rect,format,visible,opacity,content},i)=>{
- if(!visible||(fox?(i>=20||i<17&&kind==='shape'):i===20))return
+ if(!visible||(fox?(i>=20||i<17&&kind==='shape'):[5,7,8,14,20].includes(i)))return
  const {x:l,y:t,w,h,r}=rect
  c.save();c.globalAlpha=opacity
  c.translate(l+w/2,t+h/2);c.rotate(r*Math.PI/180)
@@ -365,10 +369,13 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.beginPath();c.moveTo(-71,-31);c.lineTo(83,-31);c.lineTo(71,31);c.lineTo(-83,31);c.closePath();c.clip()
  c.filter=`drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white) drop-shadow(0 0 2px ${edge})`
  c.drawImage(mark,-mw/2,-mh/2,mw,mh)
- }else if(i===15)c.drawImage(mark,-w/2,-h/2,w,h)
+ }else if(i===15){
+ c.filter='grayscale(1) brightness(2)'
+ c.drawImage(mark,-w/2+2,-h/2+2,w-4,h-4)
+ }
  else{
- const size=134
- c.translate(i===9?-7:-4,970-t-h/2)
+ const size=105
+ c.translate((i===9?620:1300)-l-w/2,967-t-h/2)
  c.beginPath();c.rect(-69,-55,138,110);c.clip()
  c.filter='drop-shadow(1px 1px 1px white) drop-shadow(-1px -1px 1px white)'
  c.drawImage(mark,-size/2,-size/2,size,size)
@@ -377,7 +384,10 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }else if(kind==='text'){
  const score=i===17||i===18
  const ink=typeof format.fill.value==='string'?format.fill.value:'white'
- type(fields[i],0,score?-6:i===19?-4:i===14?0:-2,format.size,ink,i===19?266:score?104:w,false,cbsFonts.get(format.font.content))
+ const cx=({13:869,17:749,18:1171})[i]??(l+w/2)
+ const cy=score?970:i===19?937:996
+ const width=score?96:i===19?266:i===13?89:w
+ type(fields[i],cx-l-w/2,cy-t-h/2,i===13?39:format.size,ink,width,false,cbsFonts.get(format.font.content))
  }else{
  const v=format.fill.value
  let fill=v
@@ -387,10 +397,10 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  fill=c.createLinearGradient(-dx,-dy,dx,dy)
  for(const stop of v.stops){
  const panel=!fox&&(i===4||i===6)
- fill.addColorStop(stop.position,panel?tint(clubs[i===4?0:1].color,stop.position ? .68 : .96):stop.color)
+ fill.addColorStop(stop.position,panel?tint(clubs[i===4?0:1].color,stop.position ? .68 : .94):stop.color)
  }
- }else if(!fox&&i===3)fill=tint(clubs[ball]?.color||'#333333',.85)
- else if(!fox&&[5,7,8].includes(i))fill=clubs[i===7?1:0].color
+ }else if(!fox&&i===3)fill=tint(clubs[ball]?.color||'#333333',.68)
+
  c.fillStyle=fill
  if(format.variant==='path'){
  c.translate(-w/2,-h/2);c.scale(w/100,h/100);c.fill(new Path2D(content))
@@ -415,7 +425,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  }
  if(!fox&&(ball===0||ball===1)&&football.naturalWidth){
- c.drawImage(football,ball?1213:678,991,31,31)
+ c.drawImage(football,ball?1223:674,994,23,23)
  }
  c.restore()
  }
