@@ -4,7 +4,21 @@ let n=0,hide,frame,key,upload,logos=0
 
 function show(){chip.hidden=false;chip.textContent=(fixture?names[n]:'Auto TV')+'  ▸';clearTimeout(hide);hide=setTimeout(()=>chip.hidden=true,2400)}
 function change(i){n=i;key=null;show()}
-function full(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen()}
+async function full(){
+ try{
+ if(document.fullscreenElement||document.webkitFullscreenElement){
+ await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+ }else{
+ const root=document.documentElement
+ await (root.requestFullscreen||root.webkitRequestFullscreen).call(root,{navigationUI:'hide'})
+ if(matchMedia('(pointer:coarse)').matches)await window.screen.orientation?.lock?.('landscape')
+ }
+ }catch{ /* Orientation lock and browser fullscreen are optional on mobile. */ }
+}
+for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,()=>{
+ document.querySelector('#full').textContent=document.fullscreenElement||document.webkitFullscreenElement?'Exit fullscreen':'⛶ Fullscreen'
+ requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))
+})
 const titles=['Sunday Night Football','NFL on CBS','NFL on FOX','Monday Night Football','Thursday Night Football','NFL Network','RedZone','ABC Primetime','Retro Bowl Championship']
 if(!names[n])n=0
 const picker=document.createElement('dialog')
@@ -113,7 +127,7 @@ window.RBMfield=(away,home,week,year,playoffs,view)=>{
 
 show()
 const tex=document.createElement('canvas'),c=tex.getContext('2d')
-tex.width=1600;tex.height=248;c.scale(2,2);c.translate(0,24)
+const quality=Math.min(4,Math.max(2,Math.ceil(Math.max(innerWidth,innerHeight)*devicePixelRatio/1000)));tex.width=800*quality;tex.height=124*quality;c.scale(quality,quality);c.translate(0,24)
 function box(x,y,w,h,f,r=0){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 function type(t,x,y,size,f='#fff',max=150,italic=false,face=['BC','Barlow','Teko','Barlow','BC','BC','Teko','BC','Barlow'][n]){
  c.save();c.fillStyle=f;c.translate(x,y);if(italic)c.transform(1,0,-.16,1,0,0)

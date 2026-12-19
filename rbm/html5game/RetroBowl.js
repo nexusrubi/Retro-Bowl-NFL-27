@@ -77579,7 +77579,7 @@ function _en1(_dm, _em) {
 									_in1(true);
 									_hn1._jn1 = _kn1();
 									_hn1._ln1 = _mn1();
-									_hn1._nn1 = 2;
+									_hn1.rbRatio=rbDensity();_hn1._nn1 = 2;
 									_hn1._on1 = yyfdivide(_Mm(_hn1._jn1), _Mm(_hn1._ln1));
 									_Nm(_hn1, _dm, yyfplus("Aspect Ratio = ", _Mm(_Om(_hn1._on1))));
 									_hn1._pn1 = 270;
@@ -77595,7 +77595,7 @@ function _en1(_dm, _em) {
 											g_yyPrePostObject__)
 									}
 									;if (yyGetBool(global._UO)) {
-											_hn1._rn1 = min(yyfdivide(_Mm(_hn1._jn1), _Mm(_hn1._qn1)), yyfdivide(_Mm(_hn1._ln1), _Mm(_hn1._pn1)))
+											_hn1._rn1 = rbDensity()*_hn1._ln1/270
 									} else {
 											{
 													_hn1._rn1 = min(floor(yyfdivide(_Mm(_hn1._jn1), _Mm(_hn1._qn1))), floor(yyfdivide(_Mm(_hn1._ln1), _Mm(_hn1._pn1))));
@@ -77766,22 +77766,22 @@ function _En1(_dm, _em) {
 													continue;
 											var _Hn1 = _Fn1[_Gn1];
 											{
-													if ((yyGetBool(yyfnotequal(_Vo._In1(), _Hn1._Jn1))) || (yyGetBool(yyfnotequal(_Vo._Kn1(), _Hn1._Ln1)))) {
+													if (_Hn1.rbRatio!==rbDensity() || (yyGetBool(yyfnotequal(_Vo._In1(), _Hn1._Jn1))) || (yyGetBool(yyfnotequal(_Vo._Kn1(), _Hn1._Ln1)))) {
 															{
-																	_Hn1._Jn1 = _Vo._In1();
+																	_Hn1.rbRatio=rbDensity();_Hn1._Jn1 = _Vo._In1();
 																	_Hn1._Ln1 = _Vo._Kn1();
 																	_Mn1(_Hn1, _dm, 480, 270, max(480, _Hn1._Jn1), max(270, _Hn1._Ln1), true);
 															}
 													}
 													;return;
-													if ((yyGetBool(yyfnotequal(_Vo._In1(), _Hn1._Jn1))) || (yyGetBool(yyfnotequal(_Vo._Kn1(), _Hn1._Ln1)))) {
+													if (_Hn1.rbRatio!==rbDensity() || (yyGetBool(yyfnotequal(_Vo._In1(), _Hn1._Jn1))) || (yyGetBool(yyfnotequal(_Vo._Kn1(), _Hn1._Ln1)))) {
 															{
 																	var _Nn1 = 4;
 																	while (yyfgreaterequal(_Nn1, 1)) {
 																			{
 																					if (yyfgreaterequal(_Vo._Kn1(), yyftime(270, _Mm(_Nn1)))) {
 																							{
-																									_Hn1._Jn1 = _Vo._In1();
+																									_Hn1.rbRatio=rbDensity();_Hn1._Jn1 = _Vo._In1();
 																									_Hn1._Ln1 = _Vo._Kn1();
 																									_Mn1(_Hn1, _dm, 480, 270, max(480, yyftime(480, _Mm(_Nn1))), max(270, yyftime(270, _Mm(_Nn1))), true);
 																									return;
@@ -104411,35 +104411,16 @@ function _pO(_dm, _em, _mm, _nm) {
 function _l52(_dm, _em) {
 	(_dm._m52 = _um(_dm, _Mn1));
 }
-function _Mn1(_dm, _em, _mm, _nm, _om, _4o, _Hu) {
-	{
-			var _n52 = yyfdivide(_Mm(_mm), _Mm(_nm));
-			if (yyfgreater(yyfdivide(_Mm(_om), _Mm(_n52)), _4o)) {
-					{
-							var _o52 = floor(yyftime(_Mm(_4o), _Mm(_n52)));
-							if (yyGetBool(yyfbitand(_Mm(_o52), 1))) {
-									(g_yyPrePostObject__ = _o52,
-									_o52 = (g_yyPrePostObject__ instanceof Long ? _o52.add(1) : ++_o52),
-									g_yyPrePostObject__)
-							}
-							;_sn1(_o52, _4o);
-					}
-			} else {
-					{
-							var _p52 = floor(yyfdivide(_Mm(_om), _Mm(_n52)));
-							if (yyGetBool(yyfbitand(_Mm(_p52), 1))) {
-									(g_yyPrePostObject__ = _p52,
-									_p52 = (g_yyPrePostObject__ instanceof Long ? _p52.add(1) : ++_p52),
-									g_yyPrePostObject__)
-							}
-							;_sn1(_om, _p52);
-					}
-			}
-			;if (yyGetBool(_Hu)) {
-					_q52()
-			}
-			;_un1(_Vo._vn1, min(_r52(), _mm), min(_s52(), _nm));
-	}
+function rbDensity(){
+ const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight)
+ return Math.min(Math.max(1,devicePixelRatio||1),3840/w,2160/h)
+}
+function _Mn1(_dm,_em,_mm,_nm,_om,_4o,_Hu){
+ // Keep the menu's logical coordinate system independent of device pixels.
+ const scale=Math.max(1,Math.min(innerWidth/480,innerHeight/270)*rbDensity())
+ const w=2*Math.round(240*scale),h=2*Math.round(135*scale)
+ _sn1(w,h)
+ _un1(_Vo._vn1,480,270)
 }
 function _t52(_dm, _em) {
 	(_dm._u52 = _um(_dm, _v52));
@@ -115661,7 +115642,7 @@ function _N7(_dm, _em) {
 	}
 	;if (yyGetBool(global._UO)) {
 			{
-					if ((yyGetBool(yyfnotequal(_dm._jn1, _kn1()))) || (yyGetBool(yyfnotequal(_dm._ln1, _mn1())))) {
+					if (_dm.rbRatio!==rbDensity() || (yyGetBool(yyfnotequal(_dm._jn1, _kn1()))) || (yyGetBool(yyfnotequal(_dm._ln1, _mn1())))) {
 							_en1(_dm, _em)
 					}
 					;
@@ -148626,7 +148607,7 @@ function _ts1(_QT3) {
 	var _Ur3 = _Vr3;
 	if (_Ur3 < 0.0)
 			_Ur3 = _r52();
-	return ~~(x * (_Ur3 / _r52()));
+	return ~~(x * (_Ur3 / canvas.clientWidth));
 }
 function _vs1(_QT3) {
 	_QT3 = yyGetInt32(_QT3);
@@ -148641,7 +148622,7 @@ function _vs1(_QT3) {
 	var _Sr3 = _Tr3;
 	if (_Sr3 < 0.0)
 			_Sr3 = _s52();
-	return ~~(y * (_Sr3 / _s52()))
+	return ~~(y * (_Sr3 / canvas.clientHeight))
 }
 var _2U3 = _9a1;
 function _9a1() {
