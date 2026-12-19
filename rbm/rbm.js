@@ -329,7 +329,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  glow('transparent',0)
  box(7,10,786,79,'#171719',9);c.clip()
  const lights=[]
- const red=grad(0,9,0,41,['#f02850','#a00023','#690017'])
+ let offense='#454951'
  for(const i of [0,1]){
  const key=String(i?b:a).replaceAll('.','').toUpperCase().trim()
  const code=campus?key:({WAS:'WSH',JAC:'JAX'})[key]||key
@@ -343,6 +343,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const peak=Math.max(...rgb,1)
  const light='rgb('+rgb.map(v=>Math.round(32+223*v/peak)).join(',')+')'
  lights.push(light)
+ if(ball===i)offense=color
  c.save()
  const at=u=>i?800-u:u
  box(i?600:7,10,193,79,grad(at(7),0,at(200),0,[team?.[4]||color,color,'#171719']))
@@ -351,9 +352,9 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.drawImage(logo,at(89)-58,-9,116,116);c.restore()
  }else type(code,at(89),48,31,'white',116)
  c.save()
- glow(light,15)
+ glow('#ffffffcc',13)
  type(i?y:x,at(246),43,54,'white',83,false,'Barlow')
- glow(light,6)
+ glow('#ffffffaa',5)
  type(i?y:x,at(246),43,54,'white',83,false,'Barlow');c.restore()
  if(tos[i]!=null)for(let j=0;j<3;j++){
  glow(j<tos[i]?light:'transparent',7)
@@ -363,10 +364,13 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.restore()
  }
  box(7,10,786,18,grad(0,10,0,28,['#ffffff2a','#ffffff00']))
- glow("#ff003c",8)
- poly([[299,10],[501,10],[491,40],[309,40]],red)
+ const panel=[[299,10],[501,10],[491,40],[309,40]]
+ glow(lights[ball]||'transparent',7)
+ poly(panel,offense)
  glow('transparent',0)
- const rim=grad(7,0,793,0,[lights[0],lights[0],'#ef003b',lights[1],lights[1]])
+ poly(panel,grad(0,10,0,40,['#ffffff34','#0001','#0006']))
+ glow('transparent',0)
+ const rim=grad(7,0,793,0,[lights[0],lights[0],offense,lights[1],lights[1]])
  c.strokeStyle=rim;c.lineWidth=3
  c.beginPath();c.roundRect(8,11,784,77,9);c.stroke()
  glow('transparent',0)
