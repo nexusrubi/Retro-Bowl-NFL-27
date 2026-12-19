@@ -173,7 +173,7 @@ const quality=Math.min(2,Math.max(1,Math.ceil(Math.max(innerWidth,innerHeight)*d
 function box(x,y,w,h,f,r=0){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 function type(t,x,y,size,f='#fff',max=150,italic=false,face=['BC','Barlow','Teko','Barlow','BC','BC','Teko','BC','Barlow'][n]){
  c.save();c.fillStyle=f;c.translate(x,y);if(italic)c.transform(1,0,-.16,1,0,0)
- c.font=(face===foxFace?'italic ':'')+(face==='Barlow'?800:700)+' '+size*(face==='Teko'?1.23:face==='BC'?1.12:1)+'px '+face+',Arial'
+ c.font=(face===foxFace?'italic ':'')+(face===foxFace?900:face==='Barlow'?800:700)+' '+size*(face==='Teko'?1.23:face==='BC'?1.12:1)+'px '+face+',Arial'
  c.textAlign='center';c.textBaseline='alphabetic'
  let m=c.measureText(t)
  if(m.width>max){const ratio=max/m.width;c.scale(ratio,ratio)}
@@ -196,11 +196,11 @@ function bulletin(notice){
  poly([[x,16],[x+6,16],[x-11,65],[x-17,65]],color)
  }
 }
-const foxFace='FoxPersonal, "Industry Bold Italic", Industry, BC'
+const foxFace='FoxPersonal, "Industry Black Italic", Industry, BC'
 const fontButton=document.querySelector('#foxFont'),fileInput=document.querySelector('#foxFile')
 let activeFont
 async function useFoxFont(src){
- const face=await new FontFace('FoxPersonal','url('+src+')',{weight:'700',style:'italic'}).load()
+ const face=await new FontFace('FoxPersonal','url('+src+')',{weight:'900',style:'italic'}).load()
  if(activeFont)document.fonts.delete(activeFont)
  document.fonts.add(face)
  activeFont=face
@@ -380,8 +380,8 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.restore()
  })
  if(fox){
- for(const [value,left,width,size] of [[x,912,65,45],[y,1018,65,45],[period,719,110,24],[clock,880,155,28],[state===possession?'':state,1125,260,25]]){
- type(value,left,size>30?974:1034,size,'white',width,false,foxFace)
+ for(const [value,left,width,size] of [[x,908,79,54],[y,1022,79,54],[period,719,110,31],[clock,880,155,33],[state===possession?'':state,1125,260,31]]){
+ type(value,left,size>40?974:1034,size,'white',width,false,foxFace)
  }
  }
  if(!fox&&(ball===0||ball===1)&&football.naturalWidth){
