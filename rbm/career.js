@@ -1,7 +1,16 @@
+const rbToneKey=name=>String(name||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim().replace(/\s+(jr|sr|ii|iii|iv)$/,'').replace(/\s+/g,'');
+let rbToneIndex;
+function rbRealPhoto(code,name){
+ const img=document.createElement('img');img.className='rb-career-headshot';img.alt='';img.hidden=true;
+ if(window.RBMplayerPhoto&&code)window.RBMplayerPhoto(code,name).then(url=>{if(!url)return;img.onload=()=>{img.hidden=false};img.onerror=()=>{img.hidden=true};img.src=url}).catch(()=>{});
+ return img;
+}
 function rbTone(p){
  if(_5n(p,'rbCustom'))return skinColors[_5n(p,'skin')].slice(1).match(/../g).map(v=>parseInt(v,16))
  if(_5n(p,'rbCreated'))return
- const rgb=RBMtones[_5n(p,'fname')+' '+_5n(p,'lname')]
+ const full=_5n(p,'fname')+' '+_5n(p,'lname');
+ if(!rbToneIndex){rbToneIndex=new Map();for(const [n,t] of Object.entries(RBMtones)){const k=rbToneKey(n);rbToneIndex.set(k,rbToneIndex.has(k)?null:t)}}
+ const rgb=RBMtones[full]||rbToneIndex.get(rbToneKey(full))
  if(rgb)_yn(p,'skin',rgb[1]<96?0:rgb[1]<156?1:2)
  return rgb
 }
@@ -185,7 +194,7 @@ function openCareer(auto=false){
  const slot=roster.find(q=>name(q)===full&&position(q)===pos)??roster.find(q=>position(q)===pos)
  if(slot==null)continue
  const row=document.createElement('article'),btn=document.createElement('button')
- row.textContent=pos+'  '+full+(num?'  #'+num:'')
+ row.textContent=pos+'  '+full+(num?'  #'+num:'');row.prepend(rbRealPhoto(window.playerTeam?.[0],full))
  btn.textContent='Select'
  btn.onclick=()=>{
  const [first,...last]=full.split(' ')
@@ -272,7 +281,7 @@ function openCareer(auto=false){
  _yn(p,'rbCustom',1);_yn(p,'face_x',result.rbHair);_yn(p,'face_y',result.rbFace)
  save();dashboard(p)
  })
- main.querySelector('h2').prepend(edit)
+ main.querySelector('h2').prepend(edit);if(!campus&&!_5n(p,'rbCustom')&&!_5n(p,'rbCreated'))main.querySelector('h2').prepend(rbRealPhoto(window.playerTeam?.[0],name(p)))
  main.querySelector('strong').textContent=position(p)+'   /   LEVEL '+(a.level+1)
  const sel=main.querySelector('select')
  for(const key of ['skill','strength','speed','stamina']){
