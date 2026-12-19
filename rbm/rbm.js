@@ -114,7 +114,10 @@ window.RBMfield=(away,home,week,year,playoffs,view)=>{
  let seed=0
  for(const ch of id)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0
  const rotation=seed%16
- slot=slots[code]|| (week>=playoffs?(week===playoffs+3?'FINAL':rotation<5?'SAT':'SUN'):rotation===0?'THU':rotation===1?'MON':rotation===2?'SNF':rotation===3&&week>=15?'SAT':'SUN')
+ // Generated fixtures rarely match the real schedule. Give each six-week
+ // block a Monday broadcast while preserving all listed games and playoffs.
+ const monday=week>0 && (week-1)%6===0
+ slot=slots[code]|| (week>=playoffs?(week===playoffs+3?'FINAL':rotation<5?'SAT':'SUN'):monday?'MON':rotation===0?'THU':rotation===1?'MON':rotation===2?'SNF':rotation===3&&week>=15?'SAT':'SUN')
  const afc='BUF MIA NE NYJ DEN KC LAC LV BAL CIN CLE PIT HOU IND JAX TEN'.split(' ').includes(a)
  automatic=({FINAL:8,FRI:5,THU:4,MON:3,SNF:0,SAT:7,INT:5})[slot]??(afc?1:2)
  n=automatic;key=null;previous=null
@@ -398,7 +401,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.restore()
  }
  glow(lights[ball]||'transparent',6)
- type(state===possession?'':state.replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase()),400,25,23,downInk,172,false,'Barlow')
+ type(state.replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase()),400,25,23,downInk,172,false,'Barlow')
  glow('#0009',4)
  box(308,45,184,40,'#444',20)
  box(310,47,180,36,'#000',18)
