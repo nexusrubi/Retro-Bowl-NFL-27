@@ -360,9 +360,9 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const spot=window.rbSpot
  const red=spot!=null&&spot>=30
  const stripe=red?'#ff4545':accent
- const start=n===2?149:5,end=n===2?651:795
+ const start=n===2?153:5,end=n===2?647:795
  box(start,offset,end-start,23,'#131313')
- poly([[start,offset],[start+105,offset],[start+96,offset+23],[start,offset+23]],stripe)
+ box(start,offset,101,22,n===3?'#ddd':stripe)
  type(tag,start+50,offset+11,15,dark,88,false,'Barlow')
  type(red?'RED ZONE':titles[n].toUpperCase(),(start+end)/2,offset+11,16,red?stripe:'white',218,true,'Barlow')
  const yard=spot==null?'LIVE':spot===0?'MIDFIELD':(spot<0?'OWN ':'OPP ')+(50-Math.abs(spot))
@@ -396,17 +396,24 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  timer(528,50,145,26);box(605,23,4,54,gold);box(609,23,186,54,'#131313')
  type(detail||possession,702,50,22,'white',170)
  }else if(n===2){
- box(146,2,508,58,'#eee',5);team(0,149,250,5,52);team(1,401,250,5,52,true)
- box(164,58,472,36,'#151619',4);box(164,58,76,36,'#24272a')
- box(148,1,504,3,'#ccc');type('FOX',202,76,23,'white',63,false,'Barlow');timer(319,76,149,24)
- box(402,64,2,24,'#ffffff44');type(detail||possession,518,76,22,'white',212,true)
+ // FOX Super Bowl LIV: scores meet at midfield above a single clock strip.
+ box(153,0,494,94,'#101010')
+ team(0,155,244,2,58);team(1,401,244,2,58,true)
+ box(155,60,490,2,'#ddd')
+ type('FOX',197,78,21,'white',64,false,'Barlow')
+ timer(323,78,160,25)
+ box(413,66,1,24,'#ffffff60')
+ type(detail||possession,529,78,23,'white',212,true,'BC')
  }else if(n===3){
- box(2,23,796,54,'#16171a');box(2,22,796,1,'#777');box(2,77,796,1,'#111')
- type('ESPN',47,40,20,'white',78,true);box(12,36,70,2,dark);type('MNF',47,62,18,'#eee',78,true)
- team(0,92,184,23,54);team(1,276,184,23,54)
- timer(534,50,139,25)
- poly([[610,30],[775,30],[794,50],[775,70],[610,70]],'#c4e127')
- type(detail||possession,696,50,21,dark,158,true)
+ // Monday Night Football: low single strip with a lime down indicator.
+ box(3,21,794,57,'#141414')
+ type('ESPN',36,49,17,'#eee',55,true,'Barlow')
+ type('MNF',89,49,21,'white',47,true,'BC')
+ team(0,119,180,21,57);team(1,301,180,21,57)
+ timer(555,49,138,25)
+ box(629,21,2,57,'#414141')
+ box(644,28,146,43,'#c5dc30',2)
+ type(detail||possession,717,49,23,'#101010',134,true,'Barlow')
  }else if(n===4){
  const silver='#dadada'
  c.save();c.beginPath()

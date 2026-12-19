@@ -31,6 +31,13 @@ function openCareer(){
  const panel=pathPanel
  panel.innerHTML='<header><img src="icon-180.png">MY PRO<button>Back</button></header><main></main>'
  panel.querySelector('button').onclick=()=>panel.close()
+ if(window.playerTeam){
+ const head=panel.querySelector('header')
+ head.firstChild.src=playerTeam[5]
+ head.childNodes[1].textContent=playerTeam[1]+' '+playerTeam[2]+' / MY PRO'
+ head.lastChild.textContent='MAIN MENU'
+ head.lastChild.onclick=()=>location.reload()
+ }
  const main=panel.querySelector('main')
  panel.showModal()
  panel.onclose=null
@@ -59,7 +66,7 @@ function openCareer(){
  }
  function draw(){
  const remaining=26-values.reduce((a,b)=>a+b)
- $('strong').textContent=remaining+' POINTS LEFT'
+ $('strong').textContent=remaining?remaining+' POINTS LEFT':'26 / 26 • USE − TO REALLOCATE'
  start.disabled=!valid()
  $('#ratings').innerHTML=''
  keys.forEach((key,i)=>{
@@ -89,7 +96,7 @@ function openCareer(){
  btn.onclick=()=>{select.selectedIndex=(select.selectedIndex+1)%select.length;select.onchange?.();update()}
  update()
  }
- cycle(skin,'')
+ cycle(skin,'Skin • ')
  const choices=document.createElement('div')
  choices.className='positions'
  sel.hidden=true
@@ -121,7 +128,10 @@ function openCareer(){
  }
  }
  function choose(){
- main.innerHTML='<h2>Choose your player</h2><p>Choose your position. Earn a training point for every milestone.</p>'
+ main.innerHTML='<button id="backBuild">Create rookie</button><h2>Choose your player</h2><p>Choose your position. Earn a training point for every milestone.</p>'
+ const back=main.querySelector('#backBuild')
+ if(roster.some(q=>_5n(q,'rbCreated')))back.remove()
+ else back.onclick=builder
  for(const p of roster){
  if(!proRoles[_5n(p,'position')])continue
  rbTone(p)
@@ -194,12 +204,25 @@ function openCareer(){
  sel.onchange()
  const change=main.querySelector(':scope > button')
  change.onclick=choose
+ if(window.playerTeam){
+ localStorage.setItem('proName'+playerTeam[0],position(p)+' '+_5n(p,'lname'))
+ change.remove()
+ }
  const role=_5n(p,'position')
  main.querySelector('p').textContent=proHelp[role]||'Choose a QB, RB or WR for position lock.'
  const play=document.createElement('button')
- play.textContent='Continue >'
+ play.textContent=window.playerTeam?'WEEK '+club._Hq+'   '+proWeek(club)+(_JL(club,club,club._Hq)<0?'   /   ADVANCE >':'   /   PLAY >'):'Continue >'
  play.className='current'
  play.onclick=()=>{
+ if(window.playerTeam){
+ save()
+
+ club._gH=3
+ window.proPlay=true
+ panel.close()
+
+ return
+ }
  panel.close()
  const next=_Jm(club,club,100227)
  if(next&&next._9n&&next._dn!==false)_pm(next,next,next._9n)
@@ -216,6 +239,14 @@ function openCareer(){
  sel.onchange();save();refresh()
  }
  refresh()
+ if(window.playerTeam){
+ main.prepend(play)
+ play.classList.add('kickoff')
+ const result=localStorage.getItem('lastGame'+playerTeam[0])
+ if(result)main.querySelector('strong').append('   /   '+result)
+ bonus.textContent='TRAINING + CODES'
+ return
+ }
  const exit=document.createElement('button')
  exit.textContent='Team mode'
  exit.onclick=()=>{for(const q of roster)_yn(q,'rbFocus',0);save();panel.close()}
@@ -227,4 +258,56 @@ function openCareer(){
  const active=roster.find(p=>_5n(p,'rbFocus'))
  const created=roster.find(p=>_5n(p,'rbCreated'))
  if(active!=null&&proRoles[_5n(active,'position')])dashboard(active);else if(created!=null)choose();else builder()
+}
+
+function pickProTeam(){
+ const p=pathPanel
+ p.className='personal'
+ p.innerHTML='<header>MY PRO  /  CHOOSE YOUR TEAM<button>BACK</button></header><main class="clubs"></main>'
+ p.querySelector('button').onclick=()=>p.close()
+ const last=localStorage.getItem('lastPro')
+ for(const t of [...RBMteams].sort((a,b)=>(b[0]===last)-(a[0]===last))){
+ const btn=document.createElement('button')
+ btn.style.setProperty('--club',t[3])
+ const profile=localStorage.getItem('proName'+t[0])
+ btn.innerHTML='<img alt=""><span></span>'
+ btn.firstChild.src=t[5]
+ btn.lastChild.textContent=t[2]+(profile?' • RESUME '+profile:'')
+ btn.onclick=()=>{
+ window.playerTeam=t
+ localStorage.setItem('lastPro',t[0])
+ p.style.setProperty('--club',t[3])
+ p.style.setProperty('--trim',t[4])
+ p.oncancel=e=>e.preventDefault()
+ p.innerHTML='<header>MY PRO<button>MAIN MENU</button></header><main><h2>Opening '+t[2]+'…</h2></main>'
+ p.querySelector('button').onclick=()=>location.reload()
+ document.body.classList.add('playerOnly')
+ document.getElementById('play').click()
+ }
+ p.querySelector('main').append(btn)
+ }
+ p.showModal()
+}
+function proWeek(c){
+ const game=_JL(c,c,c._Hq)
+ if(game<0)return c._Hq>=c._v91?'POSTSEASON':'BYE WEEK'
+ const home=+_5n(game,'home_team')===+c._Er
+ const rival=kits[+_5n(game,home?'away_team':'home_team')]
+ return (home?'VS ':'AT ')+(RBMteams.find(t=>t[0]===rival?.[1])?.[2]||rival?.[0]||'OPPONENT')
+}
+
+function proAdvance(c){
+ const game=_JL(c,c,c._Hq)
+ if(game>=0){
+ const away=c._Bc1[0],home=c._Bc1[1]
+ const host=+_5n(game,'home_team')===+c._Er
+ localStorage.setItem('lastGame'+playerTeam[0],'LAST GAME '+(host?home:away)+'–'+(host?away:home))
+ }
+ c._gH=1
+ do{
+ _CL(c,c,false)
+ if(c._Hq>=_KL(c,c)){_lz(c,c,true);_Qr(c,c);return}
+ _Bn1(c,c)
+ }while(c._Hq>=c._v91&&_JL(c,c,c._Hq)<0)
+ _in(14)
 }

@@ -55,15 +55,13 @@ const season17=(()=>{
  el('prevClub').onclick=()=>move(-1);el('nextClub').onclick=()=>move(1)
  locker.onkeydown=e=>{e.stopPropagation();if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)}
  locker.querySelectorAll('[data-kit]').forEach((btn,j)=>btn.onclick=()=>{variant=j;render()})
- let career=false
  el('canvas').addEventListener('pointerdown',()=>{el('careerTip').hidden=true},{once:true})
- el('openPro').onclick=()=>{career=true;el('careerTip').hidden=false;el('play').click()}
+ el('openPro').onclick=()=>pickProTeam()
  return {
  home(){
+ if(window.playerTeam){setTimeout(()=>{if(_Vo._jx()===14)openCareer()},180);return}
  el('careerTip').hidden=true
- if(!career)return
- career=false
- setTimeout(()=>{if(_Vo._jx()===14&&!pathPanel.open)openCareer()},350)
+
  },
  match(v){
  if(playing!==v){playing=v;sync()}

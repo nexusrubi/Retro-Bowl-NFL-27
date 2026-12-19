@@ -60673,14 +60673,15 @@ function _EM(_dm, _em) {
 									}
 									;_HM._KM = _IM(_HM, _dm, true);
 									_HM._LM = _JM(_HM, _dm);
-									if(campus){
+									if(window.playerTeam){_HM._7q=_4n(_HM._CC,kits.findIndex(t=>t[1]===playerTeam[0]));_HM._901=0}
+ if(campus){
  for(let i=0;i<_1n(_HM._CC);i++){
  const team=_4n(_HM._CC,i)
  if(Number(_5n(team,"uid"))===0){_HM._7q=team;break}
  }
 }
 _HM._Hr = _6n(_5n(_HM._7q, "uid"));
-									if (campus||yyfequal(_Jm(_dm, _em, 100035)._qA, true)) {
+									if (window.playerTeam||campus||yyfequal(_Jm(_dm, _em, 100035)._qA, true)) {
 											{
 													_Nm(_HM, _dm, "Choosing fave team!");
 													_HM._Er = _6n(_5n(_HM._7q, "uid"));
@@ -60689,20 +60690,20 @@ _HM._Hr = _6n(_5n(_HM._7q, "uid"));
 													_yn(_HM._7q, "offense", 1);
 													_yn(_HM._7q, "defense", 1);
 													if ((yyGetBool(_HM._ro)) && (yyGetBool(1))) {
-															_MM(_HM, _dm, 18)
+															if(!window.playerTeam)_MM(_HM, _dm, 18)
 													}
 													;if ((yyGetBool(_HM._to)) && (yyGetBool(1))) {
-															_MM(_HM, _dm, 18)
+															if(!window.playerTeam)_MM(_HM, _dm, 18)
 													}
 													;
 											}
 									} else {
 											{
 													if ((yyGetBool(_HM._ro)) && (yyGetBool(1))) {
-															_MM(_HM, _dm, 18)
+															if(!window.playerTeam)_MM(_HM, _dm, 18)
 													}
 													;if ((yyGetBool(_HM._to)) && (yyGetBool(1))) {
-															_MM(_HM, _dm, 18)
+															if(!window.playerTeam)_MM(_HM, _dm, 18)
 													}
 													;_Nm(_HM, _dm, "Choosing random team!");
 													var _NM = _By();
@@ -60778,7 +60779,7 @@ _HM._Hr = _6n(_5n(_HM._7q, "uid"));
 									}
 									;_sn = _tn(_sn, "$lname", _HM._UL);
 									_sn = _tn(_sn, "$randomcollegename", _VM(_HM, _dm));
-									_Kn(_HM, _dm, _sn);
+									if(!window.playerTeam)_Kn(_HM, _dm, _sn);
 							}
 					}
 			}
@@ -90913,7 +90914,8 @@ function _IF1(_dm, _em, _mm) {
 			}
 			;_Va1(_dm, _em);
 			_0p1(_dm, _em);
-			_mz(_dm, _em, 1);
+			if(window.playerTeam){proAdvance(_Jm(_dm,_em,92));return}
+            _mz(_dm, _em, 1);
 	}
 }
 function _0I1(_dm, _em) {
@@ -94522,6 +94524,7 @@ function _SP1(_dm, _em) {
 	(_dm._YP1 = _um(_dm, _ZP1));
 }
 function _Kn(_dm, _em, _mm) {
+ if(window.playerTeam)return
 	{
 			if (yyGetBool(_Jm(_dm, _em, 92)._so)) {
 					_ZP1(_dm, _em, "web", _mm, _5q(_dm, _em), false)
@@ -115870,6 +115873,23 @@ function _R7(_dm, _em) {
 	;
 }
 function _S7(_dm, _em) {
+ if(window.playerTeam){
+ const room=_Vo._jx()
+ if(room===0){const slot=_Jm(_dm,_em,100004);_6V(slot,slot);return}
+ if(room===2){const start=_Jm(_dm,_em,100025);_EM(start,start);return}
+ if(window.proPlay&&room===14){
+ window.proPlay=false
+ const club=_Jm(_dm,_em,92)
+ if(_JL(club,club,club._Hq)<0){proAdvance(club);return}
+ club._gH=3;_An1(club,club);return
+ }
+ if(room===21){
+ const play=_Jm(_dm,_em,100376)
+ _pm(play,play,play._9n)
+ document.body.classList.remove('playerOnly')
+ return
+ }
+ }
 	var _YK1 = _ev();
 	var _0W1 = _fv();
 	var __J1 = global._rn;
@@ -120257,6 +120277,7 @@ function _M9(_dm, _em) {
 	if (yyGetBool(_Jm(_dm, _em, 92)._891)) {
 			{
 					_Jm(_dm, _em, 92)._891 = false;
+ if(window.playerTeam)return
 					{
 							_pn(_dm, _em, "", _Wm(_dm, _em, "msg_Welcome"), _Wm(_dm, _em, "ui_Continue"), "", _zn2, "", global._rn, 1);
 					}
@@ -126352,6 +126373,7 @@ function _Ge(_dm, _em) {
 	_dm._9n = _et2;
 }
 function gml_Room_rm_home_Create(_dm, _em) {
+ if(window.playerTeam)document.body.classList.add("playerOnly")
  season17.home()
 	_gs2(_sf2(_9G("Background")), global._rn);
 }
@@ -184824,7 +184846,7 @@ function _9i5() {
 	return _Ii5 + "." + _Vo._7i5 + ".";
 }
 function _9o3(_0o3) {
-	return ((campus?"college18-"+campus.id+"-":"")+_Vo._ci5 + _0o3)
+	return ((window.playerTeam?"pro22-"+playerTeam[0]+"-":campus?"college18-"+campus.id+"-":"")+_Vo._ci5 + _0o3)
 }
 var _Lj3 = 0;
 var _Pj3 = 1;
