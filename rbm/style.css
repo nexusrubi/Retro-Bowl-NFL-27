@@ -9,3 +9,24 @@ body{margin:0;overflow:hidden;background:black}canvas{touch-action:none}aside{po
 #broadcast canvas{display:block;width:100%;margin:9px auto 2px}
 #broadcast main button:is(:hover,.selected){border-color:#afff4d;color:#afff4d;background:#1b3437}
 @media(max-width:650px){#broadcast main{grid-template-columns:1fr}#broadcast canvas{max-width:340px}}
+:root{--ice:#6cdfff;--line:#33435a;--surface:#101b2b}
+aside{display:flex;gap:2px;top:8px;right:10px}
+button,dialog input,dialog select{font:700 16px BC,Arial;letter-spacing:.45px;border-radius:3px;border:1px solid var(--line);background:#101a2bef;color:#fafcff}
+button{padding:7px 13px;text-transform:uppercase}
+aside button:first-child{border-left:3px solid var(--ice)}
+button:hover,button:focus-visible{color:var(--ice);background:#1b3450}
+dialog,#broadcast{background:linear-gradient(130deg,#15253a,#090f1a 65%);border:1px solid #43546b;border-top:3px solid var(--ice);border-radius:5px;color:#eff7ff;box-shadow:0 16px 55px #0009}
+dialog header{color:white;font:700 21px BC,Arial;letter-spacing:1px}
+dialog header b{margin-right:auto}
+dialog header button{font-size:14px;padding:6px 9px}
+dialog article{font:700 18px BC,Arial;border-color:#26374e}
+dialog article:nth-child(odd){background:#18253a99}
+dialog article strong{color:#ffdb7b}
+dialog article small,dialog p{color:#bbcee2;letter-spacing:.2px;font:14px BC,Arial}
+dialog article img{background:none;aspect-ratio:1;object-fit:contain}
+dialog input::placeholder{color:#afc3d8}
+#broadcast main button{background:linear-gradient(115deg,#1e3049,#142033);border-radius:3px;letter-spacing:.2px}
+#broadcast main button span{color:var(--ice);margin-right:6px}
+#broadcast main button:is(:hover,.selected){color:white;border-color:var(--ice);background:#16334a;box-shadow:inset 3px 0 var(--ice)}
+#resumeTV{color:var(--ice)}
+@media(max-width:540px){dialog header{font-size:16px}aside button,dialog header button{padding:6px;font-size:13px}dialog article{font-size:16px}}

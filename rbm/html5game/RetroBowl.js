@@ -107315,7 +107315,11 @@ function _sb2(_dm, _em) {
 							_9s(_dm, 29, _dm._tb2, 2302, 132, 2, 2, 0, _dm._Db2, 1);
 					}
 			}
-			;var _Eb2 = _dm._qA;
+			;if(_dm._My && _dm._My.length>=2 && !_Jm(_dm,_em,92)._LF){
+ const career=_Jm(_dm,_em,92)
+ window.RBMfield(_5n(_dm._My[0],"tla"),_5n(_dm._My[1],"tla"),Number(career._Hq),Number(career._bq),Number(career._v91),_T52(_Vo._G52[_im(0,_Vo._G52)]))
+}
+var _Eb2 = _dm._qA;
 			var _Fb2 = -1;
 			if (yyCompareVal(_Eb2, 10, g_GMLMathEpsilon, false) == 0) {
 					_Fb2 = 0;

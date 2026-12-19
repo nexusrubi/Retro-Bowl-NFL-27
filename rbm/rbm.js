@@ -1,28 +1,30 @@
 (()=>{
 const screen=document.querySelector('#canvas'),chip=document.querySelector('#tv'),names=['NBC • SNF','CBS','FOX','ESPN • MNF','Prime • TNF','NFL Network','RedZone','ABC','Retro Bowl']
 let n=0,hide,frame,key,upload,logos=0
-try{n=Number(localStorage.RBMchannel)||0}catch{}
-function show(){chip.hidden=false;chip.textContent=names[n]+'  ▸';clearTimeout(hide);hide=setTimeout(()=>chip.hidden=true,2400)}
-function change(i){n=i;try{localStorage.RBMchannel=n}catch{}show()}
+
+function show(){chip.hidden=false;chip.textContent=(fixture?names[n]:'Auto TV')+'  ▸';clearTimeout(hide);hide=setTimeout(()=>chip.hidden=true,2400)}
+function change(i){n=i;key=null;show()}
 function full(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen()}
 const titles=['Sunday Night Football','NFL on CBS','NFL on FOX','Monday Night Football','Thursday Night Football','NFL Network','RedZone','ABC Primetime','Retro Bowl Championship']
 if(!names[n])n=0
 const picker=document.createElement('dialog')
 picker.id='broadcast'
-picker.innerHTML='<header><b>SELECT BROADCAST</b><button>Close ×</button></header><main></main>'
+picker.innerHTML='<header><b>RBM　/　BROADCASTS</b><button id="resumeTV">Auto</button><button>Close ×</button></header><main></main>'
 document.body.append(picker)
-picker.querySelector('button').onclick=()=>picker.close()
+picker.querySelector('#resumeTV').onclick=()=>{change(automatic);picker.close()}
+picker.querySelector('button:last-child').onclick=()=>picker.close()
 function choose(){
+ picker.querySelector('#resumeTV').textContent=n===automatic?'✓ Auto':'Use auto'
  const prev=n,grid=picker.querySelector('main')
  grid.replaceChildren()
  titles.forEach((title,i)=>{
  const b=document.createElement('button')
  b.classList.toggle('selected',prev===i)
- b.textContent=(i+1)+'　'+title
+ b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span> '+title+(i===prev?'　✓':'')
  const thumb=document.createElement('canvas')
- thumb.width=800;thumb.height=100
+ thumb.width=800;thumb.height=124
  n=i;paint(['BUF','PHI',17,21,'4th','2:06','3rd & 4',[2,1],0,['9-3','10-2']])
- thumb.getContext('2d').drawImage(tex,0,0,800,100)
+ thumb.getContext('2d').drawImage(tex,0,0,800,124)
  b.append(thumb);b.onclick=()=>{change(i);picker.close()}
  grid.append(b)
  })
@@ -35,26 +37,109 @@ document.querySelector('#full').onclick=full
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.repeat)return;if(e.code==='KeyF')full();if(e.code==='KeyB')picker.open?picker.close():choose();if(/^Digit[1-9]$/.test(e.code)){change(Number(e.code.slice(-1))-1);picker.close()}})
 addEventListener('pointermove',e=>{if(e.clientY<32)show()})
 addEventListener('pointerdown',e=>{if(e.clientY<40)show()})
-show()
 for(const f of ['800 24px Barlow','700 24px BC','700 24px Teko'])document.fonts.load(f).then(()=>logos++)
 const teams={}
 for(const [code,,,color,,url] of RBMteams){
  const logo=new Image;logo.onload=()=>logos++;logo.src=url;teams[code]={color,logo}
 }
+const slots={"1-DAL-PHI": "THU", "1-KC-LAC": "FRI", "1-TB-ATL": "SUN", "1-CIN-CLE": "SUN", "1-MIA-IND": "SUN", "1-CAR-JAX": "SUN", "1-LV-NE": "SUN", "1-ARI-NO": "SUN", "1-PIT-NYJ": "SUN", "1-NYG-WSH": "SUN", "1-TEN-DEN": "SUN", "1-SF-SEA": "SUN", "1-DET-GB": "SUN", "1-HOU-LAR": "SUN", "1-BAL-BUF": "SNF", "1-MIN-CHI": "MON", "2-WSH-GB": "THU", "2-CLE-BAL": "SUN", "2-JAX-CIN": "SUN", "2-NYG-DAL": "SUN", "2-CHI-DET": "SUN", "2-NE-MIA": "SUN", "2-SF-NO": "SUN", "2-BUF-NYJ": "SUN", "2-SEA-PIT": "SUN", "2-LAR-TEN": "SUN", "2-CAR-ARI": "SUN", "2-DEN-IND": "SUN", "2-PHI-KC": "SUN", "2-ATL-MIN": "SNF", "2-TB-HOU": "MON", "2-LAC-LV": "MON", "3-MIA-BUF": "THU", "3-ATL-CAR": "SUN", "3-GB-CLE": "SUN", "3-HOU-JAX": "SUN", "3-CIN-MIN": "SUN", "3-PIT-NE": "SUN", "3-LAR-PHI": "SUN", "3-NYJ-TB": "SUN", "3-IND-TEN": "SUN", "3-LV-WSH": "SUN", "3-DEN-LAC": "SUN", "3-NO-SEA": "SUN", "3-DAL-CHI": "SUN", "3-ARI-SF": "SUN", "3-KC-NYG": "SNF", "3-DET-BAL": "MON", "4-SEA-ARI": "THU", "4-MIN-PIT": "INT", "4-WSH-ATL": "SUN", "4-NO-BUF": "SUN", "4-CLE-DET": "SUN", "4-TEN-HOU": "SUN", "4-CAR-NE": "SUN", "4-LAC-NYG": "SUN", "4-PHI-TB": "SUN", "4-IND-LAR": "SUN", "4-JAX-SF": "SUN", "4-BAL-KC": "SUN", "4-CHI-LV": "SUN", "4-GB-DAL": "SNF", "4-NYJ-MIA": "MON", "4-CIN-DEN": "MON", "5-SF-LAR": "THU", "5-MIN-CLE": "INT", "5-HOU-BAL": "SUN", "5-MIA-CAR": "SUN", "5-LV-IND": "SUN", "5-NYG-NO": "SUN", "5-DAL-NYJ": "SUN", "5-DEN-PHI": "SUN", "5-TEN-ARI": "SUN", "5-TB-SEA": "SUN", "5-DET-CIN": "SUN", "5-WSH-LAC": "SUN", "5-NE-BUF": "SNF", "5-KC-JAX": "MON", "6-PHI-NYG": "THU", "6-DEN-NYJ": "INT", "6-LAR-BAL": "SUN", "6-DAL-CAR": "SUN", "6-ARI-IND": "SUN", "6-SEA-JAX": "SUN", "6-LAC-MIA": "SUN", "6-NE-NO": "SUN", "6-CLE-PIT": "SUN", "6-TEN-LV": "SUN", "6-CIN-GB": "SUN", "6-SF-TB": "SUN", "6-DET-KC": "SNF", "6-BUF-ATL": "MON", "6-CHI-WSH": "MON", "7-PIT-CIN": "THU", "7-LAR-JAX": "INT", "7-NO-CHI": "SUN", "7-MIA-CLE": "SUN", "7-LV-KC": "SUN", "7-PHI-MIN": "SUN", "7-CAR-NYJ": "SUN", "7-NE-TEN": "SUN", "7-NYG-DEN": "SUN", "7-IND-LAC": "SUN", "7-GB-ARI": "SUN", "7-WSH-DAL": "SUN", "7-ATL-SF": "SNF", "7-TB-DET": "MON", "7-HOU-SEA": "MON", "8-MIN-LAC": "THU", "8-MIA-ATL": "SUN", "8-CHI-BAL": "SUN", "8-BUF-CAR": "SUN", "8-NYJ-CIN": "SUN", "8-SF-HOU": "SUN", "8-CLE-NE": "SUN", "8-NYG-PHI": "SUN", "8-TB-NO": "SUN", "8-DAL-DEN": "SUN", "8-TEN-IND": "SUN", "8-GB-PIT": "SNF", "8-WSH-KC": "MON", "9-BAL-MIA": "THU", "9-CHI-CIN": "SUN", "9-MIN-DET": "SUN", "9-CAR-GB": "SUN", "9-DEN-HOU": "SUN", "9-ATL-NE": "SUN", "9-SF-NYG": "SUN", "9-IND-PIT": "SUN", "9-LAC-TEN": "SUN", "9-NO-LAR": "SUN", "9-JAX-LV": "SUN", "9-KC-BUF": "SUN", "9-SEA-WSH": "SNF", "9-ARI-DAL": "MON", "10-LV-DEN": "THU", "10-ATL-IND": "INT", "10-NO-CAR": "SUN", "10-NYG-CHI": "SUN", "10-JAX-HOU": "SUN", "10-BUF-MIA": "SUN", "10-BAL-MIN": "SUN", "10-CLE-NYJ": "SUN", "10-NE-TB": "SUN", "10-ARI-SEA": "SUN", "10-LAR-SF": "SUN", "10-DET-WSH": "SUN", "10-PIT-LAC": "SNF", "10-PHI-GB": "MON", "11-NYJ-NE": "THU", "11-WSH-MIA": "INT", "11-CAR-ATL": "SUN", "11-TB-BUF": "SUN", "11-LAC-JAX": "SUN", "11-CHI-MIN": "SUN", "11-GB-NYG": "SUN", "11-CIN-PIT": "SUN", "11-HOU-TEN": "SUN", "11-SF-ARI": "SUN", "11-SEA-LAR": "SUN", "11-BAL-CLE": "SUN", "11-KC-DEN": "SUN", "11-DET-PHI": "SNF", "11-DAL-LV": "MON", "12-BUF-HOU": "THU", "12-NYJ-BAL": "SUN", "12-PIT-CHI": "SUN", "12-NE-CIN": "SUN", "12-NYG-DET": "SUN", "12-MIN-GB": "SUN", "12-IND-KC": "SUN", "12-SEA-TEN": "SUN", "12-JAX-ARI": "SUN", "12-CLE-LV": "SUN", "12-PHI-DAL": "SUN", "12-ATL-NO": "SUN", "12-TB-LAR": "SNF", "12-CAR-SF": "MON", "13-GB-DET": "SUN", "13-KC-DAL": "SUN", "13-CIN-BAL": "THU", "13-CHI-PHI": "FRI", "13-LAR-CAR": "SUN", "13-SF-CLE": "SUN", "13-HOU-IND": "SUN", "13-NO-MIA": "SUN", "13-ATL-NYJ": "SUN", "13-ARI-TB": "SUN", "13-JAX-TEN": "SUN", "13-MIN-SEA": "SUN", "13-LV-LAC": "SUN", "13-BUF-PIT": "SUN", "13-DEN-WSH": "SNF", "13-NYG-NE": "MON", "14-DAL-DET": "THU", "14-SEA-ATL": "SUN", "14-PIT-BAL": "SUN", "14-CIN-BUF": "SUN", "14-TEN-CLE": "SUN", "14-IND-JAX": "SUN", "14-WSH-MIN": "SUN", "14-MIA-NYJ": "SUN", "14-NO-TB": "SUN", "14-DEN-LV": "SUN", "14-LAR-ARI": "SUN", "14-CHI-GB": "SUN", "14-HOU-KC": "SNF", "14-PHI-LAC": "MON", "15-ATL-TB": "THU", "15-CLE-CHI": "SUN", "15-BAL-CIN": "SUN", "15-ARI-HOU": "SUN", "15-NYJ-JAX": "SUN", "15-LAC-KC": "SUN", "15-BUF-NE": "SUN", "15-WSH-NYG": "SUN", "15-LV-PHI": "SUN", "15-GB-DEN": "SUN", "15-DET-LAR": "SUN", "15-CAR-NO": "SUN", "15-IND-SEA": "SUN", "15-TEN-SF": "SUN", "15-MIN-DAL": "SNF", "15-MIA-PIT": "MON", "16-LAR-SEA": "THU", "16-PHI-WSH": "SAT", "16-GB-CHI": "SAT", "16-TB-CAR": "SUN", "16-BUF-CLE": "SUN", "16-LAC-DAL": "SUN", "16-CIN-MIA": "SUN", "16-NYJ-NO": "SUN", "16-MIN-NYG": "SUN", "16-KC-TEN": "SUN", "16-ATL-ARI": "SUN", "16-JAX-DEN": "SUN", "16-PIT-DET": "SUN", "16-LV-HOU": "SUN", "16-NE-BAL": "SNF", "16-SF-IND": "MON", "17-DAL-WSH": "SUN", "17-DET-MIN": "SUN", "17-DEN-KC": "THU", "17-HOU-LAC": "SAT", "17-BAL-GB": "SAT", "17-SEA-CAR": "SUN", "17-ARI-CIN": "SUN", "17-PIT-CLE": "SUN", "17-JAX-IND": "SUN", "17-TB-MIA": "SUN", "17-NE-NYJ": "SUN", "17-NO-TEN": "SUN", "17-NYG-LV": "SUN", "17-PHI-BUF": "SUN", "17-CHI-SF": "SNF", "17-LAR-ATL": "MON", "18-CAR-TB": "SAT", "18-SEA-SF": "SAT", "18-NO-ATL": "SUN", "18-CLE-CIN": "SUN", "18-IND-HOU": "SUN", "18-TEN-JAX": "SUN", "18-GB-MIN": "SUN", "18-DAL-NYG": "SUN", "18-NYJ-BUF": "SUN", "18-DET-CHI": "SUN", "18-LAC-DEN": "SUN", "18-ARI-LAR": "SUN", "18-KC-LV": "SUN", "18-MIA-NE": "SUN", "18-WSH-PHI": "SUN", "18-BAL-PIT": "SNF"}
+const normalize=s=>({WAS:'WSH',JAC:'JAX'})[s]||s
+let gameWeek=0,fixture='',automatic=0,slot='',art
+function venue(code){
+ const club=RBMteams.find(t=>t[0]===code)
+ if(!club||!teams[code].logo.naturalWidth)return
+ const [,city,name,primary,accent]=club
+ const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true})
+ function raster(w,h,draw){
+ cv.width=w;cv.height=h;draw()
+ const pixels=g.getImageData(0,0,w,h).data,out=[]
+ for(let y=0;y<h;y++){
+ let prev=-1,start=0
+ for(let x=0;x<=w;x++){
+ const j=(y*w+x)*4
+ const col=x===w||pixels[j+3]<112?-1:(pixels[j]&248)|((pixels[j+1]&248)<<8)|((pixels[j+2]&248)<<16)
+ if(col!==prev){if(prev>=0)out.push([start,y,x-start,prev]);prev=col;start=x}
+ }}
+ return out
+ }
+ const logo=raster(64,64,()=>{
+ g.filter='drop-shadow(0 1px 1px #0006)'
+ g.drawImage(teams[code].logo,2,2,60,60)
+ })
+ const zone=raster(84,50,()=>{
+ g.fillStyle=primary;g.fillRect(0,0,84,50)
+ g.fillStyle=accent;for(let y of [2,45])g.fillRect(0,y,84,3)
+ g.fillStyle='white';for(let y of [5,44])g.fillRect(0,y,84,1)
+ g.textAlign='center';g.textBaseline='middle'
+ g.font='700 9px BC,Arial';g.fillText(city.toUpperCase(),42,12,75)
+ g.font='700 30px Teko,Arial';g.strokeStyle='#0009';g.lineWidth=2
+ g.strokeText(name.toUpperCase(),42,31,77);g.fillText(name.toUpperCase(),42,31,77)
+ })
+ return {zone,logo,accent:parseInt(accent.slice(1),16),color:parseInt(primary.slice(1),16)}
+}
+window.RBMfield=(away,home,week,year,playoffs,view)=>{
+ const a=normalize(away.replaceAll('.','')),b=normalize(home.replaceAll('.',''))
+ const id=[year,week,a,b].join('/')
+ if(fixture!==id){
+ fixture=id;gameWeek=week;art=null
+ const code=week+'-'+a+'-'+b
+ let seed=0
+ for(const ch of id)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0
+ const rotation=seed%16
+ slot=slots[code]|| (week>=playoffs?(week===playoffs+3?'FINAL':rotation<5?'SAT':'SUN'):rotation===0?'THU':rotation===1?'MON':rotation===2?'SNF':rotation===3&&week>=15?'SAT':'SUN')
+ const afc='BUF MIA NE NYJ DEN KC LAC LV BAL CIN CLE PIT HOU IND JAX TEN'.split(' ').includes(a)
+ automatic=({FINAL:8,FRI:5,THU:4,MON:3,SNF:0,SAT:7,INT:5})[slot]??(afc?1:2)
+ n=automatic;key=null;previous=null
+ show()
+ }
+ if(!art||art.version!==logos){art=venue(b);if(art)art.version=logos}
+ if(!art)return
+ const rect=(x,y,w,h,v)=>_zK1(x,y,x+w,y+h,v,v,v,v,0)
+ const rgb=x=>_6B(x>>16,(x>>8)&255,x&255)
+ const left=view-40,right=view+1200
+ if(left<1440&&right>1160){
+  for(const [x,y,w,col] of art.logo)rect(1236+x*2,238+y*2,w*2,2,col)
+ }
+ for(const [x,y,w,v] of [[300,124,2000,art.color],[300,128,2000,art.accent],[300,472,2000,art.color],[300,476,2000,art.accent]])rect(x,y,w,4,rgb(v))
+ for(const side of [0,1]){
+ const start=side?2302:100
+ if(start>right||start+200<left)continue
+ for(const [x,y,w,col] of art.zone){
+ if(side)rect(start+196-y*4,132+x*4,4,w*4,col)
+ else rect(start+y*4,132+(84-x-w)*4,4,w*4,col)
+ }
+ }
+}
+
+show()
 const tex=document.createElement('canvas'),c=tex.getContext('2d')
-tex.width=1600;tex.height=200;c.scale(2,2)
+tex.width=1600;tex.height=248;c.scale(2,2);c.translate(0,24)
 function box(x,y,w,h,f,r=0){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 function type(t,x,y,size,f='#fff',max=150,italic=false,face=['BC','Barlow','Teko','Barlow','BC','BC','Teko','BC','Barlow'][n]){
  c.save();c.fillStyle=f;c.translate(x,y);if(italic)c.transform(1,0,-.16,1,0,0)
  c.font=(face==='Barlow'?800:700)+' '+size*(face==='Teko'?1.23:face==='BC'?1.12:1)+'px '+face+',Arial'
  c.textAlign='center';c.textBaseline='alphabetic'
- const m=c.measureText(t);c.fillText(t,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,max);c.restore()
+ let m=c.measureText(t)
+ if(m.width>max){const ratio=max/m.width;c.scale(ratio,ratio)}
+ c.fillText(t,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);c.restore()
 }
 function poly(points,color){c.fillStyle=color;c.beginPath();for(const [x,y] of points)c.lineTo(x,y);c.closePath();c.fill()}
 function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
- c.clearRect(0,0,800,100)
+ c.clearRect(0,-24,800,124)
+ const accent=['#ebc477','#66bdff','#ffd54d','#ff474a','#35dcff','#50abff','#ff4b57','#ffca34','#fed486'][n]
+ const barY=[4,23,2,19,7,20,4,23,5][n]-23
+ const scoring=typeof down==='string'&&/TOUCHDOWN|EXTRA POINT|FIELD GOAL|TWO POINTS/.test(down)
+ const label=scoring?down:titles[n].toUpperCase()
+ const tag=gameWeek?'WK '+gameWeek:'RBM'
+ poly([[203,barY],[597,barY],[586,barY+23],[214,barY+23]],'#0c111bf5')
+ poly([[203,barY],[280,barY],[289,barY+23],[214,barY+23]],accent)
+ type(tag,246,barY+12,15,'#0a1423',55,false,'Barlow')
+ type(label,405,barY+12,17,scoring?accent:'#f4f7ff',221,false,'BC')
+ box(526,barY+5,1,13,'#ffffff55')
+ box(537,barY+9,6,6,'#ff434c',3)
+ type('LIVE',562,barY+12,13,'white',32,false,'BC')
  const period=String(q).replace(/ Qtr/i,'').toUpperCase()
- const detail=String(down||'').toUpperCase()
+ const detail=String((scoring?previous?.[6]:down)||'').toUpperCase()
  const dark='#11141a',gold='#ffd654',urgent=/^0:0/.test(clock)?'#ff7765':'white'
  function team(i,left,width,top,h,mirror=false){
  const ab=String(i?b:a).replaceAll('.','').toUpperCase().trim()
@@ -66,8 +151,14 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const g=c.createLinearGradient(0,top,0,top+h)
  g.addColorStop(0,'#ffffff31');g.addColorStop(.45,'#ffffff00');g.addColorStop(1,'#0006')
  box(left,top,width,h,g)
- const sz=h*(n===2?1.58:1.13)
- if(logo?.naturalWidth){c.save();c.filter="drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white)";c.drawImage(logo,pos(.16)-sz/2,top+(h-sz)/2,sz,sz);c.restore()}
+ const sz=Math.min(h*.96,width*.30)
+ const glow=c.createRadialGradient(pos(.16),top+h/2,0,pos(.16),top+h/2,h*.68)
+ glow.addColorStop(0,'#ffffff58');glow.addColorStop(1,'#ffffff00')
+ box(left,top,width,h,glow)
+ box(left,top,width,1,'#ffffff66')
+ box(left,top+h-2,width,2,'#0005')
+ box(pos(.676),top+5,1,h-10,'#ffffff35')
+ if(logo?.naturalWidth){c.save();c.filter="drop-shadow(0px 2px 2px #0009)";c.drawImage(logo,pos(.16)-sz/2,top+(h-sz)/2,sz,sz);c.restore()}
  box(pos(.84)-width*.16,top,width*.32,h,n===2?'#0005':'#080c194d')
  c.shadowColor='#000a';c.shadowBlur=4
  type(code,pos(.495),top+h*.36,h*.45,'white',width*.335,n===2)
@@ -92,7 +183,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.save();c.translate(376,27);c.rotate((i-2.5)*.53);box(-2.8,-14,5.6,13,col,3);c.restore()})
  type('NBC  SNF',423,20,14,'white',68,false,'Barlow');timer(400,46,136,26);c.restore()
  box(296,64,208,31,'#141922',10);box(314,64,172,2,'#d3b572')
- type(detail||'SUNDAY NIGHT FOOTBALL',400,80,19,'white',181)
+ type(detail||'NBC SPORTS',400,80,19,'white',181)
  }else if(n===1){
  box(5,23,790,54,'#181e26');box(5,23,54,54,'#121723')
  c.fillStyle='white';c.beginPath();c.arc(32,50,19,0,7);c.fill()
@@ -112,7 +203,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  team(0,92,184,23,54);team(1,276,184,23,54)
  timer(534,50,139,25)
  poly([[610,30],[775,30],[794,50],[775,70],[610,70]],'#c4e127')
- type(detail||'MONDAY NIGHT FOOTBALL',696,50,21,dark,158,true)
+ type(detail||'ESPN',696,50,21,dark,158,true)
  }else if(n===4){
  const blue='#39c9ff'
  box(58,7,684,60,'#081628',12)
@@ -123,7 +214,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type('PRIME',360,23,15,blue,58,true,'Barlow');type('TNF',435,23,19,'white',56,true,'Barlow')
  timer(400,48,151,27)
  poly([[243,65],[557,65],[540,94],[260,94]],blue)
- type(detail||'THURSDAY NIGHT FOOTBALL',400,80,20,'#001b32',267,true)
+ type(detail||'PRIME VIDEO',400,80,20,'#001b32',267,true)
  }else if(n===5){
  box(6,20,788,61,'#101729',6)
  box(6,20,91,61,'#163a72',6);box(6,77,90,4,'#ee4051')
@@ -186,7 +277,7 @@ function compositor(g){
  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR)}
  caps.forEach(k=>g.disable(k));g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
  const w=Math.round(screen.width*(n===2?.65:.69))
- g.viewport((screen.width-w)>>1,screen.height*.023,w,w/8)
+ g.viewport((screen.width-w)>>1,screen.height*.023,w,w*.155)
  g.useProgram(p);vao.bindVertexArrayOES(v);g.drawArrays(g.TRIANGLE_STRIP,0,4)
  vao.bindVertexArrayOES(obj);g.useProgram(program);g.viewport(...view);g.blendFuncSeparate(...blend);caps.forEach((k,i)=>enabled[i]?g.enable(k):g.disable(k));g.bindTexture(g.TEXTURE_2D,saved);g.activeTexture(active);g.bindFramebuffer(g.FRAMEBUFFER,fb)
  }
@@ -210,7 +301,7 @@ window.RBMpresent=()=>{
  const id=JSON.stringify([n,logos,frame]),dirty=key!==id
  if(dirty)paint(frame)
  frame=null
- if(!upload){const gl=screen.getContext('webgl');upload=gl?compositor(gl):()=>screen.getContext('2d').drawImage(tex,screen.width*.155,screen.height*.89,screen.width*.69,screen.width*.08625)}
+ if(!upload){const gl=screen.getContext('webgl');upload=gl?compositor(gl):()=>screen.getContext('2d').drawImage(tex,screen.width*.155,screen.height*.787,screen.width*.69,screen.width*.10695)}
  upload(dirty);key=id
 }
 })()
