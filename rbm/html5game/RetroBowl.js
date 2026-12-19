@@ -81890,7 +81890,7 @@ function _rv1(_dm, _em) {
 	(_dm._sv1 = _um(_dm, _tv1));
 }
 function _tv1(_dm, _em) {
- if(proBall?.pro?.role===4&&proBall.pro.target&&proBall._qA===3&&_dm._K71&&proBall.pro.target!==_dm)return false;
+
 	{
 			if (yyfgreater(_dm._S71, 20)) {
 					return false
@@ -82009,6 +82009,7 @@ function _tv1(_dm, _em) {
 															;_iu1(_dm, _em);
 															_Fv1(_dm, _em);
 if(_dm._K71&&[2,3,4].includes(Number(_dm._4r))){
+ _dm.rbReception=_Jm(_dm,_em,_F71).id;
  _dm.rbPose=_dm._S71>10?'dive':_dm._S71>4||_dm._mk2>1?'reach':''
  const roll=Math.random();_dm.rbPose=roll<.01?'dive':roll<.02?'reach':''
  if(_dm.rbPose)window.rbHighlight={time:_dm.rbSince,title:_dm.rbPose==='dive'?'DIVING CATCH':'ONE-HAND CATCH'}
@@ -82085,6 +82086,7 @@ if(_dm._K71&&[2,3,4].includes(Number(_dm._4r))){
 															_iu1(_dm, _em);
 															_Fv1(_dm, _em);
 if(_dm._K71&&[2,3,4].includes(Number(_dm._4r))){
+ _dm.rbReception=_Jm(_dm,_em,_F71).id;
  _dm.rbPose=_dm._S71>10?'dive':_dm._S71>4||_dm._mk2>1?'reach':''
  const roll=Math.random();_dm.rbPose=roll<.01?'dive':roll<.02?'reach':''
  if(_dm.rbPose)window.rbHighlight={time:_dm.rbSince,title:_dm.rbPose==='dive'?'DIVING CATCH':'ONE-HAND CATCH'}
@@ -85226,7 +85228,7 @@ function _wA1(_dm, _em) {
 }
 function _yA1(_dm, _em) {
  _dm.rbSteer=null;
- if(proBall?.pro&&proBall.pro.hero!==_dm)return;
+ if(proBall?.pro&&(proBall.pro.hero!==_dm||_dm.rbReception===proBall.id))return;
 	{
 			if (!yyGetBool(_Jm(_dm, _em, global._Rw)._J71)) {
 					return

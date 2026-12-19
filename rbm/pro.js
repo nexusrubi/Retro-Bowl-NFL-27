@@ -1,6 +1,6 @@
 // One controller per football. A new formation resolves its own on-field actors.
 const proRoles={1:'QB',2:'RB',4:'WR'}
-const proHelp={1:'Drag back and release to pass. Pull forward to scramble. Teammates run after the catch.',2:'Tap or press Space for a handoff. Drag or use WASD to cut once you have the ball.',4:'Tap or press Space to snap. Drag or use WASD to run your route. Use CALL or Space for a pass while moving.'}
+const proHelp={1:'Drag back and release to pass. Pull forward to scramble. Drag or use WASD to steer the catcher.',2:'Tap or press Space for a handoff. Drag or use WASD to cut once you have the ball.',4:'Tap or press Space to snap. Drag or use WASD to run your route. CALL or Space requests a pass. Steer the catcher after the catch.'}
 let proBall=null
 function proAction(){
  const b=proBall
@@ -56,7 +56,7 @@ function proStep(b,m){
  if(!hero&&++pro.ticks<40)return true
  pro.ticks=0
  _Ts1(b,b);_wz(b,116);_wz(b,118)
- if(hero&&(role===2||(role===4&&Math.random()<.18&&pro.players.some(p=>p._4r===2)))){
+ if(hero&&(role===2||(role===4&&Math.random()<.1&&pro.players.some(p=>p._4r===2)))){
  b._qA=19;m._Rs1=_Vo._Ys();m._Ss1=true
  }else b._qA=2
  return true
@@ -119,13 +119,27 @@ function proKick(b){
  return false
 }
 function proRun(o,b){
- if(!b.pro||b._Lu1||o._uv1||o._wu1!==2)return
+ if(b._Lu1||o._uv1||o._wu1!==2||window.rbReplayActive)return
+ if(b._qA===5&&b._J71===o.id&&o._K71&&o.rbReception===b.id){
+ // Keep a held drag across the catch, and brake instead of running on release.
+ const input=window.RBMstick()
+ o.rbSteer=input||[0,0]
+ if(!input){o._Rb*=.35;o._Sb*=.35}
+ return
+ }
+ if(!b.pro)return
  if(b.pro.hero===o){
  if(b.pro.role===4&&(b._qA===2||b._qA===3)){
  let stick=window.RBMstick()
- if(!stick&&b._qA===3&&b.pro.target===o&&b.pro.landing){
- const dx=b.pro.landing[0]-o.x,dy=b.pro.landing[1]-o.y,d=Math.hypot(dx,dy)
- stick=d>4?[dx/d,dy/d]:[0,0]
+ if(b._qA===3&&b.pro.target===o&&b.pro.landing){
+ const path=_Jm(o,o,106)
+ const [tx,ty]=path?._j81?[path._j81,path._k81]:b.pro.landing
+ const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy)
+ if(!stick||d<52){
+ const scale=Math.max(12,d)
+ stick=[dx/scale,dy/scale]
+ if(d<12){o._Rb*=.5;o._Sb*=.5}
+ }
  }
  if(!stick)return
  const [x,y]=stick
@@ -139,7 +153,9 @@ function proRun(o,b){
  }
 }
 function proMark(o){
- if(!o.proStar||!proBall?.pro||proBall.pro.hero!==o||proBall._Lu1||window.rbReplayActive)return
+ if(!proBall?.pro||proBall._Lu1||window.rbReplayActive)return
+ const carrier=proBall._qA===5&&proBall.pro.players.find(p=>p.id===proBall._J71&&p.rbReception===proBall.id)
+ if((carrier||proBall.pro.hero)!==o)return
  const b=proBall,role=b.pro.role
  const hint=b._qA===0?(role===1?'QB':role===2?'RB  TAP':'WR  TAP'):'YOU'
  const y=o.y-57,w=hint.length*4+6
@@ -163,7 +179,7 @@ function readCoverage(pro,qb,defenders){
  const depth=(o.x-qb.x)*qb._H71
  const range=Math.hypot(o.x-qb.x,o.y-qb.y)
  const route=depth<0?.18:depth<55?.65:1
- const bonus=o===pro.hero&&pro.call?2.4:1
+ const bonus=o===pro.hero&&pro.call?5:1
  return {o,weight:(.15+gap/36)*route*bonus*(range>450?.12:1)}
  })
  let roll=Math.random()*choices.reduce((sum,c)=>sum+c.weight,0)

@@ -374,13 +374,17 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  }
  if(n===0){
- box(36,4,728,63,'#a9afb7',32)
- c.save();c.beginPath();c.roundRect(39,7,722,57,29);c.clip()
- team(0,39,279,7,57);team(1,482,279,7,57,true)
- box(318,7,164,57,'#10131b')
+ // Curved team wings and a silver rail around the clock.
+ c.save();c.beginPath();c.roundRect(34,2,732,65,[10,10,62,62]);c.clip()
+ box(34,2,732,65,'#dfe5ec')
+ team(0,47,273,10,57);team(1,480,273,10,57,true)
+ for(const [l,r] of [[34,47],[753,766]])box(l,10,r-l,57,'#101920')
+ c.restore()
+ poly([[294,8],[506,8],[486,65],[314,65]],'#030910')
+ poly([[298,8],[502,8],[483,62],[317,62]],'#1c2a33')
  ;['#f4a825','#fa4d25','#c82963','#735ab7','#21aeed','#40bc60'].forEach((col,i)=>{
  c.save();c.translate(376,27);c.rotate((i-2.5)*.53);box(-2.8,-14,5.6,13,col,3);c.restore()})
- type('NBC  SNF',423,20,14,'white',68,false,'Barlow');timer(400,46,136,26);c.restore()
+ type('NBC  SNF',423,20,14,'white',68,false,'Barlow');timer(400,46,136,26)
  box(296,64,208,31,'#141922',10);box(314,64,172,2,'#d3b572')
  type(detail||possession,400,80,19,'white',181)
  }else if(n===1){
@@ -405,10 +409,14 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type(detail||possession,696,50,21,dark,158,true)
  }else if(n===4){
  const blue='#39c9ff'
- box(58,7,684,60,'#081628',12)
- c.save();c.beginPath();c.roundRect(61,10,678,54,9);c.clip()
- team(0,61,244,10,54);team(1,495,244,10,54,true);c.restore()
- poly([[287,8],[513,8],[493,65],[307,65]],'#081628')
+ c.save();c.beginPath()
+ c.moveTo(45,6);c.lineTo(755,6);c.quadraticCurveTo(762,6,760,13)
+ c.lineTo(746,62);c.quadraticCurveTo(745,67,738,67)
+ c.lineTo(62,67);c.quadraticCurveTo(55,67,54,62)
+ c.lineTo(40,13);c.quadraticCurveTo(38,6,45,6);c.closePath();c.clip()
+ team(0,40,267,6,61);team(1,493,267,6,61,true)
+ poly([[279,6],[521,6],[493,67],[307,67]],'#081628')
+ c.restore()
  box(326,9,148,2,blue)
  type('PRIME',360,23,15,blue,58,true,'Barlow');type('TNF',435,23,19,'white',56,true,'Barlow')
  timer(400,48,151,27)
