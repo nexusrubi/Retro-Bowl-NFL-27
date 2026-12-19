@@ -323,8 +323,11 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  return g
  }
  const metal=grad(0,7,0,90,['#f7f7f7','#666','#222','#aaa','#090909'])
+ const glow=(color,radius)=>{c.shadowColor=color;c.shadowBlur=radius*quality}
+ glow('#ffffff80',6)
  box(5,8,790,84,metal,10)
- box(7,10,786,79,'#212124',9);c.clip()
+ glow('transparent',0)
+ box(7,10,786,79,'#171719',9);c.clip()
  const red=grad(0,9,0,41,['#f02850','#a00023','#690017'])
  for(const i of [0,1]){
  const key=String(i?b:a).replaceAll('.','').toUpperCase().trim()
@@ -332,24 +335,38 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const logo=teams[code]?.logo
  const color=RBMteams.find(row=>row[0]===code)?.[3]||'#444'
  const at=u=>i?800-u:u
- box(i?600:7,10,193,79,grad(at(7),0,at(200),0,[color,color,'#222225']))
+ box(i?600:7,10,193,79,grad(at(7),0,at(200),0,[i?'#e30035':'#ced2d8',color,'#171719']))
  if(logo?.naturalWidth){
- c.save();c.filter='drop-shadow(1px 0 1px white) drop-shadow(-1px 0 1px white)'
+ c.save();glow('#ffffffaa',9);c.filter='drop-shadow(1px 0 1px white) drop-shadow(-1px 0 1px white)'
  c.drawImage(logo,at(89)-58,-9,116,116);c.restore()
  }else type(code,at(89),48,31,'white',116)
- c.save();c.shadowColor='#ffffff55';c.shadowBlur=6
+ c.save();glow('#ffffffcc',13)
+ type(i?y:x,at(246),43,54,'white',83,false,'Barlow')
+ glow('#ffffff99',4)
  type(i?y:x,at(246),43,54,'white',83,false,'Barlow');c.restore()
  if(tos[i]!=null)for(let j=0;j<3;j++){
+ glow(j<tos[i]?'#ffffffcc':'transparent',7)
  const u=at(246)+23*(j-1)
  poly([[u-6,75],[u+8,75],[u+6,81],[u-8,81]],j<tos[i]?'white':'#ffffff36')
  }
+ glow("white",9)
  if(ball===i)poly([[at(224),10],[at(268),10],[at(246),18]],'white')
  }
+ glow('transparent',0)
  box(7,10,786,18,grad(0,10,0,28,['#ffffff2a','#ffffff00']))
+ glow("#ff003c",8)
  poly([[299,10],[501,10],[491,40],[309,40]],red)
+ const rim=grad(7,0,793,0,['white','#ff224d','#ff0044','#ff1746'])
+ c.strokeStyle=rim;c.lineWidth=3
+ c.beginPath();c.roundRect(8,11,784,77,9);c.stroke()
+ glow('#fff',4)
+ box(14,11,772,1.5,grad(0,0,800,0,['#fff','#fff6','#fff','#fff7','#fff']))
+ glow('#ffffffa0',6)
  type(state===possession?'':state.replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase()),400,25,23,'white',172,false,'Barlow')
+ glow('#ffffff80',6)
  box(308,45,184,40,'#0a090a',20)
  box(312,49,176,32,grad(0,49,0,81,['#ddd','white','#ccc']),16)
+ glow('transparent',0)
  type(period,343,65,18,'#151515',42,false,'Barlow')
  type(clock,406,65,25,'#151515',77,false,'Barlow')
  type(window.rbSpot==null?'–':50-Math.abs(window.rbSpot),463,65,19,'#151515',31,false,'Barlow')
