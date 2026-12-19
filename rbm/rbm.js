@@ -42,7 +42,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  g.addColorStop(0,'#ffffff31');g.addColorStop(.45,'#ffffff00');g.addColorStop(1,'#0006')
  box(left,top,width,h,g)
  const sz=h*(n===2?1.58:1.13)
- if(logo?.naturalWidth)c.drawImage(logo,pos(.16)-sz/2,top+(h-sz)/2,sz,sz)
+ if(logo?.naturalWidth){c.save();c.filter="drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white)";c.drawImage(logo,pos(.16)-sz/2,top+(h-sz)/2,sz,sz);c.restore()}
  box(pos(.84)-width*.16,top,width*.32,h,n===2?'#0005':'#080c194d')
  c.shadowColor='#000a';c.shadowBlur=4
  type(code,pos(.495),top+h*.36,h*.45,'white',width*.335,n===2)
