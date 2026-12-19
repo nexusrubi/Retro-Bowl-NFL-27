@@ -196,6 +196,11 @@ function bulletin(notice){
  poly([[x,16],[x+6,16],[x-11,65],[x-17,65]],color)
  }
 }
+const pxzMark=new Image()
+pxzMark.src='pixlr/bf62abec4b0b.webp'
+const pxzFont=new FontFace('Pxz','url(pixlr/tt_norms_pro_bold.otf)',{weight:'700'})
+document.fonts.add(pxzFont)
+pxzFont.load().catch(()=>{})
 function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.clearRect(0,-24,800,124)
  const accent=['#ebc477','#dadada','#ffd54d','#ff474a','#dadada','#dadada','#ff4b57','#ffca34','#fed486'][n]
@@ -278,60 +283,61 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.save()
  if(fox){c.translate(400,1);c.scale(.8,.8);c.translate(-960,-935)}
  else{c.translate(5,23);c.scale(790/1167,790/1167);c.translate(-377,-923)}
- function plate(l,t,w,h,color,slope=0){
- poly([[l+slope,t],[l+w+slope,t],[l+w,t+h],[l,t+h]],color)
+ // Render original Pixlr stack in document order. Only matchup fields change.
+ const layers=window.rbmPxz[fox?0:1].stack
+ const fields={7:x,8:clubs[0].code,19:y,20:clubs[1].code,21:period+' '+clock,22:state,23:window.rbSpot==null?tag:50-Math.abs(window.rbSpot)}
+ function tint(color,k){
+ return 'rgb('+color.match(/[a-f0-9]{2}/gi).slice(0,3).map(v=>Math.round(parseInt(v,16)*k)).join(',')+')'
  }
- function textAt(value,l,t,size,width){
- type(value,l,t,size,'white',width,fox,'Barlow')
+ layers.forEach(({type:kind,rect,format,visible,opacity,content},i)=>{
+ if(!visible||fox&&i===20)return
+ const {x:l,y:t,w,h,r}=rect
+ c.save();c.globalAlpha=opacity
+ c.translate(l+w/2,t+h/2);c.rotate(r*Math.PI/180)
+ if(kind==='image'){
+ const mark=fox?(i===3?clubs[0]:clubs[1]).logo:i===5?pxzMark:clubs[i===6?0:1].logo
+ if(mark?.naturalWidth){
+ if(!fox&&i===5)c.drawImage(mark,-w/2,-h/2,w,h)
+ else{
+ const size=Math.min(w,h)
+ if(!fox)c.translate(14,0)
+ c.filter='drop-shadow(1px 1px 1px white) drop-shadow(-1px -1px 1px white)'
+ c.drawImage(mark,-size/2,-size/2,size,size)
  }
- if(fox){
- plate(631,1015,641,38,'#111',7)
- textAt('FOX',684,1034,25,78)
- textAt(period,788,1034,24,85)
- textAt(clock,905,1034,28,116)
- box(993,1021,2,26,'#ffffff60')
- textAt(state,1130,1034,25,240)
+ }
+ }else if(kind==='text'){
+ type(fields[i],0,0,format.size,format.fill.value,i===22?250:i===7||i===19?65:w,false,'Pxz')
  }else{
- box(377,923,1167,68,'#191919')
- c.fillStyle='white';c.beginPath();c.arc(412,957,24,0,7);c.fill()
- c.fillStyle='#111';c.beginPath();c.ellipse(412,957,22,14,0,0,7);c.fill()
- c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.arc(412,957,12,0,7);c.stroke()
- textAt(period,1050,957,31,74)
- textAt(clock,1151,957,36,115)
- box(1217,923,51,68,'#383838')
- if(window.rbSpot==null)textAt(tag,1242,957,19,44)
- else{ textAt('YARD',1242,941,14,43);textAt(50-Math.abs(window.rbSpot),1242,969,26,44) }
- box(1268,923,276,68,clubs[ball]?.color||'#222')
- box(1268,923,276,68,'#0005')
- textAt(state,1406,957,36,251)
+ const v=format.fill.value
+ let fill=v
+ if(typeof v==='object'){
+ const angle=v.direction*Math.PI/180
+ const dx=Math.sin(angle)*w/2,dy=Math.cos(angle)*h/2
+ fill=c.createLinearGradient(-dx,-dy,dx,dy)
+ for(const stop of v.stops){
+ const color=fox&&i<13?tint(clubs[i<9?0:1].color,stop.position?(i<9?.56:.27):1.08):stop.color
+ fill.addColorStop(stop.position,color)
  }
- clubs.forEach(({code,color,logo},i)=>{
- const l=fox?638+i*325:447+i*280,t=fox?935:923
- const logoX=l+(fox?(i?267:61):40)
- const center=l+(fox?(i?148:178):148)
- const score=l+(fox?(i?53:272):245)
- c.save()
- if(fox){
- plate(l,t,317,77,ball===i?'white':'#999',14)
- plate(l+6,t+6,305,65,color,12)
- const shade=c.createLinearGradient(0,t+6,0,t+71)
- shade.addColorStop(0,'#ffffff24');shade.addColorStop(.55,'#0004');shade.addColorStop(1,'#000a')
- plate(l+6,t+6,305,65,shade,12)
- }else{
- box(l,t,280,68,color);box(l,t,280,68,'#0003');box(l+210,t,70,68,'#0002')
+ }else if(!fox){
+ if([3,4,15,16,17].includes(i))fill=tint(clubs[i===17?(ball===0?0:1):i<5?0:1].color,[3,15].includes(i)?.89:1)
+ if((i>=12&&i<=14||i>=27)&&i%3>=(tos[i<15?0:1]??3)){c.restore();return}
  }
- if(logo?.naturalWidth){
- c.save();c.filter='drop-shadow(1px 1px 1px white) drop-shadow(-1px -1px 1px white)'
- c.drawImage(logo,logoX-31,t+(fox?7:0),62,62);c.restore()
+ c.fillStyle=fill
+ if(format.variant==='path'){
+ c.translate(-w/2,-h/2);c.scale(w/100,h/100);c.fill(new Path2D(content))
+ }else c.fillRect(-w/2,-h/2,w,h)
  }
- c.shadowColor='#000';c.shadowBlur=3
- textAt(code,center,t+(fox?35:31),38,fox?105:98)
- textAt(i?y:x,score,t+(fox?38:33),46,62)
- c.shadowBlur=0
- if(tos[i]!=null)for(let j=0;j<3;j++)box(fox?center-48+j*34:l+4+j*67,t+(fox?62:60),fox?29:58,5,j<tos[i]?'white':'#ffffff42')
- if(ball===i&&football.naturalWidth)c.drawImage(football,center+(fox?(i?54:-86):-77),t+17,31,31)
  c.restore()
  })
+ if(fox){
+ for(const [value,left,width,size] of [[clubs[0].code,820,110,38],[x,912,65,45],[y,1018,65,45],[clubs[1].code,1113,110,38],['FOX',684,78,25],[period,788,85,24],[clock,905,116,28],[state,1130,260,25]]){
+ type(value,left,size>30?974:1034,size,'white',width,true,'Barlow')
+ }
+ }
+ if((ball===0||ball===1)&&football.naturalWidth){
+ const left=fox?(ball?1167:732):ball?796:516
+ c.drawImage(football,left,fox?958:940,31,31)
+ }
  c.restore()
  }
  if(campus){
@@ -387,8 +393,6 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.restore()
  }
  if(headline==='FOX BIG NOON'||headline==='CBS SPORTS'){
- box(225,-23,350,23,ink)
- type(headline+'   /   '+(red?'RED ZONE':yard),400,-11,17,line,332,false,'BC')
  return broadcast(mode===1,state)
  }
  if(mode===0){
@@ -470,7 +474,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  return
  }
- if(!scoring&&!window.RBMweather&&[1,2,3].includes(n)){
+ if(!scoring&&!window.RBMweather&&n===3){
  const offset=n===2?-22:0
  const spot=window.rbSpot
  const red=spot!=null&&spot>=30
