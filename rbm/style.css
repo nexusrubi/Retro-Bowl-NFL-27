@@ -317,3 +317,7 @@ html #canvas,html.rbMatch #canvas,html:not(.rbMatch) #canvas{position:fixed!impo
 @media(display-mode:standalone){html,body{background:#000;touch-action:manipulation;overscroll-behavior:none}}
 #canvas{touch-action:none}
 .rbm-roster article .rbm-headshot{width:52px;height:52px;flex:0 0 52px;object-fit:contain;object-position:center bottom;background:#0c1626;border-radius:3px}
+
+/* Career player headshots use the roster photo source, without altering game sprites. */
+#path .rb-career-headshot{width:clamp(36px,8dvh,64px);height:clamp(36px,8dvh,64px);object-fit:contain;object-position:center bottom;flex:none;vertical-align:middle}
+#path .rb-career-headshot[hidden]{display:none!important}
