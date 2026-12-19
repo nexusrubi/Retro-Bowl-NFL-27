@@ -173,7 +173,7 @@ const quality=Math.min(2,Math.max(1,Math.ceil(Math.max(innerWidth,innerHeight)*d
 function box(x,y,w,h,f,r=0){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 function type(t,x,y,size,f='#fff',max=150,italic=false,face=['BC','Barlow','Teko','Barlow','BC','BC','Teko','BC','Barlow'][n]){
  c.save();c.fillStyle=f;c.translate(x,y);if(italic)c.transform(1,0,-.16,1,0,0)
- c.font=(face==='Barlow'?800:700)+' '+size*(face==='Teko'?1.23:face==='BC'?1.12:1)+'px '+face+',Arial'
+ c.font=(face===foxFace?'italic ':'')+(face==='Barlow'?800:700)+' '+size*(face==='Teko'?1.23:face==='BC'?1.12:1)+'px '+face+',Arial'
  c.textAlign='center';c.textBaseline='alphabetic'
  let m=c.measureText(t)
  if(m.width>max){const ratio=max/m.width;c.scale(ratio,ratio)}
@@ -196,8 +196,36 @@ function bulletin(notice){
  poly([[x,16],[x+6,16],[x-11,65],[x-17,65]],color)
  }
 }
-const foxFace='"Industry Bold","Industry-Bold",Industry,BC'
-document.fonts.load('700 38px '+foxFace).then(()=>logos++)
+const foxFace='FoxPersonal, "Industry Bold Italic", Industry, BC'
+const fontButton=document.querySelector('#foxFont'),fileInput=document.querySelector('#foxFile')
+let activeFont
+async function useFoxFont(src){
+ const face=await new FontFace('FoxPersonal','url('+src+')',{weight:'700',style:'italic'}).load()
+ if(activeFont)document.fonts.delete(activeFont)
+ document.fonts.add(face)
+ activeFont=face
+ logos++
+ fontButton.textContent='FOX FONT ✓'
+}
+try{
+ const saved=localStorage.getItem('foxFont30')
+ if(saved?.startsWith('data:font/otf;base64,'))useFoxFont(saved).catch(()=>{})
+}catch{}
+fontButton.onclick=()=>fileInput.click()
+fileInput.onchange=async()=>{
+ const file=fileInput.files[0]
+ if(!file)return
+ fileInput.value=''
+ try{
+ if(file.size>500000)throw Error()
+ const data=new Uint8Array(await file.arrayBuffer())
+ let raw=''
+ for(const byte of data)raw+=String.fromCharCode(byte)
+ const src='data:font/otf;base64,'+btoa(raw)
+ await useFoxFont(src)
+ try{localStorage.setItem('foxFont30',src)}catch{fontButton.textContent='FOX FONT · SESSION'}
+ }catch{fontButton.textContent='RETRY OTF'}
+}
 const pxzMark=new Image()
 pxzMark.onload=()=>logos++
 pxzMark.src='shield.svg'
@@ -299,10 +327,11 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  if(mark?.naturalWidth){
  if(fox){
  // Fill the original Pixlr image layer without changing the logo aspect ratio.
+ const edge=clubs[i===3?0:1].color
  const scale=Math.max(w/mark.naturalWidth,h/mark.naturalHeight)
  const mw=mark.naturalWidth*scale,mh=mark.naturalHeight*scale
  c.beginPath();c.rect(-w/2,-h/2,w,h);c.clip()
- c.filter="drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white)"
+ c.filter=`drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white) drop-shadow(0 0 2px ${edge})`
  c.drawImage(mark,-mw/2,-mh/2,mw,mh)
  }else if(i===5)c.drawImage(mark,-27,-30,44,60)
  else{
@@ -326,7 +355,9 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const color=fox&&i<13?tint(clubs[i<9?0:1].color,stop.position?(i<9?.56:.27):1.08):stop.color
  fill.addColorStop(stop.position,color)
  }
- }else if(!fox){
+ }else if(fox){
+ fill=clubs[i<9?0:1].color
+ }else{
  if([3,4,15,16,17].includes(i))fill=tint(clubs[i===17?(ball===0?0:1):i<5?0:1].color,[3,15].includes(i)?.89:1)
  if((i>=12&&i<=14||i>=27)&&i%3>=(tos[i<15?0:1]??3)){c.restore();return}
  }
