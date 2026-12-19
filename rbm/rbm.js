@@ -329,10 +329,10 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const grad=c.createLinearGradient(0,939,0,1009)
  const color=clubs[idx===0?0:1].color
  for(const stop of stops)grad.addColorStop(stop.position,tint(color,stop.position?(idx===0?.56:.27):1.08))
- poly([[edge(left,939),939],[edge(right,939),939],[edge(right,1009),1009],[edge(left,1009),1009]],grad)
+ poly([[edge(left,939)-2,939],[edge(right,939)+2,939],[edge(right,1009)+2,1009],[edge(left,1009)-2,1009]],grad)
  }
  layers.forEach(({type:kind,rect,format,visible,opacity,content},i)=>{
- if(!visible||fox&&(i===20||kind==="shape"&&i<13&&typeof format.fill.value==="object"))return
+ if(!visible||fox&&([7,19,20,21,22].includes(i)||kind==="shape"&&i<13&&typeof format.fill.value==="object"))return
  const {x:l,y:t,w,h,r}=rect
  c.save();c.globalAlpha=opacity
  c.translate(l+w/2,t+h/2);c.rotate(r*Math.PI/180)
@@ -387,7 +387,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.translate(side?1274:668,946)
  c.transform(1,0,-.19,1,0,0)
  c.beginPath();c.rect(-5,0,10,55);c.clip()
- for(let j=0;j<3;j++)box(-3.5,j*19,7,16,j<(tos[side]??3)?'white':'#0006')
+ for(let j=0;j<3;j++){box(-4.5,j*19,9,17,'#ffffff70');box(-3,j*19-0.5,6,18,j<(tos[side]??3)?'white':'#392b2b')}
  c.restore()
  }
  if(ball===0||ball===1){
