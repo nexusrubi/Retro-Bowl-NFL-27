@@ -330,6 +330,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.save()
  box(7,10,786,79,'#000',9);c.clip()
  const lights=[]
+ let downFill="#000",downInk="white"
  for(const i of [0,1]){
  const key=String(i?b:a).replaceAll('.','').toUpperCase().trim()
  const code=campus?key:({WAS:'WSH',JAC:'JAX'})[key]||key
@@ -339,6 +340,11 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  // Lift dark team colors into a visible halo without changing the white digits.
  const channels=hex=>hex.match(/[a-f0-9]{2}/gi)?.slice(0,3).map(v=>parseInt(v,16))||[180,180,180]
  let rgb=channels(color)
+ if(ball===i){
+ downFill=Math.max(...rgb)<32 ? team?.[4]||color : color
+ const [r,g,b]=channels(downFill)
+ if(.299*r+.587*g+.114*b>155)downInk="#111"
+ }
  if(Math.max(...rgb)<60)rgb=channels(team?.[4]||'#dddddd')
  const peak=Math.max(...rgb,1)
  const light='rgb('+rgb.map(v=>Math.round(32+223*v/peak)).join(',')+')'
@@ -367,7 +373,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  const panel=[[299,10],[501,10],[491,40],[309,40]]
  glow(lights[ball]||'transparent',10)
- poly(panel,'#000')
+ poly(panel,downFill)
  c.restore()
  // Clip each rim glow to its own half, independent of possession.
  for(const side of [0,1]){
@@ -392,7 +398,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.restore()
  }
  glow(lights[ball]||'transparent',6)
- type(state===possession?'':state.replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase()),400,25,23,'white',172,false,'Barlow')
+ type(state===possession?'':state.replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase()),400,25,23,downInk,172,false,'Barlow')
  glow('#0009',4)
  box(308,45,184,40,'#444',20)
  box(310,47,180,36,'#000',18)
