@@ -1,2 +1,19 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>RBM • Retro Bowl Madden</title><link rel=stylesheet href="style.css?v=11">
-<div class="gm4html5_div_class" id="gm4html5_div_id"><img hidden src="html5game/splash.png" id="GM4HTML5_loadingscreen"><canvas id="canvas" width="960" height="540"></canvas></div><aside><span id=tv></span><button id=full>⛶ Fullscreen</button><button id=players>Rosters</button><button id=career>Career</button></aside><script src="palette.js?v=11"></script><script src="career.js?v=11"></script><script>var PokiSDK=null</script><script src="html5game/uph_poki.js"></script><script src="teams.js"></script><script src="players.js"></script><script src="rbm.js?v=11"></script><script src="html5game/RetroBowl.js?v=11"></script><script>window.onload=GameMaker_Init</script>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>RBM • Retro Bowl Madden</title><link rel=stylesheet href="style.css?v=12">
+<div class="gm4html5_div_class" id="gm4html5_div_id"><img hidden src="html5game/splash.png" id="GM4HTML5_loadingscreen"><canvas id="canvas" width="960" height="540"></canvas></div><div id="rbOptionsDock"><button id="rbOptions" type="button" aria-expanded="false" aria-controls="rbOptionsMenu">OPTIONS</button><div id="rbOptionsMenu" hidden><span id="tv"></span><button id="full">Fullscreen</button><button id="players">Rosters</button><button id="career">Career</button><button id="rbOptionsClose">Close</button></div></div><script src="palette.js?v=12"></script><script src="career.js?v=12"></script><script>var PokiSDK=null</script><script src="html5game/uph_poki.js"></script><script src="teams.js"></script><script src="players.js"></script><script src="rbm.js?v=12"></script><script src="html5game/RetroBowl.js?v=12"></script><script>window.onload=GameMaker_Init</script><style>
+#rbOptionsDock{position:fixed;z-index:150;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
+#rbOptionsDock button{pointer-events:auto;touch-action:manipulation;font:700 clamp(12px,2.4dvh,18px) BC,Arial;min-height:34px;padding:5px 12px;border:1px solid #8fa8bd;background:#14233aee;color:white}
+#rbOptionsMenu{pointer-events:auto;display:grid;gap:5px;padding:8px;background:#101b30f5;border:1px solid #6cdfff;min-width:145px;max-height:65dvh;overflow:auto}
+#rbOptionsMenu[hidden]{display:none!important}
+#rbOptionsMenu #tv{display:none!important}
+#rbOptionsMenu #tv[hidden]~button{display:block}
+html.rbMatch #rbOptionsMenu #career{display:none}
+</style><script>
+(()=>{const dock=document.getElementById('rbOptionsDock'),toggle=document.getElementById('rbOptions'),menu=document.getElementById('rbOptionsMenu'),canvas=document.getElementById('canvas');
+function place(){const r=canvas.getBoundingClientRect();dock.style.top=Math.max(4,r.top+6)+'px';dock.style.right=Math.max(4,innerWidth-r.right+8)+'px'}
+function open(v){menu.hidden=!v;toggle.setAttribute('aria-expanded',String(v))}
+toggle.onclick=()=>open(menu.hidden);document.getElementById('rbOptionsClose').onclick=()=>open(false);
+for(const id of ['full','players','career'])document.getElementById(id).addEventListener('click',()=>open(false));
+for(const event of ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'])dock.addEventListener(event,e=>e.stopPropagation());
+addEventListener('resize',place);new ResizeObserver(place).observe(canvas);new MutationObserver(place).observe(document.documentElement,{attributes:true,attributeFilter:['class']});place();
+})();
+</script>
