@@ -1,6 +1,6 @@
 // One controller per football. A new formation resolves its own on-field actors.
 const proRoles={1:'QB',2:'RB',4:'WR'}
-const proHelp={1:'Drag back and release to pass. Pull forward to scramble. Teammates run after the catch.',2:'Tap or press Space for a handoff. Drag or use WASD to cut once you have the ball.',4:'Tap or press Space to snap. Drag or use WASD to run your route. Tap again or press Space to call for a pass.'}
+const proHelp={1:'Drag back and release to pass. Pull forward to scramble. Teammates run after the catch.',2:'Tap or press Space for a handoff. Drag or use WASD to cut once you have the ball.',4:'Tap or press Space to snap. Drag or use WASD to run your route. Use CALL or Space for a pass while moving.'}
 let proBall=null
 function proAction(){
  const b=proBall
@@ -8,7 +8,23 @@ function proAction(){
  if(b._qA===0)b.pro.snap=true
  else if(b._qA===2)b.pro.call=true
 }
-document.getElementById('canvas').addEventListener('pointerdown',proAction)
+document.getElementById('canvas').addEventListener('pointerdown',e=>{
+ if(e.isPrimary&&proBall?._qA===0)proAction()
+})
+const callButton=document.getElementById('askBall')
+function updateCallButton(live){
+ const b=proBall
+ const show=live&&window.RBMlive&&b?.pro?.role===4&&b.pro.hero&&b._qA===2&&!b._Lu1&&!b.pro.call&&!window.rbReplayActive
+ if(callButton.hidden===!!show)callButton.hidden=!show
+}
+callButton.addEventListener('pointerdown',e=>{
+ e.preventDefault();e.stopPropagation()
+ if(proBall?._qA===2)proAction()
+})
+callButton.addEventListener('click',e=>{
+ if(!e.detail&&proBall?._qA===2)proAction()
+})
+for(const type of ['touchstart','touchmove','touchend','pointerup','mousedown','mouseup'])callButton.addEventListener(type,e=>e.stopPropagation())
 addEventListener('keydown',e=>{
  if(!e.repeat&&e.code==='Space'&&proBall?.pro&&window.RBMlive&&!pathPanel.open){e.preventDefault();proAction()}
 })
@@ -124,7 +140,7 @@ function proRun(o,b){
 function proMark(o){
  if(!o.proStar||!proBall?.pro||proBall.pro.hero!==o||proBall._Lu1||window.rbReplayActive)return
  const b=proBall,role=b.pro.role
- const hint=b._qA===0?(role===1?'QB':role===2?'RB  TAP':'WR  TAP'):b._qA===2&&role===4?'CALL':'YOU'
+ const hint=b._qA===0?(role===1?'QB':role===2?'RB  TAP':'WR  TAP'):'YOU'
  const y=o.y-57,w=hint.length*4+6
  _zK1(o.x-w,y-8,o.x+w,y+8,0,0,0,0,0)
  for(let j=0;j<5;j++)_zK1(o.x-5+j,y+8+j,o.x+5-j,y+9+j,65535,65535,65535,65535,0)

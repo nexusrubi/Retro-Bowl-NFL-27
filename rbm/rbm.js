@@ -410,6 +410,7 @@ window.RBMscore=(...args)=>{
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 window.RBMpresent=()=>{
+ updateCallButton(!!frame)
  document.documentElement.classList.toggle('rbMatch',!!frame||!!window.rbReplayActive)
  tex.hidden=!frame
  if(!frame)return

@@ -1,5 +1,49 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel=icon href=shield.svg><title>RBM • Retro Bowl Madden</title><link rel=stylesheet href="style.css?v=15">
-<div class="gm4html5_div_class" id="gm4html5_div_id"><img hidden src="html5game/splash.png" id="GM4HTML5_loadingscreen"><canvas id="canvas" width="960" height="540"></canvas></div><div id="rbOptionsDock"><button id="rbOptions" type="button" aria-expanded="false" aria-controls="rbOptionsMenu">OPTIONS</button><div id="rbOptionsMenu" hidden><span id="tv"></span><button id="full">Fullscreen</button><button id="players">Rosters</button><button id="rbOptionsClose">Close</button></div></div><script src="palette.js?v=15"></script><script src="pro.js?v=15"></script><script src="career.js?v=15"></script><script>var PokiSDK=null</script><script src="html5game/uph_poki.js"></script><script src="teams.js"></script><script src="players.js"></script><script src="rbm.js?v=15"></script><script src="html5game/RetroBowl.js?v=15"></script><script>window.onload=GameMaker_Init</script><style>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="RBM 27">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#040b22">
+<title>RBM 27</title>
+<link rel="stylesheet" href="style.css?v=16">
+<div id="launch">
+ <div class="arena">
+  <img src="icon-512.png" alt="Retro Bowl Madden 27">
+  <section>
+   <h1>RBM <em>27</em></h1>
+   <div id="choices">
+    <button id="play">▶ PLAY</button>
+    <button id="guide">HOW TO PLAY</button>
+    <button id="league">ROSTERS</button>
+    <button id="expand">FULLSCREEN</button>
+   </div>
+   <div id="manual" hidden>
+    <p>Open a save and choose MY PRO on your team home screen.</p>
+    <p><b>QB</b> Drag back and release to pass.</p>
+    <p><b>RB</b> Tap for the handoff. Drag to cut.</p>
+    <p><b>WR</b> Touch to snap. Drag to steer. Use CALL or Space for the pass.</p>
+    <button id="returnMenu">BACK</button>
+   </div>
+  </section>
+ </div>
+</div>
+<button id="askBall" hidden aria-label="Call for pass">CALL</button>
+<div class="gm4html5_div_class" id="gm4html5_div_id"><img hidden src="html5game/splash.png" id="GM4HTML5_loadingscreen"><canvas id="canvas" width="960" height="540"></canvas></div><div id="rbOptionsDock"><button id="rbOptions" type="button" aria-expanded="false" aria-controls="rbOptionsMenu">OPTIONS</button><div id="rbOptionsMenu" hidden><span id="tv"></span><button id="full">Fullscreen</button><button id="players">Rosters</button><button id="rbOptionsClose">Close</button></div></div><script src="palette.js?v=16"></script><script src="pro.js?v=16"></script><script src="career.js?v=16"></script><script>var PokiSDK=null</script><script src="html5game/uph_poki.js"></script><script src="teams.js"></script><script src="players.js"></script><script src="rbm.js?v=16"></script><script src="html5game/RetroBowl.js?v=16"></script><script>window.onload=()=>{
+ const by=id=>document.getElementById(id)
+ const help=v=>{by('manual').hidden=!v;by('choices').hidden=v;by(v?'returnMenu':'guide').focus()}
+ by('guide').onclick=()=>help(true)
+ by('returnMenu').onclick=()=>help(false)
+ by('league').onclick=()=>by('players').click()
+ by('expand').onclick=()=>by('full').click()
+ document.addEventListener('fullscreenchange',()=>by('expand').textContent=document.fullscreenElement?'EXIT FULLSCREEN':'FULLSCREEN')
+ by('play').onclick=()=>{
+  by('play').disabled=true
+  by('launch').hidden=true
+  GameMaker_Init()
+ }
+ by('play').focus()
+}</script><style>
 #rbOptionsDock{position:fixed;z-index:150;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
 #rbOptionsDock button{pointer-events:auto;touch-action:manipulation;font:700 clamp(12px,2.4dvh,18px) BC,Arial;min-height:26px;padding:5px 12px;border:1px solid #8fa8bd;background:#14233aee;color:white}
 #rbOptionsMenu{pointer-events:auto;display:grid;gap:5px;padding:8px;background:#101b30f5;border:1px solid #6cdfff;min-width:145px;max-height:65dvh;overflow:auto}

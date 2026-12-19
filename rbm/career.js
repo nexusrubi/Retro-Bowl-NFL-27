@@ -25,7 +25,7 @@ pathPanel.addEventListener('keydown',event=>event.stopPropagation())
 document.body.append(pathPanel)
 function openCareer(){
  const panel=pathPanel
- panel.innerHTML='<header><img src="shield.svg">MY PRO<button>Back</button></header><main></main>'
+ panel.innerHTML='<header><img src="icon-180.png">MY PRO<button>Back</button></header><main></main>'
  panel.querySelector('button').onclick=()=>panel.close()
  const main=panel.querySelector('main')
  panel.showModal()

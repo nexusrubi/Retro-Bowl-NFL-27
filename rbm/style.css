@@ -92,3 +92,25 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 #path .positions button.current{background:#ffdc00;color:#102572}
 #path main:has(progress) h2{margin:.35em 0}
 #path main:has(progress) p{min-height:3.4em}
+#launch{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:linear-gradient(125deg,#081c53,#02071c 65%);color:white;font-family:ProPixel,monospace}
+#launch[hidden],#launch [hidden],#askBall[hidden],body:has(#launch:not([hidden])) #rbOptionsDock{display:none}
+.arena{width:min(100vw,185dvh);aspect-ratio:1.85;display:grid;grid-template-columns:54% 46%;align-items:center;background:linear-gradient(90deg,#03092400 46%,#030924 58%),linear-gradient(#081847,#071238 70%,#093122);position:relative;isolation:isolate;overflow:hidden;container-type:inline-size}
+.arena img{width:100%;display:block;mask-image:linear-gradient(90deg,#000 95%,transparent)}
+.arena section{text-align:center;padding:0 6cqw 0 4cqw}
+.arena h1{white-space:nowrap;font:normal 5.4cqw ProPixel,monospace;letter-spacing:-.35cqw;text-shadow:0 .5cqw #1741a4;margin:0 0 3.7cqw}
+.arena em{color:#ff3a41;text-shadow:0 .5cqw #940825;font-style:normal}
+#launch button,#askBall{touch-action:manipulation;cursor:pointer;border:.27cqw solid white;border-radius:.5cqw;color:white;background:#174bc5;box-shadow:inset 0 -.5cqw #0a2f99,0 .5cqw #010418;font:1.48cqw ProPixel,monospace;width:100%;padding:0;height:6cqw;margin:.65cqw 0}
+#launch #play,#askBall{background:#ffdb23;color:#07183d;box-shadow:inset 0 -.55cqw #dd8d00,0 .5cqw #010418;font-size:2.2cqw;height:8cqw}
+#launch button:hover,#launch button:focus-visible{filter:brightness(1.2);outline:solid .22cqw #8bdfff;outline-offset:.22cqw}
+#launch button:active,#askBall:active{transform:translateY(.35cqw)}
+#manual{text-align:left;font:1.22cqw/1.65 ProPixel,monospace}
+#manual b{color:#ffda21}
+#askBall{position:fixed;z-index:120;right:max(3vw,env(safe-area-inset-right));bottom:24dvh;width:clamp(80px,14vw,165px);height:clamp(48px,13dvh,86px);font-size:clamp(12px,2vw,22px);border:3px solid white;border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(max-aspect-ratio:1/1){
+.arena{width:min(100vw,55dvh);aspect-ratio:.55;grid-template-columns:1fr;grid-template-rows:50% 50%;background:#050e2e}
+.arena img{width:91%;margin:auto;mask-image:none}
+.arena section{padding:0 10cqw}
+.arena h1{font-size:8cqw;margin:2cqw 0 4cqw}
+#launch button,#launch #play{height:13cqw;margin:1.5cqw 0;font-size:3.4cqw;border-width:.6cqw;border-radius:1cqw}
+#manual{font-size:2.5cqw}
+}
