@@ -268,6 +268,72 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  box(x-w*.06,y-10,1,20,'#ffffff50')
  type(clock,x+w*.21,y,size,urgent,w*.48,false,'BC')
  }
+ // Pixlr templates, measured in the original 1920 x 1080 document coordinates.
+ function broadcast(fox,state){
+ const clubs=[a,b].map(raw=>{
+ const key=String(raw).replaceAll('.','').trim().toUpperCase()
+ const code=campus?key:({WAS:'WSH',JAC:'JAX'})[key]||key
+ return {code,color:RBMteams.find(row=>row[0]===code)?.[3]||teams[code]?.color||'#333',logo:teams[code]?.logo}
+ })
+ c.save()
+ if(fox){c.translate(400,1);c.scale(.8,.8);c.translate(-960,-935)}
+ else{c.translate(5,23);c.scale(790/1167,790/1167);c.translate(-377,-923)}
+ function plate(l,t,w,h,color,slope=0){
+ poly([[l+slope,t],[l+w+slope,t],[l+w,t+h],[l,t+h]],color)
+ }
+ function textAt(value,l,t,size,width){
+ type(value,l,t,size,'white',width,fox,'Barlow')
+ }
+ if(fox){
+ plate(631,1015,641,38,'#111',7)
+ textAt('FOX',684,1034,25,78)
+ textAt(period,788,1034,24,85)
+ textAt(clock,905,1034,28,116)
+ box(993,1021,2,26,'#ffffff60')
+ textAt(state,1130,1034,25,240)
+ }else{
+ box(377,923,1167,68,'#191919')
+ c.fillStyle='white';c.beginPath();c.arc(412,957,24,0,7);c.fill()
+ c.fillStyle='#111';c.beginPath();c.ellipse(412,957,22,14,0,0,7);c.fill()
+ c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.arc(412,957,12,0,7);c.stroke()
+ textAt(period,1050,957,31,74)
+ textAt(clock,1151,957,36,115)
+ box(1217,923,51,68,'#383838')
+ if(window.rbSpot==null)textAt(tag,1242,957,19,44)
+ else{ textAt('YARD',1242,941,14,43);textAt(50-Math.abs(window.rbSpot),1242,969,26,44) }
+ box(1268,923,276,68,clubs[ball]?.color||'#222')
+ box(1268,923,276,68,'#0005')
+ textAt(state,1406,957,36,251)
+ }
+ clubs.forEach(({code,color,logo},i)=>{
+ const l=fox?638+i*325:447+i*280,t=fox?935:923
+ const logoX=l+(fox?(i?267:61):40)
+ const center=l+(fox?(i?148:178):148)
+ const score=l+(fox?(i?53:272):245)
+ c.save()
+ if(fox){
+ plate(l,t,317,77,ball===i?'white':'#999',14)
+ plate(l+6,t+6,305,65,color,12)
+ const shade=c.createLinearGradient(0,t+6,0,t+71)
+ shade.addColorStop(0,'#ffffff24');shade.addColorStop(.55,'#0004');shade.addColorStop(1,'#000a')
+ plate(l+6,t+6,305,65,shade,12)
+ }else{
+ box(l,t,280,68,color);box(l,t,280,68,'#0003');box(l+210,t,70,68,'#0002')
+ }
+ if(logo?.naturalWidth){
+ c.save();c.filter='drop-shadow(1px 1px 1px white) drop-shadow(-1px -1px 1px white)'
+ c.drawImage(logo,logoX-31,t+(fox?7:0),62,62);c.restore()
+ }
+ c.shadowColor='#000';c.shadowBlur=3
+ textAt(code,center,t+(fox?35:31),38,fox?105:98)
+ textAt(i?y:x,score,t+(fox?38:33),46,62)
+ c.shadowBlur=0
+ if(tos[i]!=null)for(let j=0;j<3;j++)box(fox?center-48+j*34:l+4+j*67,t+(fox?62:60),fox?29:58,5,j<tos[i]?'white':'#ffffff42')
+ if(ball===i&&football.naturalWidth)c.drawImage(football,center+(fox?(i?54:-86):-77),t+17,31,31)
+ c.restore()
+ })
+ c.restore()
+ }
  if(campus){
  c.clearRect(0,-24,800,124)
  const feeds=[
@@ -319,6 +385,11 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  if(football.naturalWidth)c.drawImage(football,at(.32)-11,cy+h*.21-11,22,22)
  }
  c.restore()
+ }
+ if(headline==='FOX BIG NOON'||headline==='CBS SPORTS'){
+ box(225,-23,350,23,ink)
+ type(headline+'   /   '+(red?'RED ZONE':yard),400,-11,17,line,332,false,'BC')
+ return broadcast(mode===1,state)
  }
  if(mode===0){
  box(2,2,796,72,ink)
@@ -431,23 +502,8 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type('NBC  SNF',423,20,14,'white',68,false,'Barlow');timer(400,46,136,26)
  box(296,64,208,31,'#131313',10);box(314,64,172,2,'#d3b572')
  type(detail||possession,400,80,19,'white',181)
- }else if(n===1){
- box(5,23,790,54,'#242424');box(5,23,54,54,'#131313')
- c.fillStyle='white';c.beginPath();c.arc(32,50,19,0,7);c.fill()
- c.fillStyle=dark;c.beginPath();c.ellipse(32,50,17,10,0,0,7);c.fill()
- c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.arc(32,50,9,0,7);c.stroke()
- team(0,59,196,23,54);team(1,255,196,23,54)
- timer(528,50,145,26);box(605,23,4,54,gold);box(609,23,186,54,'#131313')
- type(detail||possession,702,50,22,'white',170)
- }else if(n===2){
- // FOX Super Bowl LIV: scores meet at midfield above a single clock strip.
- box(153,0,494,94,'#101010')
- team(0,155,244,2,58);team(1,401,244,2,58,true)
- box(155,60,490,2,'#ddd')
- type('FOX',197,78,21,'white',64,false,'Barlow')
- timer(323,78,160,25)
- box(413,66,1,24,'#ffffff60')
- type(detail||possession,529,78,23,'white',212,true,'BC')
+ }else if(n===1||n===2){
+ broadcast(n===2,detail||possession)
  }else if(n===3){
  // Monday Night Football: low single strip with a lime down indicator.
  box(3,21,794,57,'#141414')
