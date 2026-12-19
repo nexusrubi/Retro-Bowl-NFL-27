@@ -313,6 +313,48 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  box(x-w*.06,y-10,1,20,'#ffffff50')
  type(clock,x+w*.21,y,size,urgent,w*.48,false,'BC')
  }
+ // ESPN strip with team-colored ends and a two-level center clock.
+ function espn(state){
+ c.save()
+ c.clearRect(0,-24,800,124)
+ const grad=(x1,y1,x2,y2,colors)=>{
+ const g=c.createLinearGradient(x1,y1,x2,y2)
+ colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color))
+ return g
+ }
+ const metal=grad(0,7,0,90,['#f7f7f7','#666','#222','#aaa','#090909'])
+ box(5,8,790,84,metal,10)
+ box(7,10,786,79,'#212124',9);c.clip()
+ const red=grad(0,9,0,41,['#f02850','#a00023','#690017'])
+ for(const i of [0,1]){
+ const key=String(i?b:a).replaceAll('.','').toUpperCase().trim()
+ const code=campus?key:({WAS:'WSH',JAC:'JAX'})[key]||key
+ const logo=teams[code]?.logo
+ const color=RBMteams.find(row=>row[0]===code)?.[3]||'#444'
+ const at=u=>i?800-u:u
+ box(i?600:7,10,193,79,grad(at(7),0,at(200),0,[color,color,'#222225']))
+ if(logo?.naturalWidth){
+ c.save();c.filter='drop-shadow(1px 0 1px white) drop-shadow(-1px 0 1px white)'
+ c.drawImage(logo,at(89)-58,-9,116,116);c.restore()
+ }else type(code,at(89),48,31,'white',116)
+ c.save();c.shadowColor='#ffffff55';c.shadowBlur=6
+ type(i?y:x,at(246),43,54,'white',83,false,'Barlow');c.restore()
+ if(tos[i]!=null)for(let j=0;j<3;j++){
+ const u=at(246)+23*(j-1)
+ poly([[u-6,75],[u+8,75],[u+6,81],[u-8,81]],j<tos[i]?'white':'#ffffff36')
+ }
+ if(ball===i)poly([[at(224),10],[at(268),10],[at(246),18]],'white')
+ }
+ box(7,10,786,18,grad(0,10,0,28,['#ffffff2a','#ffffff00']))
+ poly([[299,10],[501,10],[491,40],[309,40]],red)
+ type(state===possession?'':state.replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase()),400,25,23,'white',172,false,'Barlow')
+ box(308,45,184,40,'#0a090a',20)
+ box(312,49,176,32,grad(0,49,0,81,['#ddd','white','#ccc']),16)
+ type(period,343,65,18,'#151515',42,false,'Barlow')
+ type(clock,406,65,25,'#151515',77,false,'Barlow')
+ type(window.rbSpot==null?'–':50-Math.abs(window.rbSpot),463,65,19,'#151515',31,false,'Barlow')
+ c.restore()
+ }
  // Pixlr templates, measured in the original 1920 x 1080 document coordinates.
  function broadcast(fox,state){
  const clubs=[a,b].map(raw=>{
@@ -481,6 +523,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  c.restore()
  }
+ if(headline==='ESPN CFB')return espn(state)
  if(headline==='FOX BIG NOON'||headline==='CBS SPORTS'){
  return broadcast(mode===1,state)
  }
@@ -563,24 +606,6 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  return
  }
- if(!scoring&&!window.RBMweather&&n===3){
- const offset=n===2?-22:0
- const spot=window.rbSpot
- const red=spot!=null&&spot>=30
- const stripe=red?'#ff4545':accent
- const start=n===2?153:5,end=n===2?647:795
- box(start,offset,end-start,23,'#131313')
- box(start,offset,101,22,n===3?'#ddd':stripe)
- type(tag,start+50,offset+11,15,dark,88,false,'Barlow')
- type(red?'RED ZONE':titles[n].toUpperCase(),(start+end)/2,offset+11,16,red?stripe:'white',218,true,'Barlow')
- const yard=spot==null?'LIVE':spot===0?'MIDFIELD':(spot<0?'OWN ':'OPP ')+(50-Math.abs(spot))
- type(yard,end-55,offset+11,16,'white',93,false,'BC')
- if(spot!=null){
- const left=start+114,w=end-start-228
- box(left,offset+20,w,3,'#ffffff27')
- box(left+w*(spot+50)/100-4,offset+18,8,5,stripe)
- }
- }
  if(n===0){
  // Curved team wings and a silver rail around the clock.
  c.save();c.beginPath();c.roundRect(34,2,732,65,[10,10,62,62]);c.clip()
@@ -598,15 +623,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }else if(n===1||n===2){
  broadcast(n===2,detail||possession)
  }else if(n===3){
- // Monday Night Football: low single strip with a lime down indicator.
- box(3,21,794,57,'#141414')
- type('ESPN',36,49,17,'#eee',55,true,'Barlow')
- type('MNF',89,49,21,'white',47,true,'BC')
- team(0,119,180,21,57);team(1,301,180,21,57)
- timer(555,49,138,25)
- box(629,21,2,57,'#414141')
- box(644,28,146,43,'#c5dc30',2)
- type(detail||possession,717,49,23,'#101010',134,true,'Barlow')
+ espn(scoring?down:detail||possession)
  }else if(n===4){
  const silver='#dadada'
  c.save();c.beginPath()

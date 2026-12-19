@@ -223,3 +223,41 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 #path .draft{text-align:center}
 #path .draft section{justify-content:center;gap:4em}
 #path .draft img,#path .draft canvas{width:12em;height:12em}
+
+/* Compact broadcast canvas and RBM stadium entrance */
+#gameScore{width:min(54vw,99dvh);bottom:1.3dvh}
+#gameScore.high{top:1.4dvh}
+#launch{background:#020818}
+#launch .arena{overflow:clip;width:100%;height:100%;aspect-ratio:auto;grid-template-columns:50% 50%;grid-template-rows:100%;container-type:size;background:radial-gradient(ellipse at 24% 50%,#1463b9 0%,#062861 29%,#030d26 63%,#020717)}
+#launch .stands,#launch .turf{position:absolute;pointer-events:none;z-index:-1}
+.stands{inset:0;overflow:hidden;background:repeating-linear-gradient(117deg,transparent 0 4vw,#ffffff04 4vw 5vw)}
+.stands:before,.stands:after{content:'';position:absolute;top:-12%;left:-13%;width:39%;height:120%;transform-origin:50% 0;background:linear-gradient(#aadfff55,transparent 80%);clip-path:polygon(44% 0,59% 0,100% 100%,0 100%);animation:beam39 8s ease-in-out infinite alternate}
+.stands:after{left:35%;animation-direction:alternate-reverse}
+.stands i{position:absolute;top:12%;left:3%;height:3vw;width:10vw;background:radial-gradient(ellipse,white 18%,#9fe1ff 35%,transparent 67%) 0 0/12.5% 50%;filter:drop-shadow(0 0 7px #70caff);transform:rotate(-12deg)}
+.stands i+i{left:38%;transform:rotate(12deg)}
+.turf{inset:70% -55% -68%;transform-origin:50% 0;transform:perspective(40vh) rotateX(66deg);background:repeating-linear-gradient(90deg,#79caff52 0 2px,transparent 2px 9vw),repeating-linear-gradient(0deg,#67cdff55 0 2px,transparent 2px 11vh),#0c4a8c44;mask-image:linear-gradient(transparent,#000 20%,transparent);animation:field39 5s linear infinite}
+@keyframes beam39{from{transform:rotate(-29deg)}to{transform:rotate(21deg)}}
+@keyframes field39{to{background-position:0 0,0 11vh,0 0}}
+@keyframes lift39{50%{transform:translateY(-1.3vh)}}
+#launch .badge img{width:auto;height:min(58cqh,36cqw);margin:auto;mask:none;filter:drop-shadow(0 1.6vh 1.5vh #0007);animation:lift39 5s ease-in-out infinite}
+#launch .arena section{padding:0;width:min(41cqw,76cqh);justify-self:center;transform:translateX(-4%);--u:min(1cqw,1.85cqh)}
+#launch h1{font:italic 800 calc(9 * var(--u))/.86 Barlow,sans-serif;letter-spacing:-.055em;margin:0;text-shadow:0 .045em #1551a4}
+#launch em{color:#ff3449;text-shadow:0 .045em #920e27}
+.edition{display:flex;align-items:center;gap:1em;margin:calc(1.2 * var(--u)) 0 calc(2.5 * var(--u));font:700 calc(1.5 * var(--u)) BC;letter-spacing:.26em;color:#d7e8ff}
+.edition:before,.edition:after{content:'';height:2px;background:#5389cd;flex:1}
+#launch .twins{gap:var(--u)}
+#launch #choices button,#launch #returnMenu{margin:calc(.45 * var(--u)) 0;width:100%;height:calc(4.85 * var(--u));font:700 calc(1.85 * var(--u)) BC;letter-spacing:.05em;border:1px solid #76b5ff5c;border-radius:calc(.55 * var(--u));background:linear-gradient(115deg,#173663,#0c1d3d);box-shadow:inset 0 -3px #0003,0 3px 7px #0003;color:#fff}
+#launch #choices #play{height:calc(6.45 * var(--u));font:italic 800 calc(2.35 * var(--u)) Barlow;background:linear-gradient(110deg,#fc3641,#be092b);border-color:#ff7983}
+#launch #choices :is(#openPro,#college){height:calc(5.9 * var(--u));font-size:calc(2.2 * var(--u));background:linear-gradient(110deg,#1762cb,#103e99)}
+#launch #choices :is([data-music],#foxFont){background:transparent;border-color:transparent;box-shadow:none;color:#aed1ff;font-size:calc(1.5 * var(--u))}
+#launch #choices button:hover{filter:brightness(1.3)}
+#launch #manual{font:700 calc(1.95 * var(--u))/1.3 BC}
+@media(max-aspect-ratio:1/1){
+ #launch .arena{grid-template-columns:100%;grid-template-rows:33% 67%;background:radial-gradient(ellipse at 50% 20%,#1463b9,#061e46 43%,#020718 85%)}
+ #launch .arena section{width:min(88cqw,76cqh);--u:min(2.15cqw,1.31cqh);transform:none;align-self:start}
+ #launch .badge img{height:26cqh}
+ .stands i{left:6%;width:20%;height:6vw}
+ .stands i+i{left:74%}
+ #gameScore{width:62vw}
+}
+@media(prefers-reduced-motion:reduce){#launch * ,#launch *::before,#launch *::after{animation:none!important}}
