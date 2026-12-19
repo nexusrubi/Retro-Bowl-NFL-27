@@ -34,3 +34,9 @@ html,body,#gm4html5_div_id{width:100%;height:100%;margin:0;overflow:hidden}
 #canvas{position:fixed!important;inset:0!important;transform:none!important;margin:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;image-rendering:pixelated;display:block}
 
 #tv{color:#89dfff;background:#091527de;padding:7px 10px;font:700 16px BC,Arial;pointer-events:none}#tv[hidden]{display:none}aside{top:max(5px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right))}
+#rbmReplay{position:fixed;inset:0;z-index:200;background:black;touch-action:none}
+#rbmReplay canvas{width:100%;height:100%;image-rendering:pixelated}
+#rbmReplay div{position:absolute;top:5%;left:4%;display:flex;background:#101927;color:#fff;font:700 clamp(14px,2vw,28px) BC,Arial;text-transform:uppercase;border-bottom:3px solid var(--club)}
+#rbmReplay b,#rbmReplay span{padding:.38em .75em}
+#rbmReplay b{background:#f5f7fb;color:#131c28}
+#rbmReplay button{position:absolute;bottom:6%;right:5%;font-size:clamp(16px,2vw,24px)}

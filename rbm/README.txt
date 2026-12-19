@@ -1,3 +1,5 @@
 RBM Fullscreen. Run python -m http.server 8000 --bind 127.0.0.1 here and open http://127.0.0.1:8000/ . F toggles fullscreen. Use WASD, arrow keys or hold and drag to steer a runner. Move or tap at the top to reveal controls. The game calls RBMscore and RBMpresent in html5game/RetroBowl.js. rbm.js draws the broadcast texture. Team logos from ESPN.
 
 Auto TV selects a broadcast for each fixture. Regular season games matching week, visitor and host use 2025 kickoff slots from https://github.com/nflverse/nfldata/blob/master/data/games.csv (nflverse, CC BY 4.0). Other fixtures use simulated slots seeded by year, week and matchup. AFC visitors default to CBS, NFC visitors to FOX for daytime games. Broadcasts are themed simulations. The schedule controls the broadcast automatically. Field colors, midfield and end zones follow the home team.
+
+Football PNG from Twemoji by Twitter and other contributors, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ via https://github.com/twitter/twemoji/blob/v14.0.2/assets/72x72/1f3c8.png

@@ -81712,6 +81712,15 @@ function _Su1(_dm, _em) {
 																									if ((yyGetBool((yyGetBool(yyfgreater(_dm.x, 2300))) && (yyGetBool(yyfequal(_Jm(_dm, _em, _dm._J71)._H71, 1))))) || (yyGetBool((yyGetBool(yyfless(_dm.x, 300))) && (yyGetBool(yyfequal(_Jm(_dm, _em, _dm._J71)._H71, (-1))))))) {
 																											{
 																													_dm._qA = 6;
+{
+ const match=_Jm(_dm,_em,99),carrier=_Jm(_dm,_em,_dm._J71)
+ if(!_Jm(_dm,_em,92)._LF&&(match._Oo<6||match._Oo===99)){
+ const side=carrier._K71?Number(match._Mo):1-Number(match._Mo)
+ const data=carrier._4q
+ const name=data>=0&&_Vn(data,"lname")?[_5n(data,"fname"),_5n(data,"lname")].filter(Boolean).join(" "):""
+ window.RBMtouchdown(_5n(match._My[side],"tla"),name)
+ }
+}
 																													_Jm(_dm, _em, _ws1)._fu1 = __m;
 																													_Jm(_dm, _em, _ws1)._gv1 = _Vo._Ys();
 																													if (yyfequal(_Jm(_dm, _em, 92)._LF, 2)) {
@@ -92323,7 +92332,7 @@ function _xK1(_dm, _em) {
 			var rbTO=[null,null], rbList=_Qm(99);
 for(var rbId in rbList){if(rbList.hasOwnProperty(rbId)){var rbObj=rbList[rbId];rbTO[rbObj._No]=Number(rbObj._q11)}}
 var rbShow=yyfnotequal(_dm._3C,13);
-window.RBMdialog=!!_2a1(29)||_dm._Oo===6;
+window.RBMlive=_dm._qA===2;window.RBMdialog=!!_2a1(29)||_dm._Oo===6;
 window.RBMscore(_5n(_dm._My[0],"tla"),_5n(_dm._My[1],"tla"),_Om(_dm._fE1[0]),_Om(_dm._fE1[1]),
  rbShow?_Wm(_dm,_em,"quarter_"+_Om(_dm._rV)):"",rbShow?_LK1(_dm,_em,_dm._yt1,_dm._zt1):"",
  rbShow&&(_dm._qA==2||(_dm._MK1==2&&_dm._qA==10))&&!_dm._Lo&&_dm._Oo>0&&_dm._Oo<5?_kK1(_dm,_em) :"",rbTO,Number(_dm._Mo),_dm._My.slice(0,2).map(t=>{
@@ -215266,6 +215275,10 @@ function GameMaker_Init() {
 	window.requestAnimFrame(_7a6)
 }
 function _7a6() {
+ if(_P96===3&&window.RBMreplaying()){
+  window.requestAnimFrame(_7a6)
+  return
+ }
 	if (_P96 != 3)
 			window.requestAnimFrame(_7a6);
 	if (_Q96) {

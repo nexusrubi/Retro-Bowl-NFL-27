@@ -94,7 +94,7 @@ window.RBMfield=(away,home,week,year,playoffs,view)=>{
  const a=normalize(away.replaceAll('.','')),b=normalize(home.replaceAll('.',''))
  const id=[year,week,a,b].join('/')
  if(fixture!==id){
- fixture=id;gameWeek=week;art=null
+ fixture=id;gameWeek=week;art=null;pending=null;scorer="";resume()
  const code=week+'-'+a+'-'+b
  let seed=0
  for(const ch of id)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0
@@ -172,6 +172,8 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const scoring=typeof down==='string'&&/TOUCHDOWN|EXTRA POINT|FIELD GOAL|TWO POINTS/.test(down)
  const label=scoring?down:titles[n].toUpperCase()
  const tag=gameWeek?'WK '+gameWeek:'RBM'
+ // Keep the single-strip packages flat, with the clock alongside the down.
+ if(![1,2,3].includes(n)){
  poly([[203,barY],[597,barY],[586,barY+23],[214,barY+23]],'#0c111bf5')
  poly([[203,barY],[280,barY],[289,barY+23],[214,barY+23]],accent)
  type(tag,246,barY+12,15,'#0a1423',55,false,'Barlow')
@@ -179,6 +181,11 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  box(526,barY+5,1,13,'#ffffff55')
  box(537,barY+9,6,6,'#ff434c',3)
  type(window.RBMweather===2?'SNOW':window.RBMweather===1?'RAIN':'LIVE',562,barY+12,13,'white',32,false,'BC')
+ }else if(scoring||window.RBMweather){
+ const info=scoring?down:window.RBMweather===2?'SNOW':'RAIN'
+ box(311,barY,178,23,'#12171f');box(311,barY,4,23,accent)
+ type(info,402,barY+12,17,'white',158)
+ }
  const period=String(q).replace(/ Qtr/i,'').toUpperCase()
  const detail=String((scoring?previous?.[6]:down)||'').toUpperCase()
  const possession=(ball===0||ball===1)?normalize(String(ball?b:a).replaceAll('.',''))+' BALL':'GAME DAY'
@@ -208,13 +215,9 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type(i?y:x,pos(.84),top+h*.49,h*.72,'white',width*.285,n===2)
  c.shadowBlur=0
  if(tos[i]!=null)for(let j=0;j<3;j++)box(pos(.84)-21+j*15,top+h-5,13,3,j<tos[i]?'white':'#ffffff40')
- if(ball===i){
-  c.save();c.translate(pos(.313),top+h*.76);c.rotate(-.48)
-  c.fillStyle=gold;c.strokeStyle='#201805';c.lineWidth=1
-  c.beginPath();c.ellipse(0,0,8,4.6,0,0,Math.PI*2);c.fill();c.stroke()
-  box(-4,-.6,8,1.2,dark)
-  for(const k of [-2,0,2])box(k-.5,-2,1,4,dark)
-  c.restore()
+ if(ball===i&&football.naturalWidth){
+  c.save();c.translate(pos(.308),top+h*.76);c.rotate(.38)
+  c.filter='drop-shadow(0px 1px 1px #000)';c.drawImage(football,-11,-11,22,22);c.restore()
  }
  c.restore()
  }
@@ -239,16 +242,16 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.fillStyle=dark;c.beginPath();c.ellipse(32,50,17,10,0,0,7);c.fill()
  c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.arc(32,50,9,0,7);c.stroke()
  team(0,59,196,23,54);team(1,255,196,23,54)
- timer(528,50,145,26);box(605,23,4,54,gold);box(609,23,186,54,'#e8ebee')
- type(detail||possession,702,50,22,dark,170)
+ timer(528,50,145,26);box(605,23,4,54,gold);box(609,23,186,54,'#111820')
+ type(detail||possession,702,50,22,'white',170)
  }else if(n===2){
  box(146,2,508,58,'#eee',5);team(0,149,250,5,52);team(1,401,250,5,52,true)
- box(164,58,472,36,'#151619',4);box(164,58,76,36,gold)
- box(148,1,504,3,gold);type('FOX',202,76,23,dark,63,false,'Barlow');timer(319,76,149,24)
+ box(164,58,472,36,'#151619',4);box(164,58,76,36,'#24272a')
+ box(148,1,504,3,'#ccc');type('FOX',202,76,23,'white',63,false,'Barlow');timer(319,76,149,24)
  box(402,64,2,24,'#ffffff44');type(detail||possession,518,76,22,'white',212,true)
  }else if(n===3){
- box(2,23,796,54,'#16171a');box(2,19,796,4,'#eb2737');box(2,77,796,2,'#919399')
- type('ESPN',47,40,20,'white',78,true);box(12,36,70,2,dark);type('MNF',47,62,18,'#ef4545',78,true)
+ box(2,23,796,54,'#16171a');box(2,22,796,1,'#777');box(2,77,796,1,'#111')
+ type('ESPN',47,40,20,'white',78,true);box(12,36,70,2,dark);type('MNF',47,62,18,'#eee',78,true)
  team(0,92,184,23,54);team(1,276,184,23,54)
  timer(534,50,139,25)
  poly([[610,30],[775,30],[794,50],[775,70],[610,70]],'#c4e127')
@@ -331,6 +334,56 @@ function compositor(g){
  vao.bindVertexArrayOES(obj);g.useProgram(program);g.viewport(...view);g.blendFuncSeparate(...blend);caps.forEach((k,i)=>enabled[i]?g.enable(k):g.disable(k));g.bindTexture(g.TEXTURE_2D,saved);g.activeTexture(active);g.bindFramebuffer(g.FRAMEBUFFER,fb)
  }
 }
+const football=new Image()
+football.onload=()=>logos++
+football.src='football.png'
+const film=[],reel=document.createElement('div')
+reel.id='rbmReplay'
+reel.hidden=true
+reel.innerHTML='<canvas></canvas><div><b>INSTANT REPLAY</b><span></span></div><button type="button">Skip ›</button>'
+document.body.append(reel)
+const video=reel.querySelector('canvas'),vctx=video.getContext('2d')
+let lastCapture=-1,writer=0,scorer='',pending=null,clip=null,playAt=0,finishCapture=0
+function capture(now){
+ if(!window.RBMlive||now-lastCapture<65||clip||window.RBMdialog)return
+ if(now-lastCapture>650){film.length=0;writer=0}
+ lastCapture=now
+ const dest=film[writer]||(film[writer]=document.createElement('canvas'))
+ const w=Math.min(640,screen.width,Math.round(400*screen.width/screen.height)),h=Math.round(w*screen.height/screen.width)
+ if(dest.width!==w||dest.height!==h){dest.width=w;dest.height=h}
+ dest.getContext('2d',{alpha:false}).drawImage(screen,0,0,w,h)
+ dest.time=now;writer=(writer+1)%42
+}
+function resume(){
+ reel.hidden=true;clip=null;playAt=0;film.length=0;writer=0;held.clear();drag=null
+}
+reel.querySelector('button').onclick=resume
+addEventListener('keydown',e=>{if(!reel.hidden&&['Escape','Space','Enter'].includes(e.code)){e.preventDefault();resume()}},true)
+window.RBMreplaying=()=>{
+ if(!clip)return false
+ const now=performance.now()
+ if(now<playAt)return false
+ const t=(now-playAt)*.78
+ const first=clip[0],last=clip[clip.length-1]
+ if(t>last.time-first.time+210){resume();return false}
+ if(reel.hidden){
+  video.width=first.width;video.height=first.height
+  reel.querySelector('span').textContent=names[n]+'   /   '+(scorer||tdTeam)
+  reel.style.setProperty('--club',teams[tdTeam]?.color||'#122843')
+  reel.hidden=false
+ }
+ let f=first
+ for(const shot of clip)if(shot.time-first.time<=t)f=shot
+ vctx.drawImage(f,0,0,video.width,video.height)
+ return true
+}
+window.RBMtouchdown=(code,name)=>{
+ const now=performance.now()
+ if(now-tdAt<1000)return
+ tdTeam=normalize(code.replaceAll('.',''));tdAt=now;scorer=name;pending=tdTeam
+ finishCapture=now+180
+}
+
 function celebrate(t){
  const u=Math.max(0,Math.min(1,t/2150)),open=Math.min(1,u*7,(1-u)*7)
  const {logo,color}=teams[tdTeam]||{}
@@ -347,7 +400,8 @@ function celebrate(t){
  }
  box(45,-6,710,4,hue);box(72,79,656,3,hue)
  if(logo?.naturalWidth)c.drawImage(logo,76,0,78,78)
- type('TOUCHDOWN',397,39,65,'white',456,true,n===2?'Teko':'BC')
+ type('TOUCHDOWN',397,scorer?26:39,scorer?48:65,'white',456,true,n===2?'Teko':'BC')
+ if(scorer)type(scorer.toUpperCase(),400,63,23,hue,435,false,'Barlow')
  type('+6',674,39,47,hue,77,true,'BC')
  box(284,-23,232,22,'#10141e')
  type(names[n]+'   /   '+tdTeam,400,-12,16,hue,209)
@@ -362,16 +416,27 @@ window.RBMscore=(...args)=>{
  for(let i=0;i<2;i++){
  const points=Number(args[i+2])-Number(previous[i+2])
  const event=({1:'EXTRA POINT',2:'TWO POINTS',3:'FIELD GOAL',6:'TOUCHDOWN',7:'TOUCHDOWN',8:'TOUCHDOWN'})[points]
- if(points>=6&&points<=8){tdAt=now;tdTeam=normalize(String(args[i]).replaceAll('.',''))}
- if(event){headline=args[i].replaceAll('.','')+'  '+event;until=now+2350}
+ if(points>=6&&points<=8){
+ const teamCode=normalize(String(args[i]).replaceAll('.',''))
+ if(pending!==teamCode){tdAt=now;tdTeam=teamCode;scorer=''}
+ pending=null
  }
- }else {until=0;tdAt=-5000}
+ if(event&&(points<6||now-tdAt<400)){headline=args[i].replaceAll('.','')+'  '+event;until=now+2350}
+ }
+ }else {until=0;if(!pending)tdAt=-5000}
  previous=args.slice();stamp=now
  if(now<until)args[6]=headline
  frame=args
 }
 window.RBMpresent=()=>{
  if(!frame)return
+ const now=performance.now()
+ capture(now)
+ if(finishCapture&&now>=finishCapture){
+ finishCapture=0
+ const shots=film.filter(f=>f.time>=tdAt-2650&&f.time<=tdAt+200).sort((a,b)=>a.time-b.time)
+ if(shots.length>=4){clip=shots;playAt=tdAt+2160}
+ }
  const age=performance.now()-tdAt,anim=age<2150&&!matchMedia("(prefers-reduced-motion: reduce)").matches;const id=JSON.stringify([n,logos,window.RBMweather,frame,anim?Math.floor(age/40):-1]),dirty=key!==id
  if(dirty){paint(frame);if(anim)celebrate(age)}
  frame=null
