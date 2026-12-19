@@ -327,9 +327,8 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  glow('#0009',4)
  box(5,8,790,84,metal,10)
  glow('transparent',0)
- box(7,10,786,79,'#171719',9);c.clip()
+ box(7,10,786,79,'#000',9);c.clip()
  const lights=[]
- let offense='#454951'
  for(const i of [0,1]){
  const key=String(i?b:a).replaceAll('.','').toUpperCase().trim()
  const code=campus?key:({WAS:'WSH',JAC:'JAX'})[key]||key
@@ -343,12 +342,14 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const peak=Math.max(...rgb,1)
  const light='rgb('+rgb.map(v=>Math.round(32+223*v/peak)).join(',')+')'
  lights.push(light)
- if(ball===i)offense=color
  c.save()
  const at=u=>i?800-u:u
- box(i?600:7,10,193,79,color)
+ // Keep the panel black and cast light inward from outside its clipped edge.
+ glow(light,30)
+ box(i?793:-5,10,12,80,light)
+ glow('transparent',0)
  if(logo?.naturalWidth){
- c.save();glow(light,10);c.filter='drop-shadow(1px 0 1px white) drop-shadow(-1px 0 1px white)'
+ c.save();glow(light,16);c.filter='drop-shadow(1px 0 1px white) drop-shadow(-1px 0 1px white)'
  c.drawImage(logo,at(89)-58,-9,116,116);c.restore()
  }else type(code,at(89),48,31,'white',116)
  c.save()
@@ -364,9 +365,8 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.restore()
  }
  const panel=[[299,10],[501,10],[491,40],[309,40]]
- glow(lights[ball]||'transparent',7)
- poly(panel,offense)
- glow('transparent',0)
+ glow(lights[ball]||'transparent',10)
+ poly(panel,'#000')
  glow('transparent',0)
  c.strokeStyle="#aaa";c.lineWidth=1.5
  c.beginPath();c.roundRect(8,11,784,77,9);c.stroke()
@@ -379,15 +379,15 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  poly([[x-20,11],[x+20,11],[x,20]],'white')
  c.restore()
  }
- glow('#ffffff60',3)
+ glow(lights[ball]||'transparent',6)
  type(state===possession?'':state.replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase()),400,25,23,'white',172,false,'Barlow')
  glow('#0009',4)
- box(308,45,184,40,'#0a090a',20)
- box(312,49,176,32,grad(0,49,0,81,['#ddd','white','#ccc']),16)
+ box(308,45,184,40,'#444',20)
+ box(310,47,180,36,'#000',18)
  glow('transparent',0)
- type(period,343,65,18,'#151515',42,false,'Barlow')
- type(clock,406,65,25,'#151515',77,false,'Barlow')
- type(window.rbSpot==null?'–':50-Math.abs(window.rbSpot),463,65,19,'#151515',31,false,'Barlow')
+ type(period,343,65,18,'white',42,false,'Barlow')
+ type(clock,406,65,25,'white',77,false,'Barlow')
+ type(window.rbSpot==null?'–':50-Math.abs(window.rbSpot),463,65,19,'white',31,false,'Barlow')
  c.restore()
  }
  // Pixlr templates, measured in the original 1920 x 1080 document coordinates.
