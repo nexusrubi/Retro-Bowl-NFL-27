@@ -306,3 +306,7 @@ dialog:not([id]) article:nth-child(even){background:#1b50d3}
 #lineup img{display:block;width:100%;aspect-ratio:2000/1440}
 #lineup footer{display:flex;justify-content:space-between;background:#103ea7;padding:8px}
 #lineup button,#lineup a{background:#3069ff;color:white;font:clamp(10px,2dvh,16px) ProPixel;border:2px solid white;padding:.8em;cursor:pointer;text-decoration:none}
+
+/* RBM viewport and pixel menu refresh */
+html,body{overscroll-behavior:none;background:#081b45}#gm4html5_div_id{position:fixed;inset:0;width:100%;height:100dvh}#canvas,html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:min(100vw,177.777778dvh)!important;height:min(100dvh,56.25vw)!important}#gameScore,#gameScore.high{top:auto;bottom:max(1.3dvh,env(safe-area-inset-bottom));}
+#launch .arena{background:#123d9b}#launch #choices button,#launch #returnMenu,#launch #choices :is(#openPro,#college){background:#2458b9;border:2px solid #a9caff;border-radius:0;box-shadow:inset 0 -4px #12377d;color:white;font-family:ProPixel,monospace}#launch #choices #play{background:#16883b;border-color:#a5e59a;box-shadow:inset 0 -4px #075c24}#rbOptionsDock button,#rbOptionsMenu{background:#17459b!important;border-color:#a9caff!important;border-radius:0!important}
