@@ -34,6 +34,7 @@ function getPhotos(i){
  }
  return photoCache.get(i)
 }
+window.RBMplayerPhoto=(code,name)=>{const i=codes.indexOf(({JAC:'JAX',WAS:'WSH',LA:'LAR'})[code]||code);return i<0?Promise.resolve(null):getPhotos(i).then(photos=>photos.get(nameKey(name))||null)};
 const loadPortrait=img=>{
  const i=Number(img.dataset.team),key=img.dataset.player
  getPhotos(i).then(photos=>{
