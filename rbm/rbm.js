@@ -346,7 +346,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  if(ball===i)offense=color
  c.save()
  const at=u=>i?800-u:u
- box(i?600:7,10,193,79,grad(at(7),0,at(200),0,[team?.[4]||color,color,'#171719']))
+ box(i?600:7,10,193,79,color)
  if(logo?.naturalWidth){
  c.save();glow(light,10);c.filter='drop-shadow(1px 0 1px white) drop-shadow(-1px 0 1px white)'
  c.drawImage(logo,at(89)-58,-9,116,116);c.restore()
@@ -363,18 +363,14 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  c.restore()
  }
- box(7,10,786,18,grad(0,10,0,28,['#ffffff2a','#ffffff00']))
  const panel=[[299,10],[501,10],[491,40],[309,40]]
  glow(lights[ball]||'transparent',7)
  poly(panel,offense)
  glow('transparent',0)
- poly(panel,grad(0,10,0,40,['#ffffff34','#0001','#0006']))
  glow('transparent',0)
- const rim=grad(7,0,793,0,[lights[0],lights[0],offense,lights[1],lights[1]])
- c.strokeStyle=rim;c.lineWidth=3
+ c.strokeStyle="#aaa";c.lineWidth=1.5
  c.beginPath();c.roundRect(8,11,784,77,9);c.stroke()
  glow('transparent',0)
- box(14,11,772,1.5,grad(0,0,800,0,['#fff3','#fff1','#fffb','#fff1','#fff3']))
  if(ball===0||ball===1){
  const x=ball===0?246:554
  c.save()
