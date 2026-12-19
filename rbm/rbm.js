@@ -2,7 +2,7 @@
 const screen=document.querySelector('#canvas'),chip=document.querySelector('#tv'),names=['NBC • SNF','CBS','FOX','ESPN • MNF','TNF','NFL Network','RedZone','ABC','Retro Bowl']
 let n=0,hide,frame,key,logos=0
 
-function show(){chip.hidden=false;chip.textContent=fixture?names[n]:'RBM';clearTimeout(hide);hide=setTimeout(()=>chip.hidden=true,2400)}
+function show(){chip.hidden=false;chip.textContent=fixture?(campus?'COLLEGE FOOTBALL':names[n]):'RBM';clearTimeout(hide);hide=setTimeout(()=>chip.hidden=true,2400)}
 
 async function full(){
  try{
@@ -651,7 +651,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const state=scoring?label:detail||possession
  function panel(i,start,width,y0,h,flip=false){
  const key=String(i?b:a).replaceAll('.','').trim().toUpperCase()
- const club=RBMteams.find(row=>row[0]===key)
+ const club=campus.marks.find(row=>row[0]===key)
  const mark=teams[key]?.logo,col=club?.[3]||ink
  const at=t=>start+width*(flip?1-t:t)
  c.save();c.beginPath();c.rect(start,y0,width,h);c.clip()
@@ -685,10 +685,6 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  c.restore()
  }
- if(headline==='ESPN CFB')return espn(state)
- if(headline==='FOX BIG NOON'||headline==='CBS SPORTS'){
- return broadcast(mode===1,state)
- }
  if(mode===0){
  box(2,2,796,72,ink)
  panel(0,4,309,5,66);panel(1,487,309,5,66,true)
@@ -712,6 +708,16 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type(state,387,72,21,ink,177,true,'BC')
  box(484,54,100,36,ink)
  type(yard,534,72,18,'white',92)
+ }else if(mode===2){
+ box(35,-17,730,104,ink)
+ box(35,-17,730,4,metal)
+ type(headline,174,-3,18,metal,258,true,'BC')
+ type(tag+'  /  '+yard,624,-3,16,'white',260,false,'BC')
+ panel(0,38,265,12,52);panel(1,497,265,12,52,true)
+ box(303,12,194,52,'#20252e')
+ timer(400,38,180,29)
+ box(35,67,730,21,metal)
+ type(state,400,77,19,ink,650,true,'BC')
  }else if(mode===3){
  box(26,0,748,64,ink)
  panel(0,28,293,2,60);panel(1,479,293,2,60,true)
@@ -932,6 +938,7 @@ window.RBMscore=(...args)=>{
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 window.RBMpresent=()=>{
+ if(window.rbUserPaused)return;
  const time=performance.now()
  if(!frame&&previous&&time-scoredAt<3600&&time-lastField<250)frame=previous.slice()
  season17.match(!!frame||!!window.rbReplayActive)
@@ -950,7 +957,7 @@ window.RBMpresent=()=>{
   roll[side]=1-Math.pow(1-Math.min(1,u*1.55),1.65)
   pulses[side]=u>=1||reducedMotion.matches?0:Math.sin(Math.PI*u)**.65
  }
- const id=JSON.stringify([n,logos,notice,window.rbSpot,window.RBMweather,frame,clockPulse,pulses,roll]),dirty=key!==id
+ const id=JSON.stringify([n,feed,campus?.id,logos,notice,window.rbSpot,window.RBMweather,frame,clockPulse,pulses,roll]),dirty=key!==id
  if(dirty){tex.classList.toggle("compactFeed",!campus&&(n===1||n===2));paint(frame);if(notice&&scoreName.hidden&&age>2800)bulletin(notice)}
  frame=null
  key=id
