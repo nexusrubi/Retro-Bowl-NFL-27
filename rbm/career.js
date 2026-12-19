@@ -36,33 +36,26 @@ document.querySelector('#career').onclick=()=>{
  const name=p=>_5n(p,'fname')+' '+_5n(p,'lname')
  const position=p=>['','QB','RB','TE','WR','OL','DL','LB','DB','DB','K'][_5n(p,'position')]||'ST'
  function choose(){
- main.innerHTML='<h2>Choose your player</h2><p>Play your regular schedule. Reach milestones to improve one attribute. Progress follows this roster and saves with the game.</p>'
- for(const p of roster.filter(p=>[1,2,4].includes(Number(_5n(p,'position'))))){
- rbTone(p)
- const row=document.createElement('article')
- row.textContent=position(p)+'   '+name(p)
- const btn=document.createElement('button')
- btn.textContent='Select'
- btn.onclick=()=>{
- for(const q of roster)_yn(q,'rbFocus',Number(q===p))
- _yn(p,'rbLevel',rbPath(p).level)
- if(_5n(p,'rbConfigured'))dashboard(p);else configure(p)
+ main.innerHTML='<h2>Create your player</h2><p>Build a rookie for your team. This replaces a roster slot of the selected position.</p><article>First name<input id="rbFirst" maxlength="18" placeholder="First name"></article><article>Last name<input id="rbLast" maxlength="18" placeholder="Last name"></article><article>Position<select id="rbPos"><option value="1">QB</option><option value="2">RB</option><option value="4">WR</option></select></article><article>Appearance<select id="rbSkin"><option value="0">1</option><option value="1">2</option><option value="2">3</option></select></article><p id="rbError"></p><button id="rbNext">Continue</button>';
+ main.querySelector('#rbNext').onclick=()=>{
+ const first=main.querySelector('#rbFirst').value.trim(),last=main.querySelector('#rbLast').value.trim(),pos=Number(main.querySelector('#rbPos').value),skin=Number(main.querySelector('#rbSkin').value);
+ const p=roster.find(q=>Number(_5n(q,'position'))===pos);
+ if(!first||!last||p==null){main.querySelector('#rbError').textContent='Enter both names and select a position available on your roster.';return}
+ configure(p,{first,last,skin});
+ };
  }
- row.append(btn);main.append(row)
- }
- }
- function configure(p){
+ function configure(p,profile){
  const keys=['skill','strength','speed','stamina'],base=keys.map(k=>Math.max(1,Math.min(4,Number(_5n(p,k))||1))),caps=keys.map(k=>Math.max(1,Math.min(6,Number(_5n(p,'max_'+k))||6))),budget=4;
  main.innerHTML='<h2>Customize attributes</h2><p>Allocate up to 4 bonus points. Starting ratings cannot exceed 6 or the player potential.</p><section id="rbBudget"></section>';
  const inputs=keys.map((k,i)=>{const row=document.createElement('article');row.textContent=k.toUpperCase();const input=document.createElement('input');input.type='range';input.min=0;input.max=Math.max(0,caps[i]-base[i]);input.value=0;const label=document.createElement('span');row.append(input,label);main.append(row);return {input,label}});
  const total=()=>inputs.reduce((a,o)=>a+Number(o.input.value),0);
  function refresh(){inputs.forEach((o,i)=>{o.input.max=Math.min(Math.max(0,caps[i]-base[i]),budget-total()+Number(o.input.value));o.label.textContent=base[i]+Number(o.input.value)});main.querySelector('#rbBudget').textContent=(budget-total())+' points remaining'}
  inputs.forEach(o=>o.input.oninput=refresh);refresh();
- const btn=document.createElement('button');btn.textContent='Start career';btn.onclick=()=>{if(total()>budget)return; if(!_5n(p,'rbConfigured')){keys.forEach((k,i)=>_yn(p,k,Math.min(caps[i],base[i]+Number(inputs[i].input.value))));_yn(p,'rbConfigured',1)}dashboard(p)};main.append(btn);
+ const btn=document.createElement('button');btn.textContent='Start career';btn.onclick=()=>{if(total()>budget)return; if(profile){for(const q of roster)_yn(q,'rbFocus',Number(q===p));_yn(p,'fname',profile.first);_yn(p,'lname',profile.last);_yn(p,'skin',profile.skin);_yn(p,'rbLevel',rbPath(p).level);_yn(p,'rbDrill','skill');keys.forEach((k,i)=>_yn(p,k,Math.min(caps[i],base[i]+Number(inputs[i].input.value))));_yn(p,'rbConfigured',1)}dashboard(p)};main.append(btn);
  }
  function dashboard(p){
  const a=rbPath(p),s=rbPath(p,'season_'),target=(a.level+1)*a.step
- main.innerHTML='<h2></h2><strong></strong><article>Season <span>'+s.games+' GP   /   '+s.value+' '+s.label+'</span></article><article>Career <span>'+a.games+' GP   /   '+a.value+' '+a.label+'</span></article><section>Next milestone<span>'+target+' '+a.label+'</span></section><progress max="'+a.step+'" value="'+Math.max(0,a.value-a.step*a.level)+'"></progress><section>Training focus<select></select></section><p>Earn +1 at each new milestone after a game, up to your attribute limit. Change focus before reaching the limit.</p><button>Switch player</button>'
+ main.innerHTML='<h2></h2><strong></strong><article>Season <span>'+s.games+' GP   /   '+s.value+' '+s.label+'</span></article><article>Career <span>'+a.games+' GP   /   '+a.value+' '+a.label+'</span></article><section>Next milestone<span>'+target+' '+a.label+'</span></section><progress max="'+a.step+'" value="'+Math.max(0,a.value-a.step*a.level)+'"></progress><section>Training focus<select></select></section><p>Earn +1 at each new milestone after a game, up to your attribute limit. Change focus before reaching the limit.</p><button>Create another player</button>'
  main.querySelector('h2').textContent=name(p)
  main.querySelector('strong').textContent=position(p)+'   /   LEVEL '+(a.level+1)
  const sel=main.querySelector('select')
