@@ -299,3 +299,10 @@ dialog:not([id]) :is(button,input,select),#locker button,#collegePicker button,#
 dialog:not([id]) :is(header,article,button,input,select),#tv{background:#103ea7}
 dialog:not([id]) :is(button,input,select){border:2px solid white}
 dialog:not([id]) article:nth-child(even){background:#1b50d3}
+#gameScore.compactFeed{width:min(56vw,97dvh)}
+@media(max-aspect-ratio:1/1){#gameScore.compactFeed{width:69vw}}
+#lineup{background:#287c3c;border:2px solid white;padding:0;width:min(94vw,111dvh);border-radius:0}
+#lineup::backdrop{background:#020a22e8}
+#lineup img{display:block;width:100%;aspect-ratio:2000/1440}
+#lineup footer{display:flex;justify-content:space-between;background:#103ea7;padding:8px}
+#lineup button,#lineup a{background:#3069ff;color:white;font:clamp(10px,2dvh,16px) ProPixel;border:2px solid white;padding:.8em;cursor:pointer;text-decoration:none}

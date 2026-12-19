@@ -951,7 +951,7 @@ window.RBMpresent=()=>{
   pulses[side]=u>=1||reducedMotion.matches?0:Math.sin(Math.PI*u)**.65
  }
  const id=JSON.stringify([n,logos,notice,window.rbSpot,window.RBMweather,frame,clockPulse,pulses,roll]),dirty=key!==id
- if(dirty){paint(frame);if(notice&&scoreName.hidden&&age>2800)bulletin(notice)}
+ if(dirty){tex.classList.toggle("compactFeed",!campus&&(n===1||n===2));paint(frame);if(notice&&scoreName.hidden&&age>2800)bulletin(notice)}
  frame=null
  key=id
 }
