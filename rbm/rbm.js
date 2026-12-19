@@ -330,7 +330,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  // Render original Pixlr stack in document order. Only matchup fields change.
  const layers=window.rbmPxz[fox?0:1].stack
  const quarter=period.match(/^(\d+)(ST|ND|RD|TH)?/)
- const fields={12:clock,13:quarter ? quarter[1]+(['','st','nd','rd','th'][quarter[1]]||'') : period,16:window.rbSpot==null?'–':50-Math.abs(window.rbSpot),17:x,18:y,19:state===possession?'':state}
+ const fields={12:clock,13:quarter ? quarter[1]+(['','st','nd','rd','th'][quarter[1]]||'') : period,16:window.rbSpot==null?'–':50-Math.abs(window.rbSpot),17:x,18:y,19:state===possession?'':state.replace(/\b[1-4](?:ST|ND|RD|TH)\b/gi,s=>s.toLowerCase()).replace(/\bGOAL\b/g,'Goal')}
  function tint(color,k){
  return 'rgb('+color.match(/[a-f0-9]{2}/gi).slice(0,3).map(v=>Math.round(parseInt(v,16)*k)).join(',')+')'
  }
