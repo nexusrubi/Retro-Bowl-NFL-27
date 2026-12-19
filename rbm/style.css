@@ -181,3 +181,7 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 #path main:has(#bonus) h2{min-height:1.8em;line-height:1.7}
 #path main:has(#bonus) p{margin:.32em 0}
 #path main:has(#bonus) h2,#path main:has(#bonus) section{margin:.22em 0}
+#collegePicker main{overflow-y:auto;grid-auto-rows:max-content;align-content:start}
+#collegePicker main button{display:flex;align-items:center;gap:1em;min-height:54px;padding:.45em .9em;background:linear-gradient(110deg,#153879,#071835);border:1px solid #5076ad;border-left-width:.65em}
+#collegePicker main button:hover,#collegePicker main button:focus-visible{background:#204cb1}
+#collegePicker main img{width:clamp(40px,7vh,64px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 1px 1px #fff9);flex:none}
