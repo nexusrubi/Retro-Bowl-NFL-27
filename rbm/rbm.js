@@ -317,8 +317,20 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  function tint(color,k){
  return 'rgb('+color.match(/[a-f0-9]{2}/gi).slice(0,3).map(v=>Math.round(parseInt(v,16)*k)).join(',')+')'
  }
+ // Carry each main fill all the way under its slanted Pixlr border layers.
+ if(fox)for(const [idx,left,right] of [[0,6,5],[11,14,13]]){
+ const edge=(id,y)=>{
+ const {x,w,r,h,y:top}=layers[id].rect
+ return x+w/2+(top+h/2-y)*Math.tan(r*Math.PI/180)
+ }
+ const stops=layers[idx].format.fill.value.stops
+ const grad=c.createLinearGradient(0,939,0,1009)
+ const color=clubs[idx===0?0:1].color
+ for(const stop of stops)grad.addColorStop(stop.position,tint(color,stop.position?(idx===0?.56:.27):1.08))
+ poly([[edge(left,939),939],[edge(right,939),939],[edge(right,1009),1009],[edge(left,1009),1009]],grad)
+ }
  layers.forEach(({type:kind,rect,format,visible,opacity,content},i)=>{
- if(!visible||fox&&i===20)return
+ if(!visible||fox&&(i===20||kind==="shape"&&i<13&&typeof format.fill.value==="object"))return
  const {x:l,y:t,w,h,r}=rect
  c.save();c.globalAlpha=opacity
  c.translate(l+w/2,t+h/2);c.rotate(r*Math.PI/180)
@@ -326,11 +338,11 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const mark=fox?(i===3?clubs[0]:clubs[1]).logo:i===5?pxzMark:clubs[i===6?0:1].logo
  if(mark?.naturalWidth){
  if(fox){
- // Fill the original Pixlr image layer without changing the logo aspect ratio.
+ c.translate(i===3?66:-76,974-t-h/2)
  const edge=clubs[i===3?0:1].color
- const scale=Math.max(w/mark.naturalWidth,h/mark.naturalHeight)
+ const scale=Math.max(136/mark.naturalWidth,h/mark.naturalHeight)
  const mw=mark.naturalWidth*scale,mh=mark.naturalHeight*scale
- c.beginPath();c.rect(-w/2,-h/2,w,h);c.clip()
+ c.beginPath();c.rect(-94,-32,188,64);c.clip()
  c.filter=`drop-shadow(1px 0 white) drop-shadow(-1px 0 white) drop-shadow(0 1px white) drop-shadow(0 -1px white) drop-shadow(0 0 2px ${edge})`
  c.drawImage(mark,-mw/2,-mh/2,mw,mh)
  }else if(i===5)c.drawImage(mark,-27,-30,44,60)
@@ -352,8 +364,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const dx=Math.sin(angle)*w/2,dy=Math.cos(angle)*h/2
  fill=c.createLinearGradient(-dx,-dy,dx,dy)
  for(const stop of v.stops){
- const color=fox&&i<13?tint(clubs[i<9?0:1].color,stop.position?(i<9?.56:.27):1.08):stop.color
- fill.addColorStop(stop.position,color)
+ fill.addColorStop(stop.position,stop.color)
  }
  }else if(fox){
  fill=clubs[i<9?0:1].color
@@ -369,7 +380,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.restore()
  })
  if(fox){
- for(const [value,left,width,size] of [[clubs[0].code,820,110,38],[x,912,65,45],[y,1018,65,45],[clubs[1].code,1113,110,38],['FOX',684,78,25],[period,788,85,24],[clock,905,116,28],[state,1130,260,25]]){
+ for(const [value,left,width,size] of [[x,912,65,45],[y,1018,65,45],[period,719,110,24],[clock,880,155,28],[state===possession?'':state,1125,260,25]]){
  type(value,left,size>30?974:1034,size,'white',width,false,foxFace)
  }
  }
