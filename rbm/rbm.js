@@ -253,10 +253,18 @@ function scoreType(side,t,x,y,size,...rest){
  const p=pulses[side]
  if(!p)return type(t,x,y,size,...rest)
  if(roll[side]<1){
-  const step=roll[side],h=size*1.04
+  // A decelerating reel. Only the display changes, never the match total.
+  const position=roll[side]*9,index=Math.floor(position)
+  const step=position-index,h=size*1.02
+  const reel=k=>{
+   if(k===0)return oldScores[side]
+   if(k>=9)return t
+   const base=Number(oldScores[side])
+   return Math.floor(base/10)*10+(base+k*7)%10
+  }
   c.save();c.beginPath();c.rect(x-size*1.4,y-h/2,size*2.8,h);c.clip()
-  type(oldScores[side],x,y-h*step,size,...rest)
-  type(t,x,y+h*(1-step),size,...rest)
+  type(reel(index),x,y-h*step,size,...rest)
+  type(reel(index+1),x,y+h*(1-step),size,...rest)
   c.restore();return
  }
  c.save();c.translate(x,y-size*.055*p);c.scale(1+.12*p,1+.18*p)
@@ -462,7 +470,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  glow('#ffffffaa',5)
  scoreType(i,i?y:x,at(246),43,54,'white',83,false,'Barlow');c.restore()
  if(tos[i]!=null)for(let j=0;j<3;j++){
- glow(j<tos[i]?light:'transparent',7)
+ glow('transparent',0)
  const u=at(246)+23*(j-1)
  poly([[u-6,75],[u+8,75],[u+6,81],[u-8,81]],j<tos[i]?'white':'#ffffff36')
  }
@@ -606,7 +614,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.translate(side?1273:670,947)
  c.transform(1,0,-.19,1,0,0)
  c.beginPath();c.rect(-5,0,10,55);c.clip()
- for(let j=0;j<3;j++){box(-4.5,j*19,9,17,'#ffffff70');box(-3,j*19-0.5,6,18,j<(tos[side]??3)?'white':'#392b2b')}
+ for(let j=0;j<3;j++){box(-3.5,j*19,7,16,j<(tos[side]??3)?'white':'#ffffff35')}
  c.restore()
  }
  if(ball===0||ball===1){
@@ -615,6 +623,10 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  for(const [value,left,width,size] of [[x,908,79,54],[y,1022,79,54],[period,719,110,31],[clock,880,155,33],[state===possession?'':state,1125,260,31]]){
  scoreType(size>40?(left===908?0:1):-1,value,left,size>40?974:1034,size,'white',width,false,size>40?foxFace:foxStrip)
  }
+ }
+ if(!fox)for(const i of [0,1]){
+  if(tos[i]==null)continue
+  for(let j=0;j<3;j++)box((i?1134:712)+j*27,1008,21,5,j<tos[i]?'white':'#ffffff40')
  }
  if(!fox&&(ball===0||ball===1)&&football.naturalWidth){
  c.drawImage(football,ball?1223:674,994,23,23)
@@ -801,7 +813,10 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
   c.shadowColor='#000';c.shadowBlur=5*quality;c.fillStyle=code==='NE'?'#101933':code==='BUF'?'#fff':color;c.fill(panel)
   c.shadowBlur=0;c.clip(panel)
   if(i){c.translate(144,0);c.scale(-1,1)}
-  if(club?.logo.naturalWidth)c.drawImage(club.logo,i?9:17,-3,112,112)
+  if(club?.logo.naturalWidth){
+   if(code!=='BUF'&&code!=='NE'){c.shadowColor='white';c.shadowBlur=3*quality}
+   c.drawImage(club.logo,i?9:17,-3,112,112)
+  }else type(code,72,53,22,'white',64,false,'Barlow')
   c.restore()
   poly([[98,65],[123,65],[130,79],[93,79]],'#f0f1fae6')
   box(15,27,200,53,grad(0,27,0,80,['#ffffff35','#ffffff00','#0000','#0001','#0003']))
@@ -810,11 +825,9 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
   c.save()
   if(i){c.translate(589,0);c.scale(-1,1)}
   const rail=new Path2D('M193 28 Q200 56 214 79')
-  c.strokeStyle='#020914';c.lineWidth=7;c.stroke(rail)
-  c.strokeStyle=rim;c.lineWidth=4;c.stroke(rail)
   for(let j=0;j<3;j++){
    c.setLineDash([15,45]);c.lineDashOffset=-j*18
-   c.lineWidth=2.6;c.strokeStyle=j<(tos[i]??3)?'#fff':'#535668';c.stroke(rail)
+   c.lineWidth=3;c.strokeStyle=j<(tos[i]??3)?'#fff':'#535668';c.stroke(rail)
   }
   c.restore()
   type(records[i]||code,at(112),72,12,'#192849',25,false,'Barlow')
@@ -934,7 +947,7 @@ window.RBMpresent=()=>{
  clockPulse=age<2100&&!reducedMotion.matches?Math.sin(Math.PI*Math.floor(age/35)/60):0
  for(const side of [0,1]){
   const u=Math.floor((now-scoreTimes[side])/35)/80
-  roll[side]=.5-.5*Math.cos(Math.PI*Math.min(1,u*3.5))
+  roll[side]=1-Math.pow(1-Math.min(1,u*1.55),1.65)
   pulses[side]=u>=1||reducedMotion.matches?0:Math.sin(Math.PI*u)**.65
  }
  const id=JSON.stringify([n,logos,notice,window.rbSpot,window.RBMweather,frame,clockPulse,pulses,roll]),dirty=key!==id
