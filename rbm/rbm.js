@@ -319,7 +319,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
 }
 // Composite the broadcast texture in the game's WebGL framebuffer after the game flush.
-function compositor(g){
+function compositor(g,source=tex,menu=false){
  const vao=g.getExtension('OES_vertex_array_object'),v=vao.createVertexArrayOES(),buf=g.createBuffer(),p=g.createProgram(),texture=g.createTexture()
  for(const [kind,src] of [[g.VERTEX_SHADER,'attribute vec2 a;varying vec2 uv;void main(){uv=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}'],[g.FRAGMENT_SHADER,'precision mediump float;varying vec2 uv;uniform sampler2D s;void main(){gl_FragColor=texture2D(s,uv);}']]){
  const sh=g.createShader(kind);g.shaderSource(sh,src);g.compileShader(sh);g.attachShader(p,sh)}
@@ -334,13 +334,13 @@ function compositor(g){
  if(dirty){
  const flip=get('UNPACK_FLIP_Y_WEBGL'),pre=get('UNPACK_PREMULTIPLY_ALPHA_WEBGL')
  g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)
- g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,tex)
+ g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,source)
  g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,flip);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,pre)
  for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE)
  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR)}
  caps.forEach(k=>g.disable(k));g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
  const w=Math.round(Math.min(screen.width*(n===2?.65:.69),screen.height*1.27))
- g.viewport((screen.width-w)>>1,window.RBMdialog?screen.height*.974-w*.155:screen.height*.023,w,w*.155)
+ if(menu){const h=Math.round(screen.height*.09);g.viewport(screen.width-Math.round(h*3.4)-8,screen.height-h-8,Math.round(h*3.4),h)}else g.viewport((screen.width-w)>>1,window.RBMdialog?screen.height*.974-w*.155:screen.height*.023,w,w*.155)
  g.useProgram(p);vao.bindVertexArrayOES(v);g.drawArrays(g.TRIANGLE_STRIP,0,4)
  vao.bindVertexArrayOES(obj);g.useProgram(program);g.viewport(...view);g.blendFuncSeparate(...blend);caps.forEach((k,i)=>enabled[i]?g.enable(k):g.disable(k));g.bindTexture(g.TEXTURE_2D,saved);g.activeTexture(active);g.bindFramebuffer(g.FRAMEBUFFER,fb)
  }
@@ -467,10 +467,17 @@ window.RBMscore=(...args)=>{
  else if(window.rbHighlight&&now-rbHighlight.time<1050)args[6]=rbHighlight.title
  frame=args
 }
+const menuTex=document.createElement('canvas');menuTex.width=170;menuTex.height=50;
+const mg=menuTex.getContext('2d');mg.fillStyle='#172d49';mg.fillRect(0,0,170,50);mg.fillStyle='#91b9dd';mg.fillRect(0,0,170,3);mg.fillRect(0,47,170,3);mg.fillStyle='white';mg.font='bold 21px monospace';mg.textAlign='center';mg.textBaseline='middle';mg.fillText('CAREER',85,25);
+let menuUpload,menuDirty=true;
+function careerHit(e){const r=screen.getBoundingClientRect(),h=r.height*.09,w=h*3.4,px=8*r.width/screen.width,py=8*r.height/screen.height;return e.clientX>=r.right-w-px&&e.clientX<=r.right-px&&e.clientY>=r.top+py&&e.clientY<=r.top+h+py&&!document.documentElement.classList.contains('rbMatch')&&!document.querySelector('dialog[open]')}
+let menuPress=false;
+for(const event of ['pointerdown','pointerup','mousedown','mouseup','click','touchstart','touchend'])window.addEventListener(event,e=>{const p=e.changedTouches?.[0]||e;if(!careerHit(p)&&!menuPress)return;e.stopImmediatePropagation();e.preventDefault();if(event==='pointerdown'||event==='touchstart')menuPress=true;if(event==='pointerup'||event==='touchend'||event==='click'){menuPress=false;if(!document.querySelector('dialog[open]'))document.getElementById('career').click()}},{capture:true,passive:false});
+function drawCareer(){if(document.querySelector('dialog[open]'))return;const gl=screen.getContext('webgl');if(gl){if(!menuUpload)menuUpload=compositor(gl,menuTex,true);menuUpload(menuDirty);menuDirty=false}else{const ctx=screen.getContext('2d');if(ctx){const h=screen.height*.09;ctx.drawImage(menuTex,screen.width-h*3.4-8,8,h*3.4,h)}}}
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 window.RBMpresent=()=>{
  document.documentElement.classList.toggle('rbMatch',!!frame)
- if(!frame)return
+ if(!frame){drawCareer();return}
  const now=performance.now()
  capture(now)
  if(finishCapture&&now>=finishCapture){
