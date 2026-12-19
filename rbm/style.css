@@ -310,3 +310,10 @@ dialog:not([id]) article:nth-child(even){background:#1b50d3}
 /* RBM viewport and pixel menu refresh */
 html,body{overscroll-behavior:none;background:#081b45}#gm4html5_div_id{position:fixed;inset:0;width:100%;height:100dvh}#canvas,html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:min(100vw,177.777778dvh)!important;height:min(100dvh,56.25vw)!important}#gameScore,#gameScore.high{top:auto;bottom:max(1.3dvh,env(safe-area-inset-bottom));}
 #launch .arena{background:#123d9b}#launch #choices button,#launch #returnMenu,#launch #choices :is(#openPro,#college){background:#2458b9;border:2px solid #a9caff;border-radius:0;box-shadow:inset 0 -4px #12377d;color:white;font-family:ProPixel,monospace}#launch #choices #play{background:#16883b;border-color:#a5e59a;box-shadow:inset 0 -4px #075c24}#rbOptionsDock button,#rbOptionsMenu{background:#17459b!important;border-color:#a9caff!important;border-radius:0!important}
+
+/* Size the canvas from its intrinsic game buffer, including iOS standalone safe areas. */
+#rbViewport{position:fixed;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);visibility:hidden;pointer-events:none}
+html #canvas,html.rbMatch #canvas,html:not(.rbMatch) #canvas{position:fixed!important;inset:var(--rb-fit-top,50%) auto auto var(--rb-fit-left,50%)!important;transform:translate(-50%,-50%)!important;width:var(--rb-fit-width,min(100vw,177.777778dvh))!important;height:var(--rb-fit-height,min(100dvh,56.25vw))!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;box-sizing:content-box!important;padding:0!important;border:0!important}
+@media(display-mode:standalone){html,body{background:#000;touch-action:manipulation;overscroll-behavior:none}}
+#canvas{touch-action:none}
+.rbm-roster article .rbm-headshot{width:52px;height:52px;flex:0 0 52px;object-fit:contain;object-position:center bottom;background:#0c1626;border-radius:3px}
