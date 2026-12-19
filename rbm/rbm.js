@@ -356,14 +356,14 @@ document.body.append(reel)
 const video=reel.querySelector('canvas'),vctx=video.getContext('2d')
 let lastCapture=-1,writer=0,scorer='',pending=null,clip=null,playAt=0,finishCapture=0
 function capture(now){
- if(!window.RBMlive||now-lastCapture<30||clip||window.RBMdialog)return
+ if(!window.RBMlive||now-lastCapture<40||clip||window.RBMdialog)return
  if(now-lastCapture>650){film.length=0;writer=0}
  lastCapture=now
  const dest=film[writer]||(film[writer]=document.createElement('canvas'))
- const w=Math.min((navigator.deviceMemory||4)<=4?768:1024,screen.width,Math.round(((navigator.deviceMemory||4)<=4?432:576)*screen.width/screen.height)),h=Math.round(w*screen.height/screen.width)
+ const w=Math.min(640,screen.width),h=Math.round(w*screen.height/screen.width)
  if(dest.width!==w||dest.height!==h){dest.width=w;dest.height=h}
- dest.getContext('2d',{alpha:false}).drawImage(screen,0,0,w,h)
- dest.time=now;writer=(writer+1)%86
+ const dc=dest.getContext('2d',{alpha:false});dc.imageSmoothingEnabled=false;dc.drawImage(screen,0,0,w,h)
+ dest.time=now;writer=(writer+1)%72
 }
 function resume(){
  reel.hidden=true;clip=null;playAt=0;film.length=0;writer=0;held.clear();drag=null
@@ -386,7 +386,7 @@ window.RBMreplaying=()=>{
  let f=first,next
  for(const shot of clip)if(shot.time-first.time<=t)f=shot
  else {next=shot;break}
- vctx.drawImage(f,0,0,video.width,video.height)
+ vctx.imageSmoothingEnabled=false;vctx.drawImage(f,0,0,video.width,video.height)
  if(next&&next.time-f.time<95){
  vctx.globalAlpha=Math.min(1,Math.max(0,(first.time+t-f.time)/(next.time-f.time)))
  vctx.drawImage(next,0,0,video.width,video.height)
@@ -467,6 +467,7 @@ window.RBMscore=(...args)=>{
  else if(window.rbHighlight&&now-rbHighlight.time<1050)args[6]=rbHighlight.title
  frame=args
 }
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 window.RBMpresent=()=>{
  document.documentElement.classList.toggle('rbMatch',!!frame)
  if(!frame)return
@@ -477,7 +478,7 @@ window.RBMpresent=()=>{
  const shots=film.filter(f=>f.time>=tdAt-2650&&f.time<=tdAt+200).sort((a,b)=>a.time-b.time)
  if(shots.length>=4){clip=shots;playAt=tdAt+2160}
  }
- const age=performance.now()-tdAt,anim=age<2150&&!matchMedia("(prefers-reduced-motion: reduce)").matches;const id=JSON.stringify([n,logos,window.RBMweather,frame,anim?Math.floor(age/16):-1]),dirty=key!==id
+ const age=performance.now()-tdAt,anim=age<2150&&!reducedMotion.matches;const id=JSON.stringify([n,logos,window.RBMweather,frame,anim?Math.floor(age/16):-1]),dirty=key!==id
  if(dirty){paint(frame);if(anim)celebrate(age)}
  frame=null
  if(!upload){const gl=screen.getContext('webgl');upload=gl?compositor(gl):()=>screen.getContext('2d').drawImage(tex,screen.width*.155,screen.height*(window.RBMdialog?.025:.787),screen.width*.69,screen.width*.10695)}
