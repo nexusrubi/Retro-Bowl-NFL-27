@@ -92314,12 +92314,15 @@ function _xK1(_dm, _em) {
 			_do(0);
 			_tt(1);
 			_oK1(1);
-			var rbTO=[0,0], rbList=_Qm(99);
+			var rbTO=[null,null], rbList=_Qm(99);
 for(var rbId in rbList){if(rbList.hasOwnProperty(rbId)){var rbObj=rbList[rbId];rbTO[rbObj._No]=Number(rbObj._q11)}}
 var rbShow=yyfnotequal(_dm._3C,13);
 window.RBMscore(_5n(_dm._My[0],"tla"),_5n(_dm._My[1],"tla"),_Om(_dm._fE1[0]),_Om(_dm._fE1[1]),
  rbShow?_Wm(_dm,_em,"quarter_"+_Om(_dm._rV)):"",rbShow?_LK1(_dm,_em,_dm._yt1,_dm._zt1):"",
- rbShow&&(_dm._qA==2||(_dm._MK1==2&&_dm._qA==10))&&!_dm._Lo&&_dm._Oo>0&&_dm._Oo<5?_kK1(_dm,_em):"",rbTO);
+ rbShow&&(_dm._qA==2||(_dm._MK1==2&&_dm._qA==10))&&!_dm._Lo&&_dm._Oo>0&&_dm._Oo<5?_kK1(_dm,_em) :"",rbTO,Number(_dm._Mo),_dm._My.slice(0,2).map(t=>{
+ const w=_5n(t,"wins"),l=_5n(t,"losses"),d=Number(_5n(t,"ties"))
+ return (w+"-"+l+(d?"-"+d:""))
+}));
 _do(2);_Vs(16777215);_NK1(16777215);
 {var _OK1 = _Qm(global._Rw);
 					for (var _PK1 in _OK1) {
