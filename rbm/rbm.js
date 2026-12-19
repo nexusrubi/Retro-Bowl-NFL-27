@@ -197,10 +197,8 @@ function bulletin(notice){
  }
 }
 const pxzMark=new Image()
-pxzMark.src='pixlr/bf62abec4b0b.webp'
-const pxzFont=new FontFace('Pxz','url(pixlr/tt_norms_pro_bold.otf)',{weight:'700'})
-document.fonts.add(pxzFont)
-pxzFont.load().catch(()=>{})
+pxzMark.onload=()=>logos++
+pxzMark.src='shield.svg'
 function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  c.clearRect(0,-24,800,124)
  const accent=['#ebc477','#dadada','#ffd54d','#ff474a','#dadada','#dadada','#ff4b57','#ffca34','#fed486'][n]
@@ -297,7 +295,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  if(kind==='image'){
  const mark=fox?(i===3?clubs[0]:clubs[1]).logo:i===5?pxzMark:clubs[i===6?0:1].logo
  if(mark?.naturalWidth){
- if(!fox&&i===5)c.drawImage(mark,-w/2,-h/2,w,h)
+ if(!fox&&i===5)c.drawImage(mark,-27,-30,44,60)
  else{
  const size=Math.min(w,h)
  if(!fox)c.translate(14,0)
@@ -306,7 +304,8 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  }
  }
  }else if(kind==='text'){
- type(fields[i],0,0,format.size,format.fill.value,i===22?250:i===7||i===19?65:w,false,'Pxz')
+ const score=i===7||i===19
+ type(fields[i],0,score?-4:i===8||i===20?-7:-3,score?48:i===23?30:37,format.fill.value,i===22?250:score?65:w,false,'BC')
  }else{
  const v=format.fill.value
  let fill=v
@@ -331,7 +330,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  })
  if(fox){
  for(const [value,left,width,size] of [[clubs[0].code,820,110,38],[x,912,65,45],[y,1018,65,45],[clubs[1].code,1113,110,38],['FOX',684,78,25],[period,788,85,24],[clock,905,116,28],[state,1130,260,25]]){
- type(value,left,size>30?974:1034,size,'white',width,true,'Barlow')
+ type(value,left,size>30?974:1034,size,'white',width,false,'BC')
  }
  }
  if((ball===0||ball===1)&&football.naturalWidth){
