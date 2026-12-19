@@ -70,6 +70,10 @@ function venue(code){
  const club=RBMteams.find(t=>t[0]===code)
  if(!club||!teams[code].logo.naturalWidth)return
  const [,city,name,primary,accent]=club
+ const seed=Array.from(code+city).reduce((v,ch)=>(Math.imul(v,31)+ch.charCodeAt(0))>>>0,0)
+ const groups=['GB CHI PIT CLE NE BUF','MIN DET ATL IND NO HOU ARI','SEA DEN PHI BAL TEN NYG NYJ','KC SF CIN TB WSH','LV LAC LAR DAL','MIA JAX CAR']
+ const group=groups.findIndex(list=>list.split(' ').includes(code))
+ const style=group<0?seed%6:group
  const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true})
  function raster(w,h,draw){
  cv.width=w;cv.height=h;draw()
@@ -94,16 +98,37 @@ function venue(code){
  g.filter='drop-shadow(0 1px 1px #0006)'
  g.drawImage(teams[code].logo,2,2,60,60)
  })
+ const banner=raster(140,12,()=>{
+  g.fillStyle=primary;g.fillRect(0,0,140,12)
+  g.fillStyle=accent
+  for(let i=0;i<3;i++)for(let y=0;y<12;y++){
+   const x=i*6+(style%2?y>>1:Math.abs(6-y))
+   g.fillRect(x,y,3,1);g.fillRect(137-x,y,3,1)
+  }
+  g.fillStyle='white';g.textAlign='center';g.textBaseline='middle'
+  g.font='8px ProPixel,monospace';g.shadowColor='black';g.shadowOffsetY=1
+  g.fillText(name.toUpperCase(),70,6,94)
+ })
  const zone=raster(84,50,()=>{
  g.fillStyle=primary;g.fillRect(0,0,84,50)
- g.fillStyle=accent;for(let y of [2,45])g.fillRect(0,y,84,3)
+ g.fillStyle=accent
+ for(let y of [2,45]){
+  if(style===3||style===5){
+   for(let x=0;x<84;x+=6)g.fillRect(x,y,3+(style===5?1:0),3)
+  }else g.fillRect(0,y,84,3)
+ }
+ if(style===1||style===4){
+  g.globalAlpha=.16
+  for(let y=6;y<44;y++)for(let x=-20;x<84;x+=10)g.fillRect(x+(y>>1),y,4,1)
+  g.globalAlpha=1
+ }
  g.fillStyle='white';for(let y of [5,44])g.fillRect(0,y,84,1)
  g.textAlign='center';g.textBaseline='middle'
  g.font='700 9px BC,Arial';g.fillText(city.toUpperCase(),42,12,75)
  g.font='700 30px Teko,Arial';g.strokeStyle='#0009';g.lineWidth=2
  g.strokeText(name.toUpperCase(),42,31,77);g.fillText(name.toUpperCase(),42,31,77)
  })
- return {zone,logo,accent:parseInt(accent.slice(1),16),color:parseInt(primary.slice(1),16)}
+ return {zone,logo,banner,style,seed,accent:parseInt(accent.slice(1),16),color:parseInt(primary.slice(1),16)}
 }
 window.RBMfield=(away,home,week,year,playoffs,view)=>{
  const a=normalize(away.replaceAll('.','')),b=normalize(home.replaceAll('.',''))
@@ -128,6 +153,50 @@ window.RBMfield=(away,home,week,year,playoffs,view)=>{
  const rect=(x,y,w,h,v)=>_zK1(x,y,x+w,y+h,v,v,v,v,0)
  const rgb=x=>_6B(x>>16,(x>>8)&255,x&255)
  const left=view-40,right=view+Math.max(1200,540*innerWidth/innerHeight)+50
+ // Home terraces and field patterns share the stadium's world coordinates.
+ const {style,seed}=art,homeInk=rgb(art.color),trim=rgb(art.accent)
+ const band=[200,100,50,100,200,50][style]
+ const turf=[0x688730,0x008479,0x005d38,0x85a826,0x067449,0x22ac65][style]
+ _oK1(.27)
+ rect(0,82,2600,438,rgb(turf))
+ _oK1(.10)
+ for(let x=300;x<2300;x+=2*band){
+  if(x+band<left||x>right)continue
+  if(style===2||style===5){
+   for(let row=0;row<6;row++)rect(x+band*(row%2),132+row*56,band,56,0)
+  }else rect(x,132,band,338,0)
+ }
+ _oK1(.24)
+ rect(0,0,2600,52,homeInk)
+ rect(0,550,2600,50,homeInk)
+ _oK1(1)
+ for(const y of [52,520]){
+  rect(0,y,2600,30,0)
+  rect(0,y+2,2600,26,homeInk)
+  rect(0,y+2,2600,2,trim)
+  rect(0,y+26,2600,2,trim)
+  for(let x=100;x<2500;x+=480){
+   if(x+480<left||x>right)continue
+   for(const [dx,dy,w,col,h] of art.banner)rect(x+2*dx,y+3+2*dy,2*w,2*h,col)
+   const panel=x+280
+   rect(panel,y+4,200,22,rgb(0x141922))
+   for(let k=0;k<10;k++){
+    const sx=panel+20*k
+    if(style===0||style===3){
+     rect(sx,y+4,20,22,k%2?trim:homeInk)
+     if(style===3)rect(sx,y+15,20,11,k%2?homeInk:trim)
+    }else if(style===1||style===4){
+     rect(sx+2,y+6,16,18,homeInk)
+     rect(sx+3,y+8,14,style===4?5:14,trim)
+     rect(sx+4,y+9,12,3,16777215)
+    }else{
+     const h=4+((seed>>>k)%8)*2
+     rect(sx,y+26-h,19,h,trim)
+     rect(sx+4,y+28-h,11,h-2,homeInk)
+    }
+   }
+  }
+ }
  if(window.RBMweather){
   const snowy=window.RBMweather===2
   _oK1(snowy?.18:.12)
@@ -140,8 +209,6 @@ window.RBMfield=(away,home,week,year,playoffs,view)=>{
    }
   }
  }
- _oK1(.075)
- for(let x=300;x<2300;x+=200)if(x+100>left&&x<right)rect(x,132,100,338,0)
  _oK1(.65)
  for(let i=1;i<100;i++){
  const x=300+20*i
