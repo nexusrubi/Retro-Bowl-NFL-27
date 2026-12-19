@@ -410,6 +410,7 @@ window.RBMscore=(...args)=>{
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 window.RBMpresent=()=>{
+ season17.match(!!frame||!!window.rbReplayActive)
  updateCallButton(!!frame)
  document.documentElement.classList.toggle('rbMatch',!!frame||!!window.rbReplayActive)
  tex.hidden=!frame

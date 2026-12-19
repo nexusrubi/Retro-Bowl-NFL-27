@@ -126342,6 +126342,7 @@ function _Ge(_dm, _em) {
 	_dm._9n = _et2;
 }
 function gml_Room_rm_home_Create(_dm, _em) {
+ season17.home()
 	_gs2(_sf2(_9G("Background")), global._rn);
 }
 function _He(_dm, _em) {
