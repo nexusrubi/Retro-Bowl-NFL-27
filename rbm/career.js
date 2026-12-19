@@ -1,4 +1,5 @@
 function rbTone(p){
+ if(_5n(p,'rbCustom'))return skinColors[_5n(p,'skin')].slice(1).match(/../g).map(v=>parseInt(v,16))
  if(_5n(p,'rbCreated'))return
  const rgb=RBMtones[_5n(p,'fname')+' '+_5n(p,'lname')]
  if(rgb)_yn(p,'skin',rgb[1]<96?0:rgb[1]<156?1:2)
@@ -66,10 +67,11 @@ function openCareer(auto=false){
  if(!club||club._sp==null||club._sp<0)return
  const roster=Array.from({length:_1n(club._sp)},(_,i)=>_4n(club._sp,i))
  if(!roster.length)return
+ if(window.draftRecord&&!roster.some(p=>_5n(p,'rbFocus')))importRookie(club,roster)
  const save=()=>_Qr(club,club)
  function home(p){
  if(!window.playerTeam){dashboard(p);return}
- localStorage.setItem('proName'+playerTeam[0],position(p)+' '+_5n(p,'lname'))
+ localStorage.setItem('proName'+proKey(),position(p)+' '+_5n(p,'lname'))
  document.body.classList.remove('playerOnly')
  panel.close()
  }
@@ -133,7 +135,12 @@ function openCareer(auto=false){
  btn.onclick=()=>{select.selectedIndex=(select.selectedIndex+1)%select.length;select.onchange?.();update()}
  update()
  }
- cycle(skin,'Skin • ')
+ const look={skin:1,rbFace:0,rbHair:0,rbHairColor:0}
+ skin.hidden=true
+ const edit=document.createElement('button')
+ edit.textContent='Appearance'
+ edit.onclick=()=>editLook(look,result=>{Object.assign(look,result);edit.replaceChildren(rbPortrait(look,window.playerTeam),' Edit')})
+ skin.after(edit)
  const choices=document.createElement('div')
  choices.className='positions'
  sel.hidden=true
@@ -154,7 +161,7 @@ function openCareer(auto=false){
  if(!valid()||!slots.includes(+sel.value))return
  const old=+sel.value,index=roster.indexOf(old),pos=_5n(old,'position')
  const p=_X41(club,club,pos,0,2,4)
- const data={rbDrill:'skill',rbHeight:height,skin:Number($('#skin').value),fname:inputs[0].value.trim(),lname:inputs[1].value.trim(),age:21,teamid:club._Er,signed_year:-1,contract:2,condition:100,salary:_5n(old,'salary'),rbCreated:1,rbFocus:1,rbLevel:0,skill_points:0}
+ const data={rbDrill:'skill',rbHeight:height,...look,face_x:look.rbHair,face_y:look.rbFace,rbCustom:1,fname:inputs[0].value.trim(),lname:inputs[1].value.trim(),age:21,teamid:club._Er,signed_year:-1,contract:2,condition:100,salary:_5n(old,'salary'),rbCreated:1,rbFocus:1,rbLevel:0,skill_points:0}
  keys.forEach((k,i)=>{data[k]=values[i];data['max_'+k]=12})
  for(const k in data)_yn(p,k,data[k])
  for(const q of roster)_yn(q,'rbFocus',0)
@@ -169,7 +176,7 @@ function openCareer(auto=false){
  const back=main.querySelector('#backBuild')
  if(roster.some(q=>_5n(q,'rbCreated')))back.remove()
  else back.onclick=builder
- if(window.playerTeam){
+ if(window.playerTeam&&!campus){
  const team=depth[club._Er]
  main.querySelector('p').textContent='QB, RB or WR • Choose a player to start in his position. Unrated players use rookie stats.'
  for(const [full,pos,group,num,h] of team){
@@ -258,6 +265,14 @@ function openCareer(auto=false){
  bonus.id='bonus'
  bonus.onclick=()=>rewards(p)
  main.querySelector('h2').append(bonus)
+ const edit=document.createElement('button')
+ edit.id='look';edit.append(rbPortrait(getLook(p),window.playerTeam),' Edit')
+ edit.onclick=()=>editLook(getLook(p),result=>{
+ for(const [k,v] of Object.entries(result))_yn(p,k,v)
+ _yn(p,'rbCustom',1);_yn(p,'face_x',result.rbHair);_yn(p,'face_y',result.rbFace)
+ save();dashboard(p)
+ })
+ main.querySelector('h2').prepend(edit)
  main.querySelector('strong').textContent=position(p)+'   /   LEVEL '+(a.level+1)
  const sel=main.querySelector('select')
  for(const key of ['skill','strength','speed','stamina']){
@@ -284,7 +299,7 @@ function openCareer(auto=false){
  button.onclick=()=>{_yn(p,'rbHeight',h+step);save();dashboard(p)}
  }
  main.querySelector('strong').after(stature)
- localStorage.setItem('proName'+playerTeam[0],position(p)+' '+_5n(p,'lname'))
+ localStorage.setItem('proName'+proKey(),position(p)+' '+_5n(p,'lname'))
  change.remove()
  }
  const role=_5n(p,'position')
@@ -321,7 +336,7 @@ function openCareer(auto=false){
  if(window.playerTeam){
 
  play.classList.add('kickoff')
- const result=localStorage.getItem('lastGame'+playerTeam[0])
+ const result=localStorage.getItem('lastGame'+proKey())
  if(result)main.querySelector('strong').append('   /   '+result)
  bonus.textContent='TRAINING + CODES  ('+(Number(_5n(p,'rbBank'))||0)+')'
  return
@@ -344,6 +359,11 @@ function pickProTeam(){
  p.className='personal'
  p.innerHTML='<header>MY PRO  /  CHOOSE YOUR TEAM<button>BACK</button></header><main class="clubs"></main>'
  p.querySelector('button').onclick=()=>p.close()
+ for(const key of Object.keys(localStorage).filter(k=>k.startsWith('rbDraft25-'))){
+ const record=JSON.parse(localStorage.getItem(key)),btn=document.createElement('button')
+ btn.textContent=record.team+' • '+record.info.lname+' / '+record.schoolName+' DRAFT'
+ btn.onclick=()=>launchDraft(record);p.querySelector('main').append(btn)
+ }
  const last=localStorage.getItem('lastPro')
  for(const t of [...RBMteams].sort((a,b)=>(b[0]===last)-(a[0]===last))){
  const btn=document.createElement('button')
@@ -352,17 +372,7 @@ function pickProTeam(){
  btn.innerHTML='<img alt=""><span></span>'
  btn.firstChild.src=t[5]
  btn.lastChild.textContent=t[2]+(profile?' • RESUME '+profile:'')
- btn.onclick=()=>{
- window.playerTeam=t
- localStorage.setItem('lastPro',t[0])
- p.style.setProperty('--club',t[3])
- p.style.setProperty('--trim',t[4])
- p.oncancel=e=>e.preventDefault()
- p.innerHTML='<header>MY PRO<button>MAIN MENU</button></header><main><h2>Opening '+t[2]+'…</h2></main>'
- p.querySelector('button').onclick=()=>location.reload()
- document.body.classList.add('playerOnly')
- document.getElementById('play').click()
- }
+ btn.onclick=()=>{localStorage.setItem('lastPro',t[0]);launchPlayer(t)}
  p.querySelector('main').append(btn)
  }
  p.showModal()
@@ -371,7 +381,9 @@ function proWeek(c){
  const game=_JL(c,c,c._Hq)
  if(game<0)return c._Hq>=c._v91?'POSTSEASON':'BYE WEEK'
  const home=+_5n(game,'home_team')===+c._Er
- const rival=kits[+_5n(game,home?'away_team':'home_team')]
+ const opponent=+_5n(game,home?'away_team':'home_team')
+ if(campus)return (home?'VS ':'AT ')+campus.marks[opponent][1]
+ const rival=kits[opponent]
  return (home?'VS ':'AT ')+(RBMteams.find(t=>t[0]===rival?.[1])?.[2]||rival?.[0]||'OPPONENT')
 }
 
@@ -380,12 +392,12 @@ function proAdvance(c){
  if(game>=0){
  const away=c._Bc1[0],home=c._Bc1[1]
  const host=+_5n(game,'home_team')===+c._Er
- localStorage.setItem('lastGame'+playerTeam[0],'LAST GAME '+(host?home:away)+'–'+(host?away:home))
+ localStorage.setItem('lastGame'+proKey(),'LAST GAME '+(host?home:away)+'–'+(host?away:home))
  }
  c._gH=1
  do{
  _CL(c,c,false)
- if(c._Hq>=_KL(c,c)){_lz(c,c,true);_Qr(c,c);return}
+ if(c._Hq>=_KL(c,c)){if(campus&&collegeFinish(c))return;_lz(c,c,true);_Qr(c,c);return}
  _Bn1(c,c)
  }while(c._Hq>=c._v91&&_JL(c,c,c._Hq)<0)
  _in(14)

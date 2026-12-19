@@ -3,7 +3,7 @@ const schoolLogo=id=>missingMarks.has(id)?null:"college-logos/"+id+".png"
 let campus=null
 const collegePicker=document.createElement('dialog')
 collegePicker.id='collegePicker'
-collegePicker.innerHTML='<header>COLLEGE FOOTBALL<button>BACK</button></header><p>Pick your school for a 32-team league with generated players. Each school has separate save slots. Pick the same school to resume.</p><input type="search" placeholder="Search 763 schools" aria-label="Find a school"><main></main>'
+collegePicker.innerHTML='<header>COLLEGE FOOTBALL<button>BACK</button></header><select aria-label="College mode"><option value="pro">MY PRO • College to NFL Draft</option><option value="team">TEAM MODE • College saves</option></select><p>My Pro plays one college season before the NFL draft. Team Mode opens your original college saves.</p><input type="search" placeholder="Search 763 schools" aria-label="Find a school"><main></main>'
 document.body.append(collegePicker)
 collegePicker.querySelector('button').onclick=()=>collegePicker.close()
 collegePicker.onkeydown=e=>e.stopPropagation()
@@ -22,7 +22,16 @@ function schoolList(){
  btn.prepend(img)
  }
  btn.style.borderLeftColor='#'+row[4]
- btn.onclick=()=>{useSchool(row);collegePicker.close();document.getElementById('play').click()}
+ const personal=collegePicker.querySelector('select').value==='pro'
+ const draft=personal&&localStorage.getItem(draftKey(row[0]))
+ if(draft)btn.append(' • NFL DRAFT')
+ btn.onclick=()=>{
+ collegePicker.close()
+ if(draft){showDraft(JSON.parse(draft));return}
+ useSchool(row)
+ if(personal)launchPlayer(campus.marks[0])
+ else document.getElementById('play').click()
+ }
  list.append(btn)
  }
  if(!list.children.length)list.textContent='No schools found.'
@@ -30,6 +39,7 @@ function schoolList(){
 }
 document.getElementById('college').onclick=()=>{schoolList();collegePicker.showModal()}
 collegePicker.querySelector('input').oninput=schoolList
+collegePicker.querySelector('select').onchange=schoolList
 function useSchool(school){
  localStorage.setItem('rbmSchool',school[0])
  const field=[school],used=new Set(['WAS','JAC'])

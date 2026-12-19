@@ -209,3 +209,17 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 #path.personal main:has(#ratings) button{padding:.35em .65em}
 #path.personal main:has(#ratings) meter{height:1.8em}
 #path.personal main:has(#ratings) small{font-size:.81em}
+#collegePicker select{width:100%;font:inherit;background:#0e2048;padding:.65em}
+#appearance{width:min(90vw,140dvh);box-sizing:border-box;font:clamp(9px,2.1dvh,16px) ProPixel;background:#101722;color:white}
+#appearance section{display:grid;grid-template-columns:38% 1fr;gap:3%;margin:2vh 0}
+#appearance main{height:auto;max-height:none;padding:0;display:grid;gap:1vh}
+#appearance label{display:flex;align-items:center;justify-content:space-between}
+#appearance select{font:inherit;width:60%;padding:.7em}
+#appearance button{font:inherit;padding:.7em}
+#appearance>button{width:100%;background:white;color:#151515}
+.playerPic{width:2em;height:2em;vertical-align:middle;image-rendering:pixelated}
+#appearance .playerPic{width:min(100%,48dvh);height:auto}
+#path #look{padding:.2em;font-size:.7em;margin-right:1em}
+#path .draft{text-align:center}
+#path .draft section{justify-content:center;gap:4em}
+#path .draft img,#path .draft canvas{width:12em;height:12em}

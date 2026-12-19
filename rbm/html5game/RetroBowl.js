@@ -60673,7 +60673,8 @@ function _EM(_dm, _em) {
 									}
 									;_HM._KM = _IM(_HM, _dm, true);
 									_HM._LM = _JM(_HM, _dm);
-									if(window.playerTeam){_HM._7q=_4n(_HM._CC,kits.findIndex(t=>t[1]===playerTeam[0]));_HM._901=0}
+									if(window.playerTeam)_HM._901=0;
+ if(window.playerTeam&&!campus){_HM._7q=_4n(_HM._CC,kits.findIndex(t=>t[1]===playerTeam[0]))}
  if(campus){
  for(let i=0;i<_1n(_HM._CC);i++){
  const team=_4n(_HM._CC,i)
@@ -77966,6 +77967,7 @@ function _8o1(_dm, _em) {
 	(_dm._ao1 = _um(_dm, _bo1));
 }
 function _lz(_dm, _em, _mm) {
+ if(campus&&!window.playerTeam&&hasPro(_Jm(_dm,_em,92))&&collegeFinish(_Jm(_dm,_em,92)))return
 	{
 			_Nm(_dm, _em, "s_start_new_season");
 			{
@@ -121365,7 +121367,7 @@ function _9a(_dm, _em) {
  get(100225)._9n=()=>setTimeout(()=>openCareer(),0)
  get(199501)._Vm="MAIN\r\nMENU"
  get(199501)._9n=()=>location.reload()
- get(100231)._9n=()=>document.getElementById("players").click()
+ if(campus){get(100231)._Vm="PLAYER";get(100231)._9n=()=>setTimeout(()=>openCareer(),0)}else get(100231)._9n=()=>document.getElementById("players").click()
  get(100227)._Vm=_JL(_dm,_em,get(92)._Hq)<0?"Advance":"Play"
  get(100227)._9n=()=>{window.proPlay=true}
  for(const id of [100233,100234,100237]){get(id)._g2=false;get(id)._dn=false}
@@ -134265,6 +134267,7 @@ function _j83(event) {
 					_U73[_g83] = -1;
 					break;
 			case "touchcancel":
+                    window.rbTapPending=false;
 					_g83 = _d83(_l83["identifier"]);
 					_U73[_g83] = -1;
 					break;
@@ -134274,7 +134277,8 @@ function _j83(event) {
 			default:
 					return
 			}
-			var _p83;
+			if(_g83<0)continue;
+            var _p83;
 			var _q83;
 			_p83 = _l83.clientX;
 			_q83 = _l83.clientY;
@@ -134301,7 +134305,8 @@ function _j83(event) {
 			_v83[_g83].y = _q83;
 			switch (event.type) {
 			case "touchstart":
-					_h83[_g83]._A63 = 1;
+					if(_g83===0)window.rbTapPending=true;
+                    _h83[_g83]._A63 = 1;
 					_v83[_g83]._w83 = _x83 | _y83 | _z83;
 					break;
 			case "touchcancel":
@@ -134317,7 +134322,8 @@ function _j83(event) {
 	}
 }
 function _A83(e) {
-	var _g83 = -1;
+	if(e.type==='pointercancel')window.rbTapPending=false
+ var _g83 = -1;
 	var type = "";
 	switch (e.type) {
 	case 'mousemove':
@@ -134386,7 +134392,8 @@ function _A83(e) {
 			_v83[_g83].y = _q83;
 			switch (type) {
 			case "start":
-					_h83[_g83]._A63 = 1;
+					if(_g83===0)window.rbTapPending=true;
+                    _h83[_g83]._A63 = 1;
 					_v83[_g83]._w83 = _x83 | _y83 | _z83;
 					break;
 			case "end":
@@ -184870,7 +184877,7 @@ function _9i5() {
 	return _Ii5 + "." + _Vo._7i5 + ".";
 }
 function _9o3(_0o3) {
-	return ((window.playerTeam?"pro22-"+playerTeam[0]+"-":campus?"college18-"+campus.id+"-":"")+_Vo._ci5 + _0o3)
+	return ((window.playerTeam?"pro22-"+proKey()+"-":campus?"college18-"+campus.id+"-":"")+_Vo._ci5 + _0o3)
 }
 var _Lj3 = 0;
 var _Pj3 = 1;
@@ -195155,6 +195162,12 @@ function _6E5() {
 }
 /*@this {yyIOManager} */
 function _AD5() {
+ // Preserve a tap that starts and ends entirely between two simulation ticks.
+ if(window.rbTapPending&&!_u83&&_h83[0]){
+ _h83[0]._A63=1
+ _v83[0]._w83=_x83|_y83|_z83
+ }
+
 	for (var _k83 = 0; _k83 < _h83.length; _k83++) {
 			var _l83 = _h83[_k83];
 			if (_l83._A63) {
@@ -195198,7 +195211,12 @@ function _AD5() {
 	}
 	this._tR3 = _s83;
 	this._uR3 = _t83;
-	this._xD5 = _u83;
+	this._xD5 = _u83 || (window.rbTapPending?1:0);
+ if(window.rbTapPending&&!_u83&&_h83[0]){
+ _h83[0]._A63=0
+ _v83[0]._w83=0
+ }
+ window.rbTapPending=false;
 	if ((this._xD5 & 1) != 0) {
 			this._A63[0] = 1;
 			if (((this._yD5 ^ this._xD5) & 0x1) != 0) {
