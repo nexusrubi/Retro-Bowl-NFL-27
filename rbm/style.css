@@ -3,3 +3,9 @@ body{margin:0;overflow:hidden;background:black}canvas{touch-action:none}aside{po
 @font-face{font-family:Barlow;src:url(fonts/Barlow-ExtraBold.ttf);font-weight:800}
 @font-face{font-family:BC;src:url(fonts/BarlowCondensed-Bold.ttf);font-weight:700}
 @font-face{font-family:Teko;src:url(fonts/Teko-Bold.ttf);font-weight:300 700}
+#broadcast{width:min(920px,92vw);padding:14px;max-height:92dvh;border-radius:16px;background:#0b1321;box-sizing:border-box}
+#broadcast main{display:grid;grid-template-columns:repeat(3,1fr);height:auto;max-height:calc(88dvh - 68px);gap:8px;margin-top:12px}
+#broadcast main button{text-align:left;padding:10px;background:#192941;border:1px solid #334761;font:700 clamp(13px,1.6vw,18px) BC,Arial}
+#broadcast canvas{display:block;width:100%;margin:9px auto 2px}
+#broadcast main button:is(:hover,.selected){border-color:#afff4d;color:#afff4d;background:#1b3437}
+@media(max-width:650px){#broadcast main{grid-template-columns:1fr}#broadcast canvas{max-width:340px}}
