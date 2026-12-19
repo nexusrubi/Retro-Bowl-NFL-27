@@ -93841,6 +93841,7 @@ function _jO1(_dm, _em) {
 }
 function _3x(_dm, _em) {
  if(!window.rbReplayActive&&!window.rbReplayPending)return
+ if(!window.rbReplayActive)_dm.rbEnd=[_dm.x,_dm.y,_dm._au1,_dm._Us,_dm._2t,_dm._bn,_dm._Qb,_dm._iO1,_dm._bu1]
 	{
 			;var _Cq = _1n(_dm._Uw);
 			if (yyfless(_Cq, 1)) {
@@ -93943,9 +93944,9 @@ function _Pw(_dm, _em) {
 	{
 			_Nm(_dm, _em, "s_end_replay");
 if(window.rbReplayActive){
- for(const actor of Object.values(_Qm(100))){
- const count=_1n(actor._Uw)
- if(count){global._Yw=count-.001;_3x(actor,_dm)}
+ for(const o of Object.values(_Qm(100)))if(o.rbEnd){
+ [o.x,o.y,o._au1,o._Us,o._2t,o._bn,o._Qb,o._iO1,o._bu1]=o.rbEnd
+ o.rbEnd=null
  }
 }
 window.rbReplayActive=false;
