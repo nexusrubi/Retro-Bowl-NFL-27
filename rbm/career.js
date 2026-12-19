@@ -21,6 +21,7 @@ function rbTrain(p){
 }
 const pathPanel=document.createElement('dialog')
 pathPanel.id='path'
+pathPanel.addEventListener('keydown',event=>event.stopPropagation())
 document.body.append(pathPanel)
 function openCareer(){
  const panel=pathPanel
@@ -28,19 +29,21 @@ function openCareer(){
  panel.querySelector('button').onclick=()=>panel.close()
  const main=panel.querySelector('main')
  panel.showModal()
- main.textContent='Open or start a save, finish the introduction, then tap the top edge and choose Career to select your player.'
+ panel.onclose=null
+ main.textContent='Finish the introduction and open MY PRO from your team home screen.'
  if(typeof global==='undefined'||!global||typeof _Qm!=='function')return
  const club=Object.values(_Qm(92))[0]
  if(!club||club._sp==null||club._sp<0)return
  const roster=Array.from({length:_1n(club._sp)},(_,i)=>_4n(club._sp,i))
  if(!roster.length)return
+ const save=()=>_Qr(club,club)
  const name=p=>_5n(p,'fname')+' '+_5n(p,'lname')
  const position=p=>['','QB','RB','TE','WR','OL','DL','LB','DB','DB','K'][_5n(p,'position')]||'ST'
  function builder(){
  const keys=['skill','strength','speed','stamina']
  const profiles={1:[[6,6,3,5],[10,10,7,10]],2:[[4,5,6,5],[6,9,10,9]],4:[[6,3,6,5],[10,6,10,8]]}
  const slots=[1,2,4].flatMap(pos=>roster.filter(q=>Number(_5n(q,'position'))===pos))
- main.innerHTML='<section><b>CREATE PRO</b><button id="track">Use current player</button></section><section><input placeholder="First name" maxlength="10"><input placeholder="Last name" maxlength="13"></section><section><select id="skin" aria-label="Skin tone"><option value="0">Dark</option><option value="1" selected>Medium</option><option value="2">Light</option></select><select id="slot" aria-label="Replace starter"></select></section><div id="ratings"></div><section><strong></strong><button id="start">Start career</button></section><small>One rookie per roster. Replaces the selected player. Saves with your next game save.</small>'
+ main.innerHTML='<section><b>CREATE PRO</b><button id="track">Play as starter</button></section><section><input placeholder="First name" maxlength="10"><input placeholder="Last name" maxlength="13"></section><section><select id="skin" aria-label="Skin tone"><option value="0">Dark</option><option value="1" selected>Medium</option><option value="2">Light</option></select><select id="slot" aria-label="Replace starter"></select></section><div id="ratings"></div><section><strong></strong><button id="start">Start career</button></section><small>One rookie per roster. Replaces the selected player. Saves with your next game save.</small>'
  const $=s=>main.querySelector(s),sel=$('#slot'),start=$('#start')
  $('#track').onclick=choose
  for(const q of slots)sel.add(new Option(position(q)+' / '+name(q),q))
@@ -72,6 +75,33 @@ function openCareer(){
  }
  for(const input of inputs)input.oninput=()=>start.disabled=!valid()
  sel.onchange()
+ const skin=$('#skin')
+ const bar=sel.parentElement
+ function cycle(select,caption){
+ const btn=document.createElement('button')
+ select.hidden=true
+ select.after(btn)
+ const update=()=>btn.textContent=caption+select.selectedOptions[0].text+' >'
+ btn.onclick=()=>{select.selectedIndex=(select.selectedIndex+1)%select.length;select.onchange?.();update()}
+ update()
+ }
+ cycle(skin,'')
+ const choices=document.createElement('div')
+ choices.className='positions'
+ sel.hidden=true
+ bar.prepend(choices)
+ const note=main.querySelector('small')
+ slots.forEach((q,i)=>{
+ const pick=document.createElement('button')
+ pick.textContent=position(q)+(position(q)==='WR'?slots.slice(0,i+1).filter(r=>position(r)==='WR').length:'')
+ pick.onclick=()=>{
+ sel.selectedIndex=i;sel.onchange()
+ for(const option of choices.children)option.classList.toggle('current',option===pick)
+ note.textContent='Replaces '+name(q)+' • One rookie per roster'
+ }
+ choices.append(pick)
+ })
+ choices.firstChild.click()
  start.onclick=()=>{
  if(!valid()||!slots.includes(+sel.value))return
  const old=+sel.value,index=roster.indexOf(old),pos=_5n(old,'position')
@@ -82,12 +112,14 @@ function openCareer(){
  for(const q of roster)_yn(q,'rbFocus',0)
  _RM(club._sp,index,p)
  roster[index]=p
+ save()
  dashboard(p)
  }
  }
  function choose(){
- main.innerHTML='<h2>Choose your player</h2><p>Play your regular schedule. Reach milestones to improve one attribute. Progress follows this roster and saves with the game.</p>'
+ main.innerHTML='<h2>Choose your player</h2><p>Choose your position. Earn a training point for every milestone.</p>'
  for(const p of roster){
+ if(!proRoles[_5n(p,'position')])continue
  rbTone(p)
  const row=document.createElement('article')
  row.textContent=position(p)+'   '+name(p)
@@ -96,6 +128,7 @@ function openCareer(){
  btn.onclick=()=>{
  for(const q of roster)_yn(q,'rbFocus',Number(q===p))
  _yn(p,'rbLevel',rbPath(p).level)
+ save()
  dashboard(p)
  }
  row.append(btn);main.append(row)
@@ -116,12 +149,39 @@ function openCareer(){
  sel.value=[...sel.options].find(o=>o.value===preferred&&!o.disabled)?.value||[...sel.options].find(o=>!o.disabled)?.value||'skill'
  sel.onchange=()=>_yn(p,'rbDrill',sel.value)
  sel.onchange()
- main.querySelector('button').onclick=choose
+ const change=main.querySelector('button')
+ change.onclick=choose
+ const role=_5n(p,'position')
+ main.querySelector('p').textContent=proHelp[role]||'Choose a QB, RB or WR for position lock.'
+ const play=document.createElement('button')
+ play.textContent='Continue >'
+ play.className='current'
+ play.onclick=()=>{
+ panel.close()
+ const next=_Jm(club,club,100227)
+ if(next&&next._9n&&next._dn!==false)_pm(next,next,next._9n)
+ }
+ main.append(play)
+ const train=document.createElement('button')
+ sel.hidden=true;sel.after(train)
+ const refresh=()=>train.textContent=sel.selectedOptions[0]?.text+' >'
+ train.onclick=()=>{
+ for(let i=0;i<sel.length;i++){
+ sel.selectedIndex=(sel.selectedIndex+1)%sel.length
+ if(!sel.selectedOptions[0].disabled)break
+ }
+ sel.onchange();save();refresh()
+ }
+ refresh()
+ const exit=document.createElement('button')
+ exit.textContent='Team mode'
+ exit.onclick=()=>{for(const q of roster)_yn(q,'rbFocus',0);save();panel.close()}
+ main.append(exit)
  if(!roster.some(q=>_5n(q,'rbCreated'))){
  const create=document.createElement('button');create.textContent='Create pro';create.onclick=builder;main.append(create)
  }
  }
  const active=roster.find(p=>_5n(p,'rbFocus'))
  const created=roster.find(p=>_5n(p,'rbCreated'))
- if(active!=null)dashboard(active);else if(created!=null)choose();else builder()
+ if(active!=null&&proRoles[_5n(active,'position')])dashboard(active);else if(created!=null)choose();else builder()
 }

@@ -81884,6 +81884,7 @@ function _rv1(_dm, _em) {
 	(_dm._sv1 = _um(_dm, _tv1));
 }
 function _tv1(_dm, _em) {
+ if(proBall?.pro?.role===4&&proBall.pro.hero&&proBall._qA===3&&_dm._K71&&proBall.pro.hero!==_dm)return false;
 	{
 			if (yyfgreater(_dm._S71, 20)) {
 					return false
@@ -85219,6 +85220,7 @@ function _wA1(_dm, _em) {
 }
 function _yA1(_dm, _em) {
  _dm.rbSteer=null;
+ if(proBall?.pro&&proBall.pro.hero!==_dm)return;
 	{
 			if (!yyGetBool(_Jm(_dm, _em, global._Rw)._J71)) {
 					return
@@ -91307,7 +91309,7 @@ function _jE1(_dm, _em) {
 									_sI1._Oo = 1;
 									_sI1._ky = 10;
 									_sI1._r11 = (-15);
-									if ((yyGetBool(_5n(_Jm(_dm, _em, 92)._uA, "op_kickoffs"))) && (yyGetBool(yyfnotequal(_sI1._Mo, _sI1._No))) && (yyGetBool(!yyGetBool(_Jm(_dm, _em, 92)._so))) && (yyGetBool(!yyGetBool(_4C(_sI1, _dm))))) {
+									if ((!hasPro(_Jm(_dm,_em,92))&&yyGetBool(_5n(_Jm(_dm, _em, 92)._uA, "op_kickoffs"))) && (yyGetBool(yyfnotequal(_sI1._Mo, _sI1._No))) && (yyGetBool(!yyGetBool(_Jm(_dm, _em, 92)._so))) && (yyGetBool(!yyGetBool(_4C(_sI1, _dm))))) {
 											{
 													_sI1._Oo = 99;
 													_sI1._qA = 2;
@@ -117280,6 +117282,7 @@ function _C8(_dm, _em) {
 	;if (yyfnotequal(_dm._wu1, 3)) {
 			{
 					var _uk2 = 0.75;
+ proRun(_dm,_Jm(_dm,_em,_F71));
  if(_dm.rbSteer&&!_Jm(_dm,_em,_F71)._Lu1&&_dm._K71&&_dm._wu1===2&&_Jm(_dm,_em,global._Rw)._J71===_dm.id&&!_dm._uv1){
  const [dx,dy]=_dm.rbSteer
  _dm._I71=Math.atan2(-dy,dx)*180/Math.PI
@@ -117833,6 +117836,7 @@ function _F8(_dm, _em) {
 	;_7g1(_dm, _em);
 if(!rbDrawCatch(_dm,_Jm(_dm,_em,_F71)))_9s(_dm, _dm._Us, _dm._2t, _dm.x, yyfminus(_Mm(_dm.y), _Mm(_dm._mk2)), _dm._bn, _dm._cn, 0, 16777215, 1);
 	_is();
+ proMark(_dm);
 }
 function _G8(_dm, _em) {
 	if (!yyGetBool(global._UO)) {
@@ -118235,7 +118239,7 @@ function _R8(_dm, _em) {
 	if (yyCompareVal(_0l2, 0, g_GMLMathEpsilon, false) == 0) {
 			_1l2 = 0;
 	}
-	switch (_1l2) {
+	if(!proStep(_dm,_Jm(_dm,_em,99)))switch (_1l2) {
 	case 0:
 			{
 					_rs1(_dm, _em);

@@ -63,3 +63,32 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 #path #start{background:#067739}
 #path article,#path section{margin:.28em 0;min-height:1.85em}#path article button{padding:.16em .6em}#path main{scrollbar-width:thin}
 #rbOptionsDock:has(#rbOptionsMenu[hidden] #tv[hidden]){visibility:hidden}#rbOptionsDock #rbOptions{background:#1542ab;border:2px solid white;font-family:monospace}
+@font-face{font-family:ProPixel;src:url(fonts/Retro.ttf)}
+#path{font:normal calc(7.5 * var(--u))/1.46 ProPixel,monospace;letter-spacing:0}
+#path header{height:4em;font-size:1.12em;letter-spacing:0;background:#1351d4}
+#path main{height:calc(100% - 5em);width:91%}
+#path button,#path input{font:inherit;line-height:1.35;padding:.58em .7em;background:#3069ff;border:.23em solid white;box-shadow:.27em .27em #073899;border-radius:.37em;text-transform:uppercase}
+#path button:hover{background:#124ac8}
+#path input{background:#104ac6;text-transform:none}
+#path b,#path strong{font-weight:normal}
+#path section,#path article{margin:.62em 0;gap:.6em;min-height:2.5em}
+#path .positions{display:flex;gap:.65em}
+#path .positions button{min-width:6em}
+#path .current,#path #start{background:#ffdc00;color:#172e73}
+#path article{border:0}
+#path article button{padding:.35em .8em}
+#path small,#path p{font-size:.89em;line-height:1.65}
+#path main>button{margin-right:.7em}
+#path meter,#path progress{height:2.3em;accent-color:#ffda00}
+#path select[hidden]{display:none}
+#path h2{font-size:1.35em}
+#path #ratings{background:#1754dc;padding:.05em 1em}
+#path main:has(progress) article{min-height:1.9em;margin:.32em 0}
+#path main:has(progress) progress{height:1.4em}
+#path button.current:hover,#path button.current{background:#ffdc00;color:#102572}
+#path header{font:inherit}
+#rbOptionsDock #rbOptions,#rbOptionsDock #rbOptionsMenu button{font:clamp(8px,1.3dvh,14px) ProPixel,monospace;background:#3069ff;border:2px solid white;border-radius:4px;box-shadow:2px 2px #103383}
+#rbOptionsDock #rbOptionsMenu{border:2px solid white;background:#1654dc}
+#path .positions button.current{background:#ffdc00;color:#102572}
+#path main:has(progress) h2{margin:.35em 0}
+#path main:has(progress) p{min-height:3.4em}

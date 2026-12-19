@@ -1,0 +1,139 @@
+// One controller per football. A new formation resolves its own on-field actors.
+const proRoles={1:'QB',2:'RB',4:'WR'}
+const proHelp={1:'Drag back and release to pass. Pull forward to scramble. Teammates run after the catch.',2:'Tap or press Space for a handoff. Drag or use WASD to cut once you have the ball.',4:'Tap or press Space to snap. Drag or use WASD to run your route. Tap again or press Space to call for a pass.'}
+let proBall=null
+function proAction(){
+ const b=proBall
+ if(!b?.pro||b.pro.role===1||!window.RBMlive||pathPanel.open||b._Lu1)return
+ if(b._qA===0)b.pro.snap=true
+ else if(b._qA===2)b.pro.call=true
+}
+document.getElementById('canvas').addEventListener('pointerdown',proAction)
+addEventListener('keydown',e=>{
+ if(!e.repeat&&e.code==='Space'&&proBall?.pro&&window.RBMlive&&!pathPanel.open){e.preventDefault();proAction()}
+})
+function proInit(b){
+ const c=_Jm(b,b,92)
+ if(c._LF||c._sp==null)return null
+ for(let i=0;i<_1n(c._sp);i++){
+ const id=_4n(c._sp,i),role=Number(_5n(id,'position'))
+ if(!proRoles[role]||!_5n(id,'rbFocus'))continue
+ const players=Object.values(_Qm(102))
+ const hero=players.find(o=>o._4q===id&&o._K71)
+ if(hero)hero.proStar=true
+ return {id,hero,role,players,ticks:0}
+ }
+ return null
+}
+function proStep(b,m){
+ proBall=b
+ if(b.pro===undefined)b.pro=proInit(b)
+ const pro=b.pro
+ if(!pro||b._Lu1)return false
+ if(m._Lo===3)return false
+ if(m._Lo)return proKick(b)
+ const {hero,role}=pro
+ if(role===1&&hero)return false
+ if(b._qA===0){
+ b.x=m._Vg1;b.y=m._Xg1
+ if(hero&&!pro.snap){_Is1(b,b);return true}
+ if(!hero&&++pro.ticks<40)return true
+ pro.ticks=0
+ _Ts1(b,b);_wz(b,116);_wz(b,118)
+ if(hero&&role===2){
+ b._qA=19;m._Rs1=_Vo._Ys();m._Ss1=true
+ }else b._qA=2
+ return true
+ }
+ if(b._qA!==2)return false
+ const qb=pro.players.find(o=>o.id===b._J71)
+ if(!qb)return false
+ if(!_Ys1(qb._Zs1)&&!__s1(qb,b)&&qb._S71<10)_0t1(qb,b,11)
+ _Is1(b,qb)
+ const t=++pro.ticks
+ if(t<12||(!pro.call&&t<78))return true
+ const target=hero||pro.players.find(o=>o._4r===4)
+ if(!target){_it1(b,b,false);return true}
+ // Lead the receiver using the same drag and gravity as the game's forward pass.
+ const vx=Math.max(-2.6,Math.min(2.6,target._Rb)),vy=Math.max(-1.9,Math.min(1.9,target._Sb))
+ let dx,dy,v=5
+ for(let i=0;i<4;i++){
+ const frames=Math.max(8,8.75*v)
+ dx=Math.max(200,Math.min(2400,target.x+vx*frames))-qb.x
+ dy=Math.max(144,Math.min(456,target.y+vy*frames))-qb.y
+ const d=Math.hypot(dx,dy)
+ let low=1,high=100*qb._nt1
+ for(let j=0;j<10;j++){
+ const mid=(low+high)/2
+ if(mid*.986*(1-Math.pow(.986,8.75*mid))/.014<d)low=mid
+ else high=mid
+ }
+ v=high
+ }
+ pro.landing=[qb.x+dx,qb.y+dy]
+ b._8t1=Math.atan2(dy,dx)*180/Math.PI
+ b._mt1=v;b._ot1=v*.35;b._kt1=false;b._Us1=v/qb._nt1
+ _pt1(b,b)
+ return true
+}
+function proKick(b){
+ if(b._qA>2)return false
+ if(b._qA===0){
+ const m=_Jm(b,b,99)
+ b.x=m._Vg1;b.y=m._Xg1;_Is1(b,b)
+ if(++b.pro.ticks>=32){b._Rt1=50;b._qA=1}
+ return true
+ }
+ if(b._qA===1){
+ b._qA=2;_wz(b,10)
+ const k=_Jm(b,b,b._J71)
+ _0t1(k,b,14)
+ return true
+ }
+ if(b._J71>0){
+ const k=_Jm(b,b,b._J71)
+ _Is1(b,b)
+ if(Math.hypot(b.x-k.x,b.y-k.y)>12&&++b.pro.ticks<110)return true
+ b._8t1=(k._H71===-1?180:0)+_OF(-1,1)*Math.max(.8,5-.4*k._as1)
+ b._mt1=100*k._1u1;b._ot1=b._mt1*.4
+ _2u1(b,b)
+ return true
+ }
+ return false
+}
+function proRun(o,b){
+ if(!b.pro||b._Lu1||o._uv1||o._wu1!==2)return
+ if(b.pro.hero===o){
+ if(b.pro.role===4&&(b._qA===2||b._qA===3)){
+ let stick=window.RBMstick()
+ if(!stick&&b._qA===3&&b.pro.landing){
+ const dx=b.pro.landing[0]-o.x,dy=b.pro.landing[1]-o.y,d=Math.hypot(dx,dy)
+ stick=d>4?[dx/d,dy/d]:[0,0]
+ }
+ if(!stick)return
+ const [x,y]=stick
+ o._I71=Math.atan2(-y,x)*180/Math.PI
+ o._G71=1
+ o._Rb=o._Rb*.75+x*o._Ex1*3.9
+ o._Sb=o._Sb*.75+y*o._Ex1*2.9
+ }
+ }else if(o._K71&&b._qA===5&&b._J71===o.id){
+ o._I71=o._H71===1?0:180;o._G71=1
+ }
+}
+function proMark(o){
+ if(!o.proStar||!proBall?.pro||proBall.pro.hero!==o||proBall._Lu1||window.rbReplayActive)return
+ const b=proBall,role=b.pro.role
+ const hint=b._qA===0?(role===1?'QB':role===2?'RB  TAP':'WR  TAP'):b._qA===2&&role===4?'CALL':'YOU'
+ const y=o.y-57,w=hint.length*4+6
+ _zK1(o.x-w,y-8,o.x+w,y+8,0,0,0,0,0)
+ for(let j=0;j<5;j++)_zK1(o.x-5+j,y+8+j,o.x+5-j,y+9+j,65535,65535,65535,65535,0)
+ _Os(global._dw);_tt(1);_do(1);_3w(o,o,o.x,y,hint,1,1,0,65535,65535,65535,65535,1)
+}
+function hasPro(c){
+ for(let i=0;i<_1n(c._sp);i++){
+ const p=_4n(c._sp,i)
+ if(_5n(p,'rbFocus')&&proRoles[_5n(p,'position')])return true
+ }
+ return false
+}
