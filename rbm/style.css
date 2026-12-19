@@ -62,3 +62,4 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 #path h2{font:inherit;font-size:1.55em;margin:.5em 0}
 #path #start{background:#067739}
 #path article,#path section{margin:.28em 0;min-height:1.85em}#path article button{padding:.16em .6em}#path main{scrollbar-width:thin}
+#rbOptionsDock:has(#rbOptionsMenu[hidden] #tv[hidden]){visibility:hidden}#rbOptionsDock #rbOptions{background:#1542ab;border:2px solid white;font-family:monospace}

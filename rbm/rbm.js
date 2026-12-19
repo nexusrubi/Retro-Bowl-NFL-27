@@ -48,8 +48,8 @@ window.RBMstick=()=>{
  if(!len||document.querySelector('dialog[open]'))return null
  return [x/len,y/len]
 }
-addEventListener('pointermove',e=>{if(e.clientY<32)show()})
-addEventListener('pointerdown',e=>{if(e.clientY<40)show()})
+addEventListener('pointermove',e=>{if(e.clientY<32&&!pathPanel.open)show()})
+addEventListener('pointerdown',e=>{if(e.clientY<40&&!pathPanel.open)show()})
 for(const f of ['800 24px Barlow','700 24px BC','700 24px Teko'])document.fonts.load(f).then(()=>logos++)
 const teams={}
 for(const [code,,,color,,url] of RBMteams){
@@ -408,14 +408,15 @@ window.RBMscore=(...args)=>{
  else if(window.rbHighlight&&now-rbHighlight.time<1050)args[6]=rbHighlight.title
  frame=args
 }
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 window.RBMpresent=()=>{
- document.documentElement.classList.toggle('rbMatch',!!frame)
+ document.documentElement.classList.toggle('rbMatch',!!frame||!!window.rbReplayActive)
  tex.hidden=!frame
  if(!frame)return
  const now=performance.now()
  tex.classList.toggle('high',!!window.RBMdialog)
  if(window.rbReplayActive)frame[6]='INSTANT REPLAY'
- const age=performance.now()-tdAt,anim=age<2150&&!matchMedia("(prefers-reduced-motion: reduce)").matches;const id=JSON.stringify([n,logos,window.RBMweather,frame,anim?Math.floor(age/16):-1]),dirty=key!==id
+ const age=performance.now()-tdAt,anim=age<2150&&!reducedMotion.matches;const id=JSON.stringify([n,logos,window.RBMweather,frame,anim?Math.floor(age/16):-1]),dirty=key!==id
  if(dirty){paint(frame);if(anim)celebrate(age)}
  frame=null
  key=id

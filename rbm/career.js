@@ -1,4 +1,5 @@
 function rbTone(p){
+ if(_5n(p,'rbCreated'))return
  const rgb=RBMtones[_5n(p,'fname')+' '+_5n(p,'lname')]
  if(rgb)_yn(p,'skin',rgb[1]<96?0:rgb[1]<156?1:2)
  return rgb
@@ -39,8 +40,8 @@ function openCareer(){
  const keys=['skill','strength','speed','stamina']
  const profiles={1:[[6,6,3,5],[10,10,7,10]],2:[[4,5,6,5],[6,9,10,9]],4:[[6,3,6,5],[10,6,10,8]]}
  const slots=[1,2,4].flatMap(pos=>roster.filter(q=>Number(_5n(q,'position'))===pos))
- main.innerHTML='<section><b>CREATE PRO</b><button id="track">Use current player</button></section><section><input placeholder="First name" maxlength="10"><input placeholder="Last name" maxlength="13"></section><section>Replace<select></select></section><div id="ratings"></div><section><strong></strong><button id="start">Start career</button></section><small>One rookie per roster. Replaces the selected player. Saves with your next game save.</small>'
- const $=s=>main.querySelector(s),sel=$('select'),start=$('#start')
+ main.innerHTML='<section><b>CREATE PRO</b><button id="track">Use current player</button></section><section><input placeholder="First name" maxlength="10"><input placeholder="Last name" maxlength="13"></section><section><select id="skin" aria-label="Skin tone"><option value="0">Dark</option><option value="1" selected>Medium</option><option value="2">Light</option></select><select id="slot" aria-label="Replace starter"></select></section><div id="ratings"></div><section><strong></strong><button id="start">Start career</button></section><small>One rookie per roster. Replaces the selected player. Saves with your next game save.</small>'
+ const $=s=>main.querySelector(s),sel=$('#slot'),start=$('#start')
  $('#track').onclick=choose
  for(const q of slots)sel.add(new Option(position(q)+' / '+name(q),q))
  if(!slots.length){start.disabled=true;return}
@@ -75,7 +76,7 @@ function openCareer(){
  if(!valid()||!slots.includes(+sel.value))return
  const old=+sel.value,index=roster.indexOf(old),pos=_5n(old,'position')
  const p=_X41(club,club,pos,0,2,4)
- const data={fname:inputs[0].value.trim(),lname:inputs[1].value.trim(),age:21,teamid:club._Er,signed_year:-1,contract:2,condition:100,salary:_5n(old,'salary'),rbCreated:1,rbFocus:1,rbLevel:0,skill_points:0}
+ const data={skin:Number($('#skin').value),fname:inputs[0].value.trim(),lname:inputs[1].value.trim(),age:21,teamid:club._Er,signed_year:-1,contract:2,condition:100,salary:_5n(old,'salary'),rbCreated:1,rbFocus:1,rbLevel:0,skill_points:0}
  keys.forEach((k,i)=>{data[k]=values[i];data['max_'+k]=Math.min(limits[i],values[i]+3)})
  for(const k in data)_yn(p,k,data[k])
  for(const q of roster)_yn(q,'rbFocus',0)
