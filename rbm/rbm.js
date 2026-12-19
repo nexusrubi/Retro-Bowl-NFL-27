@@ -109,7 +109,7 @@ window.RBMfield=(away,home,week,year,playoffs,view)=>{
  const a=normalize(away.replaceAll('.','')),b=normalize(home.replaceAll('.',''))
  const id=[year,week,a,b].join('/')
  if(fixture!==id){
- fixture=id;gameWeek=week;postseason=week>=playoffs;art=null;pending=null;scorer="";resume()
+ fixture=id;gameWeek=week;postseason=week>=playoffs;art=null;pending=null;previous=null;tdAt=scoredAt=-5000;resume()
  const code=week+'-'+a+'-'+b
  let seed=0
  for(const ch of id)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0
@@ -174,8 +174,13 @@ show()
 const tex=document.createElement('canvas'),c=tex.getContext('2d')
 const quality=Math.min(2,Math.max(1,Math.ceil(Math.max(innerWidth,innerHeight)*devicePixelRatio/1000)));tex.width=800*quality;tex.height=124*quality;c.scale(quality,quality);c.translate(0,24)
 function box(x,y,w,h,f,r=0){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+let clockText='',clockPulse=0,scoredAt=-5000
 function type(t,x,y,size,f='#fff',max=150,italic=false,face=['BC','Barlow','Teko','Barlow','BC','BC','Teko','BC','Barlow'][n]){
  c.save();c.fillStyle=f;c.translate(x,y);if(italic)c.transform(1,0,-.16,1,0,0)
+ if(clockPulse&&clockText&&t===clockText){
+  const scale=1+.085*clockPulse
+  c.scale(scale,scale);c.shadowColor='#ffd361';c.shadowBlur=7*clockPulse*quality
+ }
  c.font=((face===foxFace||face===foxStrip)?'italic ':'')+(face===foxFace?900:face==='Barlow'?800:700)+' '+size*(face==='Teko'?1.23:face==='BC'?1.12:1)+'px '+face+',Arial'
  c.textAlign='center';c.textBaseline='alphabetic'
  let m=c.measureText(t)
@@ -245,6 +250,7 @@ for(const layer of window.rbmPxz[1].stack){
  face.load().then(()=>logos++).catch(()=>{})
 }
 function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
+ clockText=clock
  c.clearRect(0,-24,800,124)
  const accent=['#ebc477','#dadada','#ffd54d','#ff474a','#dadada','#dadada','#ff4b57','#ffca34','#fed486'][n]
  const barY=[4,23,2,19,7,20,4,23,5][n]-23
@@ -740,77 +746,40 @@ const football=new Image()
 football.onload=()=>logos++
 football.src='football.png'
 
-let scorer='',pending=null
+let pending=null
 function resume(){window.rbReplayPending=false;window.rbReplayActive=false}
 tex.id='gameScore'
 tex.hidden=true
 document.body.append(tex)
+const scoreName=document.createElement('div')
+scoreName.id='scoreName';scoreName.hidden=true;document.body.append(scoreName)
+window.RBMresultLogo=code=>teams[normalize(code)]?.logo
+function showScorer(code,name,now){
+ tdAt=scoredAt=now;until=0
+ const logo=window.RBMresultLogo(code)
+ scoreName.replaceChildren(...(logo?[logo.cloneNode()]:[]),name||'')
+}
 window.RBMtouchdown=(code,name)=>{
  const now=performance.now()
  if(now-tdAt<1000)return
- tdTeam=normalize(code.replaceAll('.',''));tdAt=now;scorer=name;pending=tdTeam
+ tdTeam=normalize(code.replaceAll('.',''));showScorer(tdTeam,name,now);pending=tdTeam
  window.rbReplayPending=true;window.rbCut=now+170
 }
 
-function celebrate(t){
- const u=Math.max(0,Math.min(1,t/2150)),open=Math.min(1,u*7,(1-u)*7)
- const {logo,color}=teams[tdTeam]||{}
- const hue=['#e7c47a','#7ecbff','#ffdc2b','#d7f343','#2edfff','#75adff','#ff3647','#ffd443','#f2d27d'][n]
- c.save()
- c.beginPath();c.rect(400-370*open,-23,740*open,123);c.clip()
- c.clearRect(0,-24,800,124)
- const grd=c.createLinearGradient(0,0,0,95)
- grd.addColorStop(0,color||'#1c3048');grd.addColorStop(1,'#080d15')
- poly([[35,-5],[765,-5],[731,82],[69,82]],grd)
- for(let i=0;i<10;i++){
- const x=(i*96+u*380)%940-80
- poly([[x,0],[x+30,0],[x-2,79],[x-32,79]],'#ffffff0c')
- }
- box(45,-6,710,4,hue);box(72,79,656,3,hue)
- const ease=1-Math.pow(1-Math.min(1,u*4),3)
- const enter=1-Math.pow(1-Math.max(0,Math.min(1,(u-.13)*5)),3)
- if(logo?.naturalWidth){
- c.save();c.globalAlpha=.16;c.drawImage(logo,202+u*66,-125,320,320);c.restore()
- const size=130-ease*40
- c.shadowColor='#0009';c.shadowBlur=8
- c.drawImage(logo,122-size/2,37-size/2,size,size);c.shadowBlur=0
- }
- for(let j=0;j<3;j++){
- const x=163+j*9+ease*8
- poly([[x,0],[x+5,0],[x-18,78],[x-23,78]],j===2?hue:'#ffffff55')
- }
- c.save();c.translate((1-ease)*110,0);c.globalAlpha=ease
- c.shadowColor='#000';c.shadowOffsetY=3
- type('TOUCHDOWN',397,scorer?26:39,scorer?48:65,'white',456,true,n===2?'Teko':'BC')
- c.restore()
- if(scorer){
- c.save();c.globalAlpha=enter
- poly([[190,52],[612,52],[604,78],[182,78]],'#060c18dc')
- type(scorer.toUpperCase(),397,65+15*(1-enter),22,hue,396,false,'Barlow')
- c.restore()
- }
- poly([[635,0],[750,0],[721,78],[612,78]],'#040915a6')
- type('+6',674,30,46,hue,77,true,'BC')
- type('POINTS',671,65,14,'white',73,false,'Barlow')
- box(284,-23,232,22,'#10141e')
- type(names[n]+'   /   '+tdTeam,400,-12,16,hue,209)
- const shine=u*1200-190
- poly([[shine,-4],[shine+30,-4],[shine-5,79],[shine-35,79]],'#ffffff39')
- c.restore()
-}
 let tdTeam="",tdAt=-5000,previous,stamp=0,headline='',until=0
 window.RBMscore=(...args)=>{
  const now=performance.now()
  if(previous&&now-stamp<2000&&args[0]===previous[0]&&args[1]===previous[1]){
  for(let i=0;i<2;i++){
  const points=Number(args[i+2])-Number(previous[i+2])
- const event=points===2&&window.rbNotice?.label==='SAFETY'&&rbNotice.end>now?'SAFETY':({1:'EXTRA POINT',2:'TWO POINTS',3:'FIELD GOAL',6:'TOUCHDOWN',7:'TOUCHDOWN',8:'TOUCHDOWN'})[points]
+ const event=points===2&&window.rbNotice?.label==='SAFETY'&&rbNotice.end>now?'SAFETY':({1:'EXTRA POINT',2:'TWO POINTS',3:'FIELD GOAL'})[points]
+ if(points>0)scoredAt=now
  if(points>=6&&points<=8){
  const teamCode=normalize(String(args[i]).replaceAll('.',''))
- if(pending!==teamCode){tdAt=now;tdTeam=teamCode;scorer=''}
+ if(pending!==teamCode||now-tdAt>2150)showScorer(teamCode,'',now)
  pending=null
  }
- if(event&&(points<6||now-tdAt<400)){headline=args[i].replaceAll('.','')+'  '+event;until=now+2350}
+ if(event){headline=args[i].replaceAll('.','')+'  '+event;until=now+2350}
  }
  }else {until=0;if(!pending)tdAt=-5000}
  previous=args.slice();stamp=now
@@ -823,13 +792,16 @@ window.RBMpresent=()=>{
  season17.match(!!frame||!!window.rbReplayActive)
  updateCallButton(!!frame)
  document.documentElement.classList.toggle('rbMatch',!!frame||!!window.rbReplayActive)
+ scoreName.hidden=!frame||performance.now()-tdAt>=2150
  tex.hidden=!frame
  if(!frame)return
  const now=performance.now()
  tex.classList.toggle('high',!!window.RBMdialog)
  if(window.rbReplayActive)frame[6]='INSTANT REPLAY'
- const notice=window.rbNotice?.end>now?rbNotice:null;const age=performance.now()-tdAt,anim=age<2150&&!reducedMotion.matches;const id=JSON.stringify([n,logos,notice,window.rbSpot,window.RBMweather,frame,anim?Math.floor(age/16):-1]),dirty=key!==id
- if(dirty){paint(frame);if(anim)celebrate(age);else if(notice)bulletin(notice)}
+ const notice=window.rbNotice?.end>now?rbNotice:null;const age=now-scoredAt
+ clockPulse=age<900&&!reducedMotion.matches?Math.sin(Math.PI*Math.floor(age/30)/30):0
+ const id=JSON.stringify([n,logos,notice,window.rbSpot,window.RBMweather,frame,clockPulse]),dirty=key!==id
+ if(dirty){paint(frame);if(notice&&scoreName.hidden)bulletin(notice)}
  frame=null
  key=id
 }

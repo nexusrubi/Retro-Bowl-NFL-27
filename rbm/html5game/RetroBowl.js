@@ -88205,7 +88205,7 @@ function _1E1(_dm, _em) {
 											;{
 													_dr(48663492);
 													_dm._fE1 = _fr(_dm._fE1, 4137727317);
-													_dm._fE1[_gr(_dm._Mo)] = yyfplus(_dm._fE1[_gr(_dm._Mo)], 3);
+													_dm._fE1[_gr(_dm._Mo)] = yyfplus(_dm._fE1[_gr(_dm._Mo)], 3);window.RBMresults.points(_dm);
 											}
 											;if ((yyGetBool(yyfequal(_dm._rV, 5))) && (yyGetBool(yyfnotequal(_dm._fE1[_im(_dm._Mo, _dm._fE1)], _dm._fE1[_im(!yyGetBool(_dm._Mo) ? 1 : 0, _dm._fE1)]))) && (yyGetBool(_KD1(_dm, _em)))) {
 													{
@@ -88397,7 +88397,7 @@ function _1E1(_dm, _em) {
 							{
 									_dr(48663492);
 									_dm._fE1 = _fr(_dm._fE1, 4137727317);
-									_dm._fE1[_gr(_dm._Mo)] = yyfplus(_dm._fE1[_gr(_dm._Mo)], 6);
+									_dm._fE1[_gr(_dm._Mo)] = yyfplus(_dm._fE1[_gr(_dm._Mo)], 6);window.RBMresults.points(_dm);
 							}
 							;_dm._Ug1 = _dm._Mo;
 							_Rv1(_dm, _em, 6);
@@ -88747,7 +88747,7 @@ function _1E1(_dm, _em) {
 											{
 													_dr(48663492);
 													_dm._fE1 = _fr(_dm._fE1, 4137727317);
-													_dm._fE1[_gr(_dm._Mo)] = yyfplus(_dm._fE1[_gr(_dm._Mo)], 1);
+													_dm._fE1[_gr(_dm._Mo)] = yyfplus(_dm._fE1[_gr(_dm._Mo)], 1);window.RBMresults.points(_dm);
 											}
 											;_dm._Ug1 = _dm._Mo;
 									}
@@ -89056,7 +89056,7 @@ function _1E1(_dm, _em) {
 											{
 													_dr(48663492);
 													_dm._fE1 = _fr(_dm._fE1, 4137727317);
-													_dm._fE1[_gr(_dm._Mo)] = yyfplus(_dm._fE1[_gr(_dm._Mo)], 2);
+													_dm._fE1[_gr(_dm._Mo)] = yyfplus(_dm._fE1[_gr(_dm._Mo)], 2);window.RBMresults.points(_dm);
 											}
 											;_dm._Ug1 = _dm._Mo;
 									}
@@ -90098,7 +90098,7 @@ function _qY(_dm, _em, _mm) {
 																			{
 																					_dr(49515460);
 																					_dH1._fE1 = _fr(_dH1._fE1, 1906043068);
-																					_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 6);
+																					_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 6);window.RBMresults.points(_dH1);
 																			}
 																			;_dH1._3C = 17;
 																			break;
@@ -90112,7 +90112,7 @@ function _qY(_dm, _em, _mm) {
 																									{
 																											_dr(49515460);
 																											_dH1._fE1 = _fr(_dH1._fE1, 1906043068);
-																											_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 2);
+																											_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 2);window.RBMresults.points(_dH1);
 																									}
 																									;_dH1._3C = 17;
 																									break;
@@ -90122,7 +90122,7 @@ function _qY(_dm, _em, _mm) {
 																									{
 																											_dr(49515460);
 																											_dH1._fE1 = _fr(_dH1._fE1, 1906043068);
-																											_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 2);
+																											_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 2);window.RBMresults.points(_dH1);
 																									}
 																									;_dH1._3C = 1;
 																									break;
@@ -90135,7 +90135,7 @@ function _qY(_dm, _em, _mm) {
 																					{
 																							_dr(49515460);
 																							_dH1._fE1 = _fr(_dH1._fE1, 1906043068);
-																							_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 6);
+																							_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 6);window.RBMresults.points(_dH1);
 																					}
 																					;_dH1._Oo = 6;
 																					if (yyGetBool(_Jm(_dm, _em, 92)._so)) {
@@ -90160,7 +90160,7 @@ function _qY(_dm, _em, _mm) {
 																			{
 																					_dr(49515460);
 																					_dH1._fE1 = _fr(_dH1._fE1, 1906043068);
-																					_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 6);
+																					_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 6);window.RBMresults.points(_dH1);
 																			}
 																			;_dH1._3C = 17;
 																	}
@@ -90170,7 +90170,7 @@ function _qY(_dm, _em, _mm) {
 																					{
 																							_dr(49515460);
 																							_dH1._fE1 = _fr(_dH1._fE1, 1906043068);
-																							_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)] = yyfplus(_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)], 2);
+																							_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)] = yyfplus(_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)], 2);window.RBMresults.points(_dH1);
 																					}
 																					;_dH1._3C = 1;
 																			}
@@ -90180,7 +90180,7 @@ function _qY(_dm, _em, _mm) {
 																					{
 																							_dr(49515460);
 																							_dH1._fE1 = _fr(_dH1._fE1, 1906043068);
-																							_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 6);
+																							_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 6);window.RBMresults.points(_dH1);
 																					}
 																					;_dH1._3C = 10;
 																			}
@@ -90232,13 +90232,13 @@ function _qY(_dm, _em, _mm) {
 																	{
 																			_dr(49515460);
 																			_dH1._fE1 = _fr(_dH1._fE1, 1906043068);
-																			_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 1);
+																			_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 1);window.RBMresults.points(_dH1);
 																	}
 															} else {
 																	{
 																			_dr(49515460);
 																			_dH1._fE1 = _fr(_dH1._fE1, 1906043068);
-																			_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 3);
+																			_dH1._fE1[_gr(_dH1._Mo)] = yyfplus(_dH1._fE1[_gr(_dH1._Mo)], 3);window.RBMresults.points(_dH1);
 																	}
 															}
 															;if ((yyGetBool(yyfequal(_dH1._rV, 5))) && (yyGetBool(yyfnotequal(_dH1._fE1[_im(_dH1._Mo, _dH1._fE1)], _dH1._fE1[_im(!yyGetBool(_dH1._Mo) ? 1 : 0, _dH1._fE1)]))) && (yyGetBool(_KD1(_dH1, _dm)))) {
@@ -90289,7 +90289,7 @@ function _qY(_dm, _em, _mm) {
 																			{
 																					_dr(49515460);
 																					_dH1._fE1 = _fr(_dH1._fE1, 1906043068);
-																					_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)] = yyfplus(_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)], 2);
+																					_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)] = yyfplus(_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)], 2);window.RBMresults.points(_dH1);
 																			}
 																			;
 																	}
@@ -90299,7 +90299,7 @@ function _qY(_dm, _em, _mm) {
 																			{
 																					_dr(49515460);
 																					_dH1._fE1 = _fr(_dH1._fE1, 1906043068);
-																					_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)] = yyfplus(_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)], 2);
+																					_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)] = yyfplus(_dH1._fE1[_gr(!yyGetBool(_dH1._Mo) ? 1 : 0)], 2);window.RBMresults.points(_dH1);
 																			}
 																			;
 																	}
@@ -90444,6 +90444,7 @@ function _IF1(_dm, _em, _mm) {
 									}
 									;_CH1._Bc1[_gr(1)] = _Jm(_dm, _em, 99)._fE1[_im(1, _Jm(_dm, _em, 99)._fE1)];
 									_DH1(_CH1, _dm);
+ if(!_CH1._LF)window.RBMresults.finish(_Jm(_dm,_em,99));
 									_EH1(_CH1, _dm);
 									_FH1(_CH1, _dm);
 									if ((yyGetBool(yyfequal(_mm, 1))) && (yyGetBool(!yyGetBool(_4C(_CH1, _dm))))) {
@@ -91042,7 +91043,7 @@ function _DH1(_dm, _em) {
 																	;
 															}
 													}
-rbTrain(_4q);
+window.RBMresults.player(_4q);rbTrain(_4q);
 													;if (yyfgreater(_5n(_4q, "stat_longest"), _5n(_4q, "career_longest"))) {
 															_yn(_4q, "career_longest", _5n(_4q, "stat_longest"))
 													}
@@ -91627,7 +91628,7 @@ function _1J1(_dm, _em) {
 									;{
 											_dr(50564036);
 											_4J1._fE1 = _fr(_4J1._fE1, 3397599053);
-											_4J1._fE1[_gr(_4J1._No)] = yyfplus(_4J1._fE1[_gr(_4J1._No)], 3);
+											_4J1._fE1[_gr(_4J1._No)] = yyfplus(_4J1._fE1[_gr(_4J1._No)], 3);window.RBMresults.points(_4J1);
 									}
 									;if (yyfgreater(_4J1._fE1[_im(_4J1._No, _4J1._fE1)], _4J1._fE1[_im(!yyGetBool(_4J1._No) ? 1 : 0, _4J1._fE1)])) {
 											_IF1(_4J1, _dm, 1)
@@ -116188,7 +116189,7 @@ function _48(_dm, _em) {
 			_dm._fE1 = _fr(_dm._fE1, 4137727317);
 			_dm._fE1[_gr(0)] = 0;
 	}
-	;_dm._fE1[_gr(1)] = 0;
+	;_dm._fE1[_gr(1)] = 0;window.RBMresults.start();
 	{
 			_dr(166753);
 			_dm._hx1 = _fr(_dm._hx1, 2430042449);

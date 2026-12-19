@@ -261,3 +261,23 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
  #gameScore{width:62vw}
 }
 @media(prefers-reduced-motion:reduce){#launch * ,#launch *::before,#launch *::after{animation:none!important}}
+
+#gameScore{width:min(45vw,83dvh)}
+@media(max-aspect-ratio:1/1){#gameScore{width:54vw}}
+#scoreName{position:fixed;pointer-events:none;left:50%;transform:translateX(-50%);bottom:15dvh;display:flex;align-items:center;gap:.45em;white-space:nowrap;color:white;font:800 clamp(14px,3.8dvh,32px) Barlow;text-shadow:0 2px 3px black,0 0 4px black}
+#scoreName img{width:1.9em;height:1.9em;object-fit:contain;filter:drop-shadow(0 1px 2px black)}
+#scoreName[hidden]{display:none}
+#gameScore.high+#scoreName{bottom:auto;top:16dvh}
+#gameResults{background:#061429;color:white;padding:0 4% 1em;width:min(82vw,740px);max-height:86dvh;border:2px solid #4776af;border-radius:10px;font:700 clamp(15px,2.8vmin,21px) BC;overflow:auto;touch-action:pan-y}
+#gameResults::backdrop{background:#030918db}
+#gameResults header{position:sticky;top:0;background:#061429;display:flex;justify-content:space-between;align-items:center;padding:.65em 0;font:800 1.35em Barlow}
+#gameResults button{font:700 .72em BC;border:none;border-radius:4px;padding:.55em 1em;background:#2368d5;color:white;cursor:pointer}
+#gameResults table{width:100%;border-collapse:collapse;text-align:center;background:#102744}
+#gameResults th,#gameResults td{padding:.32em .15em;border-bottom:1px solid #345071}
+#gameResults th:first-child{text-align:left;padding-left:.55em}
+#gameResults img{width:1.8em;height:1.8em;object-fit:contain;vertical-align:middle;margin-right:.4em}
+#gameResults tr:first-child,#gameResults h2{color:#a6c9f7;font-size:.92em;letter-spacing:.06em}
+#gameResults td:last-child{color:#ffda63;font-size:1.2em}
+#gameResults div{display:flex;flex-wrap:wrap;gap:.25em .8em;justify-content:space-between;padding:.52em;border-top:1px solid #304560}
+#gameResults span{color:#c9d9ea}
+#gameResults .focus{background:#183973;color:#ffda63}
