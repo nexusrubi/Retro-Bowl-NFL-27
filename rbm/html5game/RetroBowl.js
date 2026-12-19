@@ -85195,6 +85195,7 @@ function _wA1(_dm, _em) {
 	(_dm._BA1 = _um(_dm, _CA1));
 }
 function _yA1(_dm, _em) {
+ _dm.rbSteer=null;
 	{
 			if (!yyGetBool(_Jm(_dm, _em, global._Rw)._J71)) {
 					return
@@ -85203,6 +85204,11 @@ function _yA1(_dm, _em) {
 					return
 			}
 			;if (yyGetBool(_DA1(_dm, _em))) {
+ if(_dm._wu1===2&&!_2a1(29)){
+  const stick=window.RBMstick()
+  if(stick){_dm.rbSteer=stick;global._3x1=global._4x1=0;return}
+ }
+
 					{
 							if (yyGetBool(global._Vw)) {
 									{
@@ -92317,6 +92323,7 @@ function _xK1(_dm, _em) {
 			var rbTO=[null,null], rbList=_Qm(99);
 for(var rbId in rbList){if(rbList.hasOwnProperty(rbId)){var rbObj=rbList[rbId];rbTO[rbObj._No]=Number(rbObj._q11)}}
 var rbShow=yyfnotequal(_dm._3C,13);
+window.RBMdialog=!!_2a1(29)||_dm._Oo===6;
 window.RBMscore(_5n(_dm._My[0],"tla"),_5n(_dm._My[1],"tla"),_Om(_dm._fE1[0]),_Om(_dm._fE1[1]),
  rbShow?_Wm(_dm,_em,"quarter_"+_Om(_dm._rV)):"",rbShow?_LK1(_dm,_em,_dm._yt1,_dm._zt1):"",
  rbShow&&(_dm._qA==2||(_dm._MK1==2&&_dm._qA==10))&&!_dm._Lo&&_dm._Oo>0&&_dm._Oo<5?_kK1(_dm,_em) :"",rbTO,Number(_dm._Mo),_dm._My.slice(0,2).map(t=>{
@@ -117242,6 +117249,15 @@ function _C8(_dm, _em) {
 	;if (yyfnotequal(_dm._wu1, 3)) {
 			{
 					var _uk2 = 0.75;
+ if(_dm.rbSteer&&!_Jm(_dm,_em,_F71)._Lu1&&_dm._K71&&_dm._wu1===2&&_Jm(_dm,_em,global._Rw)._J71===_dm.id&&!_dm._uv1){
+ const [dx,dy]=_dm.rbSteer
+ _dm._I71=Math.atan2(-dy,dx)*180/Math.PI
+ _dm._Rb*=.78;_dm._Sb*=.78
+ const pace=Math.max(.6,_dm._G71)*_dm._Ex1*3.6
+ _dm._Rb+=dx*pace;_dm._Sb+=dy*pace*.75
+ _dm._G71=0
+ }
+
 					_dm._Rb = yyfplus(_dm._Rb, yyftime(yyftime(_Mm(_q81(_dm._I71)), _Mm(_dm._G71)), _Mm(_dm._Ex1)));
 					_dm._Sb = yyfplus(_dm._Sb, yyftime(yyftime(yyftime(_Mm(_r81(_Mm(-_Mm(_dm._I71)))), _Mm(_dm._G71)), _Mm(_dm._Ex1)), _Mm(_uk2)));
 			}
@@ -118924,10 +118940,11 @@ function _c9(_dm, _em) {
 	_dm.__z = 60;
 }
 function _d9(_dm, _em) {
+ window.RBMweather=0;
 	_dm._ou1 = 0;
 	_dm._nu1 = _Jn(9);
 	_dm._pu1 = _Jn(7);
-	_dm._Tl2 = 1;
+	_dm._Tl2 = 2;
 	_dm._Ul2 = 3;
 	if (yyfless(_Jm(_dm, _em, 99)._cs1, 1)) {
 			_dm._nu1 = _Um(_Jn(15), 0, 9)
@@ -118937,7 +118954,7 @@ function _d9(_dm, _em) {
 	}
 	;var _Vl2 = _Jm(_dm, _em, 99)._My[_im(1, _Jm(_dm, _em, 99)._My)];
 	_dm._jI = 0;
-	if ((yyGetBool(yyfequal(_Jm(_dm, _em, 92)._bq, 1))) || (yyGetBool(yyfequal(_Jm(_dm, _em, 92)._Hq, _KL(_dm, _em))))) {
+	if ((yyGetBool(yyfequal(_Jm(_dm, _em, 92)._Hq, _KL(_dm, _em))))) {
 			{}
 	} else {
 			if (yyfless(_Jm(_dm, _em, 92)._Hq, 12)) {
@@ -119023,6 +119040,7 @@ function _d9(_dm, _em) {
 	;
 }
 function _e9(_dm, _em) {
+ window.RBMweather=Number(_dm._jI);
 	var _Yl2 = _dm._jI;
 	var _Zl2 = -1;
 	if (yyCompareVal(_Yl2, 1, g_GMLMathEpsilon, false) == 0) {
@@ -119045,7 +119063,7 @@ function _e9(_dm, _em) {
 					var _Uz = _I52(_Vo._G52[_im(0, _Vo._G52)]);
 					var _xH1 = _T52(_Vo._G52[_im(0, _Vo._G52)]);
 					var _tW = yyfplus(_Mm(_xH1), _Mm(_Jn(_Uz)));
-					if (!yyGetBool(_Jn(2))) {
+					if (_Jn(4)!==0) {
 							_8n(_tW, 0, "Weather", 115)
 					}
 					;break;

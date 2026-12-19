@@ -2,8 +2,8 @@
 const screen=document.querySelector('#canvas'),chip=document.querySelector('#tv'),names=['NBC • SNF','CBS','FOX','ESPN • MNF','Prime • TNF','NFL Network','RedZone','ABC','Retro Bowl']
 let n=0,hide,frame,key,upload,logos=0
 
-function show(){chip.hidden=false;chip.textContent=(fixture?names[n]:'Auto TV')+'  ▸';clearTimeout(hide);hide=setTimeout(()=>chip.hidden=true,2400)}
-function change(i){n=i;key=null;show()}
+function show(){chip.hidden=false;chip.textContent=fixture?names[n]:'RBM';clearTimeout(hide);hide=setTimeout(()=>chip.hidden=true,2400)}
+
 async function full(){
  try{
  if(document.fullscreenElement||document.webkitFullscreenElement){
@@ -20,35 +20,34 @@ for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEve
  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))
 })
 const titles=['Sunday Night Football','NFL on CBS','NFL on FOX','Monday Night Football','Thursday Night Football','NFL Network','RedZone','ABC Primetime','Retro Bowl Championship']
-if(!names[n])n=0
-const picker=document.createElement('dialog')
-picker.id='broadcast'
-picker.innerHTML='<header><b>RBM　/　BROADCASTS</b><button id="resumeTV">Auto</button><button>Close ×</button></header><main></main>'
-document.body.append(picker)
-picker.querySelector('#resumeTV').onclick=()=>{change(automatic);picker.close()}
-picker.querySelector('button:last-child').onclick=()=>picker.close()
-function choose(){
- picker.querySelector('#resumeTV').textContent=n===automatic?'✓ Auto':'Use auto'
- const prev=n,grid=picker.querySelector('main')
- grid.replaceChildren()
- titles.forEach((title,i)=>{
- const b=document.createElement('button')
- b.classList.toggle('selected',prev===i)
- b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span> '+title+(i===prev?'　✓':'')
- const thumb=document.createElement('canvas')
- thumb.width=800;thumb.height=124
- n=i;paint(['BUF','PHI',17,21,'4th','2:06','3rd & 4',[2,1],0,['9-3','10-2']])
- thumb.getContext('2d').drawImage(tex,0,0,800,124)
- b.append(thumb);b.onclick=()=>{change(i);picker.close()}
- grid.append(b)
- })
- n=prev;key=null
- if(!picker.open)picker.showModal()
-}
-chip.onclick=choose
-
 document.querySelector('#full').onclick=full
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.repeat)return;if(e.code==='KeyF')full();if(e.code==='KeyB')picker.open?picker.close():choose();if(/^Digit[1-9]$/.test(e.code)){change(Number(e.code.slice(-1))-1);picker.close()}})
+const held=new Set()
+let drag=null
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.repeat||document.querySelector('dialog[open]'))return
+ if(e.code==='KeyF')full()
+ if(e.code.startsWith('Arrow'))e.preventDefault()
+ held.add(e.code)
+})
+addEventListener('keyup',e=>held.delete(e.code))
+addEventListener('blur',()=>{held.clear();drag=null})
+screen.addEventListener('pointerdown',e=>{if(e.isPrimary)drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0}})
+addEventListener('pointermove',e=>{
+ if(drag?.id!==e.pointerId)return
+ const r=Math.min(innerWidth,innerHeight)*.115
+ let dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ const k=Math.max(1,Math.hypot(dx,dy)/r)
+ drag.dx=dx/k;drag.dy=dy/k;drag.x=e.clientX-drag.dx;drag.y=e.clientY-drag.dy
+})
+for(const event of ['pointerup','pointercancel'])addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null})
+window.RBMstick=()=>{
+ const on=(a,b)=>Number(held.has(a)||held.has(b))
+ let x=on('KeyD','ArrowRight')-on('KeyA','ArrowLeft'),y=on('KeyS','ArrowDown')-on('KeyW','ArrowUp')
+ if(!x&&!y&&drag&&Math.hypot(drag.dx,drag.dy)>7){x=drag.dx;y=drag.dy}
+ const len=Math.hypot(x,y)
+ if(!len||document.querySelector('dialog[open]'))return null
+ return [x/len,y/len]
+}
 addEventListener('pointermove',e=>{if(e.clientY<32)show()})
 addEventListener('pointerdown',e=>{if(e.clientY<40)show()})
 for(const f of ['800 24px Barlow','700 24px BC','700 24px Teko'])document.fonts.load(f).then(()=>logos++)
@@ -110,7 +109,35 @@ window.RBMfield=(away,home,week,year,playoffs,view)=>{
  if(!art)return
  const rect=(x,y,w,h,v)=>_zK1(x,y,x+w,y+h,v,v,v,v,0)
  const rgb=x=>_6B(x>>16,(x>>8)&255,x&255)
- const left=view-40,right=view+1200
+ const left=view-40,right=view+Math.max(1200,540*innerWidth/innerHeight)+50
+ if(window.RBMweather){
+  const snowy=window.RBMweather===2
+  _oK1(snowy?.18:.12)
+  rect(300,132,2000,338,snowy?16777215:rgb(0x10273e))
+  if(snowy){
+   _oK1(.46)
+   for(let k=0;k<440;k++){
+    const sx=302+(k*673)%1992
+    if(sx>left&&sx<right)rect(sx,134+(k*k*17+k*53)%332,4+k%7,2,16777215)
+   }
+  }
+ }
+ _oK1(.075)
+ for(let x=300;x<2300;x+=200)if(x+100>left&&x<right)rect(x,132,100,338,0)
+ _oK1(.65)
+ for(let i=1;i<100;i++){
+ const x=300+20*i
+ if(x<left||x>right||i%5===0)continue
+ for(const y of [137,460])rect(x,y,2,5,16777215)
+ }
+ _oK1(1)
+ for(let x=320;x<2300;x+=40){
+ if(x<left||x>right)continue
+ for(const y of [116,482])rect(x,y,18,3,16777215)
+ }
+ for(const x of [298,2300])for(const y of [128,466]){
+ rect(x,y,5,8,_6B(255,88,12));rect(x,y,5,2,16777215)
+ }
  if(left<1440&&right>1160){
   for(const [x,y,w,col] of art.logo)rect(1236+x*2,238+y*2,w*2,2,col)
  }
@@ -151,7 +178,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type(label,405,barY+12,17,scoring?accent:'#f4f7ff',221,false,'BC')
  box(526,barY+5,1,13,'#ffffff55')
  box(537,barY+9,6,6,'#ff434c',3)
- type('LIVE',562,barY+12,13,'white',32,false,'BC')
+ type(window.RBMweather===2?'SNOW':window.RBMweather===1?'RAIN':'LIVE',562,barY+12,13,'white',32,false,'BC')
  const period=String(q).replace(/ Qtr/i,'').toUpperCase()
  const detail=String((scoring?previous?.[6]:down)||'').toUpperCase()
  const possession=(ball===0||ball===1)?normalize(String(ball?b:a).replaceAll('.',''))+' BALL':'GAME DAY'
@@ -181,7 +208,14 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type(i?y:x,pos(.84),top+h*.49,h*.72,'white',width*.285,n===2)
  c.shadowBlur=0
  if(tos[i]!=null)for(let j=0;j<3;j++)box(pos(.84)-21+j*15,top+h-5,13,3,j<tos[i]?'white':'#ffffff40')
- if(ball===i){const px=pos(.322),py=top+h*.75;poly([[px-6,py-4],[px+6,py-4],[px,py+4]],gold)}
+ if(ball===i){
+  c.save();c.translate(pos(.313),top+h*.76);c.rotate(-.48)
+  c.fillStyle=gold;c.strokeStyle='#201805';c.lineWidth=1
+  c.beginPath();c.ellipse(0,0,8,4.6,0,0,Math.PI*2);c.fill();c.stroke()
+  box(-4,-.6,8,1.2,dark)
+  for(const k of [-2,0,2])box(k-.5,-2,1,4,dark)
+  c.restore()
+ }
  c.restore()
  }
  function timer(x,y,w,size){
@@ -291,32 +325,57 @@ function compositor(g){
  for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE)
  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR)}
  caps.forEach(k=>g.disable(k));g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
- const w=Math.round(screen.width*(n===2?.65:.69))
- g.viewport((screen.width-w)>>1,screen.height*.023,w,w*.155)
+ const w=Math.round(Math.min(screen.width*(n===2?.65:.69),screen.height*1.27))
+ g.viewport((screen.width-w)>>1,window.RBMdialog?screen.height*.974-w*.155:screen.height*.023,w,w*.155)
  g.useProgram(p);vao.bindVertexArrayOES(v);g.drawArrays(g.TRIANGLE_STRIP,0,4)
  vao.bindVertexArrayOES(obj);g.useProgram(program);g.viewport(...view);g.blendFuncSeparate(...blend);caps.forEach((k,i)=>enabled[i]?g.enable(k):g.disable(k));g.bindTexture(g.TEXTURE_2D,saved);g.activeTexture(active);g.bindFramebuffer(g.FRAMEBUFFER,fb)
  }
 }
-let previous,stamp=0,headline='',until=0
+function celebrate(t){
+ const u=Math.max(0,Math.min(1,t/2150)),open=Math.min(1,u*7,(1-u)*7)
+ const {logo,color}=teams[tdTeam]||{}
+ const hue=['#e7c47a','#7ecbff','#ffdc2b','#d7f343','#2edfff','#75adff','#ff3647','#ffd443','#f2d27d'][n]
+ c.save()
+ c.beginPath();c.rect(400-370*open,-23,740*open,123);c.clip()
+ c.clearRect(0,-24,800,124)
+ const grd=c.createLinearGradient(0,0,0,95)
+ grd.addColorStop(0,color||'#1c3048');grd.addColorStop(1,'#080d15')
+ poly([[35,-5],[765,-5],[731,82],[69,82]],grd)
+ for(let i=0;i<10;i++){
+ const x=(i*96+u*380)%940-80
+ poly([[x,0],[x+30,0],[x-2,79],[x-32,79]],'#ffffff0c')
+ }
+ box(45,-6,710,4,hue);box(72,79,656,3,hue)
+ if(logo?.naturalWidth)c.drawImage(logo,76,0,78,78)
+ type('TOUCHDOWN',397,39,65,'white',456,true,n===2?'Teko':'BC')
+ type('+6',674,39,47,hue,77,true,'BC')
+ box(284,-23,232,22,'#10141e')
+ type(names[n]+'   /   '+tdTeam,400,-12,16,hue,209)
+ const shine=u*1200-190
+ poly([[shine,-4],[shine+30,-4],[shine-5,79],[shine-35,79]],'#ffffff39')
+ c.restore()
+}
+let tdTeam="",tdAt=-5000,previous,stamp=0,headline='',until=0
 window.RBMscore=(...args)=>{
  const now=performance.now()
  if(previous&&now-stamp<2000&&args[0]===previous[0]&&args[1]===previous[1]){
  for(let i=0;i<2;i++){
  const points=Number(args[i+2])-Number(previous[i+2])
  const event=({1:'EXTRA POINT',2:'TWO POINTS',3:'FIELD GOAL',6:'TOUCHDOWN',7:'TOUCHDOWN',8:'TOUCHDOWN'})[points]
+ if(points>=6&&points<=8){tdAt=now;tdTeam=normalize(String(args[i]).replaceAll('.',''))}
  if(event){headline=args[i].replaceAll('.','')+'  '+event;until=now+2350}
  }
- }else until=0
+ }else {until=0;tdAt=-5000}
  previous=args.slice();stamp=now
  if(now<until)args[6]=headline
  frame=args
 }
 window.RBMpresent=()=>{
  if(!frame)return
- const id=JSON.stringify([n,logos,frame]),dirty=key!==id
- if(dirty)paint(frame)
+ const age=performance.now()-tdAt,anim=age<2150&&!matchMedia("(prefers-reduced-motion: reduce)").matches;const id=JSON.stringify([n,logos,window.RBMweather,frame,anim?Math.floor(age/40):-1]),dirty=key!==id
+ if(dirty){paint(frame);if(anim)celebrate(age)}
  frame=null
- if(!upload){const gl=screen.getContext('webgl');upload=gl?compositor(gl):()=>screen.getContext('2d').drawImage(tex,screen.width*.155,screen.height*.787,screen.width*.69,screen.width*.10695)}
+ if(!upload){const gl=screen.getContext('webgl');upload=gl?compositor(gl):()=>screen.getContext('2d').drawImage(tex,screen.width*.155,screen.height*(window.RBMdialog?.025:.787),screen.width*.69,screen.width*.10695)}
  upload(dirty);key=id
 }
 })()
