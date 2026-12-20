@@ -56,7 +56,7 @@
   const [id,name]=list[index]
   image.alt=name+' scorebug'
   gallery.classList.toggle('sheet',id<0)
-  image.src=save.href=(id<0?'RBM27-Scorebugs.png':'broadcasts/'+id+'.png')+'?v=65'
+  image.src=save.href=(id<0?'RBM27-Scorebugs.png':'broadcasts/'+id+'.png')+(id===0?'?v=66':'?v=65')
   save.download=name+'.png'
   gallery.querySelector('span').textContent=name+'  '+(index+1)+'/'+list.length
   for(const tab of gallery.querySelectorAll('[data-league]'))tab.setAttribute('aria-pressed',tab.dataset.league===league)
