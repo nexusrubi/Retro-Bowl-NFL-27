@@ -367,13 +367,16 @@ fileInput.onchange=async()=>{
 const pxzMark=new Image()
 pxzMark.onload=()=>logos++
 pxzMark.src='pixlr/'+window.rbmPxz[1].stack[15].content
+const nbcFace=new FontFace('NBC73','url(fonts/nbc73.woff)',{weight:'700'})
+document.fonts.add(nbcFace)
+nbcFace.load().then(()=>logos++).catch(()=>{})
 const cbsFonts=new Map()
 for(const layer of window.rbmPxz[1].stack){
  const file=layer.format?.font?.content
  if(!file||cbsFonts.has(file))continue
  const name='CBS'+cbsFonts.size
  cbsFonts.set(file,name)
- const face=new FontFace(name,'local("Helvetica 73 Extended Bold"),local("Helvetica73-ExtendedBold"),local("Helvetica 73 Bold Extended"),local("HelveticaNeueLTStd-BdEx"),local("Helvetica Neue LT Std 73 Bold Extended"),local("HelveticaNeue-BoldExt"),url(pixlr/'+file+')',{weight:'700'})
+ const face=new FontFace(name,'url(pixlr/'+file+')',{weight:'700'})
  document.fonts.add(face)
  face.load().then(()=>logos++).catch(()=>{})
 }
@@ -412,7 +415,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
    const row=(campus?.marks||RBMteams).find(t=>t[0]===code)
    return {code,title:(row?.[1]||code).toUpperCase(),color:row?.[3]||'#153352',logo:teams[code]?.logo}
   })
-  const print=(v,x,y,s,w,ink='white',font='Barlow')=>type(v,x,y,s,ink,w,false,font)
+  const print=(v,x,y,s,w,ink='white',font=(n===0||n===8)?'NBC73':'Barlow')=>type(v,x,y,s,ink,w,false,font)
   const grad=(x,y,w,h,colors)=>{
    const fill=c.createLinearGradient(x,y,x+w,y+h)
    colors.forEach((col,k)=>fill.addColorStop(k/(colors.length-1),col))
@@ -506,7 +509,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
     c.save();c.shadowColor='#000b';c.shadowBlur=4*quality
     print(code,center,curved?144:145,96,230)
     print(records[i]||'',center,curved?205:218,52,185,'#e3e8f1')
-    scoreType(i,i?y:x,i?1398:767,curved?161:174,curved?145:166,'white',250,false,'Barlow')
+    scoreType(i,i?y:x,i?1398:767,curved?161:174,curved?145:166,'white',250,false,'NBC73')
     c.restore()
     for(let j=-1;j<=1;j++)box((curved?(i?1398:767):center)+j*76-32,curved?237:254,64,9,j+1<(tos[i]??3)?'white':'#ffffff36')
     if(ball===i)poly(i?[[1260,157],[1283,171],[1260,185]]:[[908,157],[885,171],[908,185]],'white')
