@@ -494,7 +494,8 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
     c.save()
     c.beginPath();c.clip(body);c.beginPath();c.rect(i?1820:60,80,291,200);c.clip()
     c.shadowColor='#000b';c.shadowBlur=3*quality
-    const size=curved?265:235
+    if(!curved){c.shadowColor='#ffffff70';c.shadowBlur=9*quality}
+    const size=curved?265:310
     if(mark?.naturalWidth)c.drawImage(mark,(i?1972:212)-size/2,(curved?178:180)-size/2,size,size)
     c.restore()
     const center=i?1689:481
