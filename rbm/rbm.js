@@ -160,7 +160,7 @@ function venue(code){
 }
 const pools={}
 function drawFeed(league,choices){
- const key='rbmRotation64.'+league
+ const key=league==='college'?'rbmRotation71.college':'rbmRotation64.'+league
  let pool=pools[league]
  if(!pool)try{pool=JSON.parse(localStorage.getItem(key))}catch{}
  if(!pool||!Array.isArray(pool.bag))pool={bag:[]}
@@ -178,7 +178,7 @@ window.RBMfield=(away,home,week,year,playoffs,view)=>{
  const id=[campus?.id,year,week,a,b].join('/')
  if(fixture!==id){
  fixture=id;gameWeek=week;postseason=week>=playoffs;art=null;pending=null;previous=null;tdAt=scoredAt=-5000;resume()
- if(campus){feed=drawFeed('college',Array.from({length:20},(_,i)=>i));n=0}
+ if(campus){feed=drawFeed('college',Array.from({length:27},(_,i)=>i));n=0}
  else n=drawFeed('pro',[0,1,2,3,4,5,8])
  key=null;scoreTimes.fill(-5000)
  show()
@@ -367,6 +367,7 @@ fileInput.onchange=async()=>{
 const pxzMark=new Image()
 pxzMark.onload=()=>logos++
 pxzMark.src='pixlr/'+window.rbmPxz[1].stack[15].content
+for(const [name,file] of [['Anton','Anton-Regular'],['Archivo','ArchivoBlack-Regular'],['Saira','SairaCondensed-Bold']]){const f=new FontFace(name,'url(fonts/'+file+'.ttf)',{weight:'700'});document.fonts.add(f);f.load().then(()=>logos++).catch(()=>{})}
 const nbcFace=new FontFace('NBC73','url(fonts/nbc73.woff)',{weight:'700'})
 document.fonts.add(nbcFace)
 nbcFace.load().then(()=>logos++).catch(()=>{})
@@ -406,7 +407,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const detail=String((scoring?previous?.[6]:down)||'').toUpperCase()
  const possession=(ball===0||ball===1)?normalize(String(ball?b:a).replaceAll('.',''))+' BALL':'GAME DAY'
  // These packages use the same live clock, score reels and possession as the original feeds.
- if(campus ? feed===18||feed===19 : (n===0||n===8)){
+ if(campus ? feed>=18 : (n===0||n===8)){
   c.clearRect(0,-24,800,124)
   c.save()
   const state=scoring?down:detail||possession
@@ -415,7 +416,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
    const row=(campus?.marks||RBMteams).find(t=>t[0]===code)
    return {code,title:(row?.[1]||code).toUpperCase(),color:row?.[3]||'#153352',logo:teams[code]?.logo}
   })
-  const print=(v,x,y,s,w,ink='white',font=(n===0||n===8)?'NBC73':'Barlow')=>type(v,x,y,s,ink,w,false,font)
+  const print=(v,x,y,s,w,ink='white',font=!campus&&(n===0||n===8)?'NBC73':'Barlow')=>type(v,x,y,s,ink,w,false,font)
   const grad=(x,y,w,h,colors)=>{
    const fill=c.createLinearGradient(x,y,x+w,y+h)
    colors.forEach((col,k)=>fill.addColorStop(k/(colors.length-1),col))
@@ -438,7 +439,117 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
    scoreType(i,i?y:x,x0,y0,size,'white',width,false,font);c.restore()
   }
   const spot=window.rbSpot==null?'–':50-Math.abs(window.rbSpot)
-  if(campus&&feed===18){
+  if(campus&&feed>=20){
+   const k=feed-20,white='#fff',ink='#101119',silver='#e0e5ea'
+   const face=['NBC73','Archivo','Anton','Barlow',foxFace,'Saira','Anton'][k]
+   const txt=(v,u,h,s,w,col=white,f=face)=>print(v,u,h,s,w,col,f)
+   const downText=state.replace(/\b[1-4](ST|ND|RD|TH)\b/g,m=>m.toLowerCase()).replace(/GOAL/g,'Goal')
+   const yard=String(spot).padStart(2,'0')
+   const mark=(i,u,h,s)=>{
+    const img=clubs[i].logo
+    if(!img?.naturalWidth)return txt(clubs[i].code,u,h,17,s)
+    c.save();c.filter='drop-shadow(1px 1px 0 white) drop-shadow(-1px -1px 0 white)';c.shadowBlur=2*quality;c.shadowColor='#fff'
+    c.drawImage(img,u-s/2,h-s/2,s,s);c.restore()
+   }
+   const panel=(i,u,h,w,d,alpha=.2)=>{
+    box(u,h,w,d,clubs[i].color)
+    box(u,h,w,d,'rgba(0,0,0,'+alpha+')');sheen(u,h,w,d)
+   }
+   const arrow=(i,u,h)=>{
+    if(ball===i)poly([[u-5,h-7],[u+5,h],[u-5,h+7]],'#ffcb26')
+   }
+   const stripe=(i,u,h)=>{for(let j=0;j<3;j++)box(u+j*24,h,19,4,j<(tos[i]??3)?white:'#ffffff40')}
+   const pair=[0,1]
+   if(k===0){
+    box(4,-10,792,72,ink,9)
+    box(421,50,373,39,clubs[1].color,8);box(421,50,373,39,'#0009',8)
+    for(const i of pair){
+     const u=i?448:6
+     panel(i,u,-8,346,66)
+     box(u,39,346,19,'#0008')
+     mark(i,i?757:42,24,64)
+     txt(clubs[i].title,i?628:170,21,22,181)
+     points(i,i?493:307,22,44,79,face)
+     stripe(i,i?452:279,55);arrow(i,i?542:256,24)
+    }
+    box(352,-9,96,86,grad(0,-9,0,86,['#484c50','#090a0e','#101218']),5)
+    for(let j=-2;j<=2;j++){c.save();c.translate(400,14);c.rotate(j*.56);box(-3,-18,6,17,silver,3);c.restore()}
+    txt(clock,400,30,22,89);txt(period,379,56,15,47);txt(yard,425,56,16,31)
+    txt(downText,608,74,21,313)
+   }else if(k===1){
+    box(8,2,784,75,grad(0,2,0,75,['#5b5659','#151418','#07070b']),10)
+    for(const i of pair){
+     const u=i?481:10
+     panel(i,u,5,309,69,.38)
+     box(u,5,309,69,grad(u,0,309,0,i?['#08080cf5','#0000']:['#0000','#08080cf5']))
+     txt(clubs[i].title,i?691:109,17,18,182)
+     mark(i,i?724:76,52,46)
+     points(i,i?541:259,40,45,102,face)
+     stripe(i,i?508:225,68);arrow(i,i?606:194,47)
+    }
+    box(301,-4,198,36,ink,12);box(303,-2,194,32,grad(0,-2,0,32,[clubs[ball]?.color||'#93243f','#1a121b']),11)
+    txt(downText,400,14,21,178);txt(period,342,55,17,46,'#f8cf39');txt(clock,400,55,22,68);txt(yard,459,55,17,32,'#f8cf39')
+   }else if(k===2){
+    for(const i of pair){
+     const u=i?400:89
+     panel(i,u,-10,311,69,.04)
+     mark(i,i?715:85,25,114)
+     txt(clubs[i].title,i?546:254,14,29,157)
+     points(i,i?445:355,23,56,73,face)
+     stripe(i,i?516:218,42)
+     if(ball===i)box(i?401:310,53,89,7,'#ffcf35')
+    }
+    box(216,59,368,39,white);box(218,61,364,35,'#171719')
+    txt(period,262,78,23,68);txt(clock,360,78,25,103);txt(downText,495,78,24,158)
+   }else if(k===3){
+    box(3,17,794,44,'#060b12',5)
+    c.strokeStyle=white;c.lineWidth=2;c.beginPath();c.ellipse(23,39,14,10,0,0,7);c.stroke();c.beginPath();c.arc(23,39,7,0,7);c.fillStyle=white;c.fill()
+    for(const i of pair){
+     const u=i?282:42,col=i?white:'#081929'
+     box(u,20,240,38,i?clubs[i].color:grad(0,20,0,38,[white,'#bbc3c9']))
+     if(i)box(u,20,240,38,'#0006')
+     mark(i,u+23,39,38);txt(clubs[i].title,u+117,39,21,143,col)
+     scoreType(i,i?y:x,u+212,39,33,col,48,false,foxFace)
+     arrow(i,u+187,39);stripe(i,u+48,55)
+    }
+    txt(period,547,39,18,43);txt(clock,605,39,21,64);txt(yard,659,39,19,30)
+    box(680,20,114,38,silver);txt(downText,737,39,21,108,ink)
+   }else if(k===4){
+    for(const i of pair){
+     const u=i?479:28
+     panel(i,u,0,293,77,.27);box(u,0,293,22,'#0006')
+     txt(clubs[i].title,i?673:127,11,20,183,white,'NBC73')
+     mark(i,i?713:87,51,66)
+     ticks(i,i?591:209,50,true);points(i,i?532:268,38,50,79,face)
+     arrow(i,i?618:182,49)
+    }
+    box(321,0,158,77,grad(0,0,0,77,['#353d44','#0e141b','#262835']))
+    txt(downText,400,11,20,147);txt(clock,400,39,25,133,'white','NBC73')
+    txt(period,366,66,18,64);txt(yard,442,66,19,48)
+   }else{
+    const cw=k===6
+    box(3,14,794,50,'#0c0e13',4)
+    txt(cw?'CW':'TNT',34,39,cw?24:19,51,cw?'#ff6d29':white,'Archivo')
+    for(const i of pair){
+     const u=cw?(i?309:65):(i?467:65),w=cw?244:268
+     const flip=!cw&&i,at=d=>flip?u+w-d:u+d
+     panel(i,u,16,w,46,cw?.1:.32)
+     mark(i,at(26),39,45)
+     txt(clubs[i].title,at((w-2)/2),34,cw?20:22,w-109)
+     box(at(w-25)-24,16,48,46,'#1116')
+     points(i,at(w-25),39,29,43,face)
+     stripe(i,at(w/2)-34,52);arrow(i,at(w-55),39)
+    }
+    if(cw){
+     txt(period,579,39,18,46);txt(clock,635,39,23,62);box(670,16,44,46,white)
+     txt(yard,692,39,23,39,'#f34c12');txt(downText,755,39,18,77)
+    }else{
+     txt(period,356,39,17,41);txt(clock,406,39,23,64);txt(yard,452,39,17,26)
+     box(335,61,130,25,ink,5);txt(downText,400,73,18,122)
+     txt('SPORTS',765,39,15,55)
+    }
+   }
+  }else if(campus&&feed===18){
    for(const i of [0,1]){
     const left=i?400:48
     box(left,-15,352,78,clubs[i].color);sheen(left,-15,352,78)
