@@ -487,6 +487,10 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
     c.drawImage(nbcPlate,0,sy,2172,362,0,0,2172,362);c.restore()
    }
    box(0,80,2172,200,grad(0,80,0,200,['#ffffff12','#0000','#0003']))
+   if(curved){
+    box(0,80,2172,85,grad(0,80,0,85,['#ffffff49','#ffffff16','#ffffff08']))
+    box(0,250,2172,30,grad(0,250,0,30,['#ffffff00','#ffffff22']))
+   }
    for(const u of [610,1562])box(u,88,3,185,'#ffffff40')
    c.restore();c.strokeStyle=curved?'#aac5d8':'#72717e';c.lineWidth=3;c.stroke(body)
    for(const i of [0,1]){
@@ -494,7 +498,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
     c.save()
     c.beginPath();c.clip(body);c.beginPath();c.rect(i?1820:60,80,291,200);c.clip()
     c.shadowColor='#000b';c.shadowBlur=3*quality
-    if(!curved){c.shadowColor='#ffffff70';c.shadowBlur=9*quality}
+    c.shadowColor=curved?'#ffffff88':'#ffffff70';c.shadowBlur=(curved?10:9)*quality
     const size=curved?265:310
     if(mark?.naturalWidth)c.drawImage(mark,(i?1972:212)-size/2,(curved?178:180)-size/2,size,size)
     c.restore()
