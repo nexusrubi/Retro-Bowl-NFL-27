@@ -1,5 +1,5 @@
 (()=>{
-const screen=document.querySelector('#canvas'),chip=document.querySelector('#tv'),names=['NBC • SNF','CBS','FOX','ESPN • MNF','TNF','Netflix','RedZone','ABC','NBC • Playoffs']
+const screen=document.querySelector('#canvas'),chip=document.querySelector('#tv'),names=['NBC • SNF','CBS','FOX','ESPN • MNF','TNF','Netflix','RedZone','ABC','NBC • Playoffs','RBL 27']
 let n=0,hide,frame,key,logos=0
 
 function show(){chip.hidden=false;chip.textContent=fixture?(campus?'COLLEGE FOOTBALL':names[n]):'RBM';clearTimeout(hide);hide=setTimeout(()=>chip.hidden=true,2400)}
@@ -34,7 +34,7 @@ async function full(){
 for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,syncDisplay)
 for(const event of ['orientationchange','pageshow'])window.addEventListener(event,syncDisplay)
 window.visualViewport?.addEventListener('resize',()=>{clearTimeout(settle);settle=setTimeout(()=>window.dispatchEvent(new Event('resize')),150)})
-const titles=['Sunday Night Football','NFL on CBS','NFL on FOX','Monday Night Football','Thursday Night Football','Netflix','RedZone','ABC Primetime','Retro Bowl Championship']
+const titles=['Sunday Night Football','NFL on CBS','NFL on FOX','Monday Night Football','Thursday Night Football','Netflix','RedZone','ABC Primetime','Retro Bowl Championship','Retro Bowl League 27']
 document.querySelector('#full').onclick=full
 const held=new Set()
 let drag=null
@@ -160,7 +160,7 @@ function venue(code){
 }
 const pools={}
 function drawFeed(league,choices){
- const key=league==='college'?'rbmRotation71.college':'rbmRotation64.'+league
+ const key=league==='college'?'rbmRotation71.college':'rbmRotation72.'+league
  let pool=pools[league]
  if(!pool)try{pool=JSON.parse(localStorage.getItem(key))}catch{}
  if(!pool||!Array.isArray(pool.bag))pool={bag:[]}
@@ -179,7 +179,7 @@ window.RBMfield=(away,home,week,year,playoffs,view)=>{
  if(fixture!==id){
  fixture=id;gameWeek=week;postseason=week>=playoffs;art=null;pending=null;previous=null;tdAt=scoredAt=-5000;resume()
  if(campus){feed=drawFeed('college',Array.from({length:27},(_,i)=>i));n=0}
- else n=drawFeed('pro',[0,1,2,3,4,5,8])
+ else n=drawFeed('pro',[0,1,2,3,4,5,8,9])
  key=null;scoreTimes.fill(-5000)
  show()
  }
@@ -282,11 +282,42 @@ function box(x,y,w,h,f,r=0){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c
 let clockText='',clockPulse=0,scoredAt=-5000
 const scoreTimes=[-5000,-5000],pulses=[0,0],oldScores=[],roll=[1,1]
 function scoreType(side,t,x,y,size,...rest){
+ if(!campus||!pulses[side])return scoreMotion(side,t,x,y,size,...rest)
+ const phase=roll[side],wave=Math.sin(phase*Math.PI),family=Math.floor(feed/8)
+ c.save();c.translate(x,y)
+ if(family===0)c.scale(1-.18*wave,1)
+ if(family===1)c.rotate((side?-1:1)*.21*wave)
+ if(family===2)c.transform(1,0,-.27*wave,1,0,0)
+ if(family===3)c.scale(1,1-.25*Math.sin(phase*2*Math.PI)**2)
+ scoreMotion(side,t,0,0,size,...rest);c.restore()
+}
+function scoreMotion(side,t,x,y,size,...rest){
  const p=pulses[side]
  if(!p)return type(t,x,y,size,...rest)
+ // Each feed has its own reveal, with college variants changing travel and tempo.
+ const id=campus?feed+8:[0,1,2,3,4,5,0,0,6,7][n]
+ const style=id%8,variant=Math.floor(id/8)
+ if(roll[side]<1&&style!==0){
+  const u=Math.pow(roll[side],1+variant*.21),old=oldScores[side],dir=(side?-1:1)*(variant%2?-1:1)
+  const width=Math.min(rest[1]||size*1.5,size*1.55),h=size*1.04
+  c.save();c.translate(x,y);c.beginPath();c.rect(-width/2-2,-h/2,width+4,h);c.clip()
+  const digit=(v,dx,dy,sx=1,sy=1,alpha=1)=>{
+   c.save();c.translate(dx,dy);c.scale(sx,sy);c.globalAlpha*=alpha
+   type(v,0,0,size,...rest);c.restore()
+  }
+  const a=u<.5?old:t,f=Math.abs(1-2*u)
+  if(style===1)digit(a,0,0,1,f)
+  if(style===2){digit(old,-dir*u*width,0);digit(t,dir*(1-u)*width,0)}
+  if(style===3){digit(old,0,0,1+u,1+u,1-u);digit(t,0,0,.45+.55*u,.45+.55*u,u)}
+  if(style===4){digit(old,0,u*h);digit(t,0,(u-1)*h)}
+  if(style===5)digit(a,0,0,f,1)
+  if(style===6){c.save();c.beginPath();c.rect(-width/2-2,-h/2+h*u,width+4,h*(1-u));c.clip();digit(old,0,0);c.restore();c.beginPath();c.rect(-width/2-2,-h/2,width+4,h*u);c.clip();digit(t,0,0)}
+  if(style===7){digit(old,-dir*u*width,-u*h);digit(t,dir*(1-u)*width,(1-u)*h)}
+  c.restore();return
+ }
  if(roll[side]<1){
   // A decelerating reel. Only the display changes, never the match total.
-  const position=roll[side]*9,index=Math.floor(position)
+  const position=roll[side]**(1+variant*.22)*9,index=Math.floor(position)
   const step=position-index,h=size*1.02
   const reel=k=>{
    if(k===0)return oldScores[side]
@@ -384,6 +415,56 @@ for(const layer of window.rbmPxz[1].stack){
 function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  clockText=clock
  c.clearRect(0,-24,800,124)
+ if(!campus&&n===9){
+ c.save();c.translate(400,38);c.scale(1.29,1.29);c.translate(-301,-62)
+ const clubs=[a,b].map(v=>{const code=normalize(String(v).replaceAll('.',''));return {...teams[code],code}})
+ const grad=(x,y,u,v,...a)=>{let g=c.createLinearGradient(x,y,u,v);a.forEach((s,i)=>g.addColorStop(i/(a.length-1),s));return g}
+ function path(d,f){c.fillStyle=f;c.fill(new Path2D(d))}
+ function rect(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+ const shell='M91 36L105 18H496L511 36L501 86L482 106H359L340 98H261L243 106H120L101 86Z'
+ c.save();c.shadowColor='#000b';c.shadowBlur=16;c.shadowOffsetY=7;path(shell,'#101014');c.restore()
+ c.save();c.clip(new Path2D(shell))
+ for(let i of [0,1]){
+ c.save();if(i)c.transform(-1,0,0,1,602,0)
+ rect(90,18,211,90,grad(95,0,301,0,...(clubs[i]?.code==='MIN'?['#3f1962','#612e92','#40205f','#0c0f17']:clubs[i]?.code==='SF'?['#641021','#aa1224','#65101b','#101012']:[clubs[i]?.color||'#222',clubs[i]?.color||'#222','#14141b'])))
+ c.save();c.strokeStyle='#ffffff26';c.lineWidth=.55
+ for(let j=0;j<12;j++){c.stroke(new Path2D('M90 '+(j*9)+'l16 9 -9 1 16 10 14 -7 21 12 27 -13'))}
+ c.restore()
+ path('M232 20H301V68H224Z',grad(0,20,0,68,...(ball!==i?['#0a0b10','#06071133']:['#797477','#2b2828','#0a090999'])))
+ path('M90 97H268L241 106H112Z',grad(0,97,0,106,'#fff4','#fff1','#0007'))
+ path('M101 82L121 100V107H100Z',grad(100,85,120,104,'#fff','#555','#e3e3e4'))
+ path('M91 36L105 18H301V21H106Z','#08080b')
+ path('M102 21L106 18H171L175 21Z M216 21L213 18H301V21Z',grad(0,18,0,21,'#474444','#eee','#878789'))
+ for(let j=0;j<3;j++){c.shadowColor='#fffa';c.shadowBlur=9;rect(145+j*30,98,18,5,j<(tos[i]??3)?'#fff':'#ffffff33')}
+ c.restore()
+ }
+ path('M175 67H427L420 97H182Z',grad(175,0,427,0,'#05050544','#080808ef','#070707','#080808ef','#02020544'))
+ c.restore()
+ c.strokeStyle='#101114';c.lineWidth=.85;c.stroke(new Path2D(shell))
+ c.strokeStyle='#fff7';c.lineWidth=.6;c.stroke(new Path2D('M92 36L102 84 M510 36L500 84 M121 105H243 M359 105H481'))
+ for(let i of [0,1]){
+ const img=clubs[i]?.logo;if(!img?.naturalWidth)continue
+ c.save();c.shadowColor='#000c';c.shadowBlur=3*quality;c.shadowOffsetY=2
+ const s=clubs[i]?.code==='SF'?101:83;c.drawImage(img,(i?450:154)-s/2,56-s/2,s,s);c.restore()
+ }
+ for(const i of [0,1]){
+  c.save();c.translate(i?342:263,44.5);c.scale(.82,1)
+  c.shadowColor='#000b';c.shadowBlur=3*quality;c.shadowOffsetY=2
+  scoreType(i,i?y:x,0,0,51,'white',77,false,foxFace);c.restore()
+ }
+ const text=(s,u,w,h=24,v=81)=>type(s,u,v,h,'white',w,false,'Teko')
+ const quarter=String(q).replace(/ Qtr/i,'').toUpperCase()
+ const play=String(down||'').toUpperCase()
+ const ordinal=(s,u)=>{
+  text(s[0],u,11);text(s.slice(1,3),u+14,17,18,83)
+ }
+ if(/^[1-4](ST|ND|RD|TH)$/.test(quarter))ordinal(quarter,202)
+ else text(quarter,210,32)
+ text(clock,270,57)
+ if(/^[1-4](ST|ND|RD|TH) /.test(play)){ordinal(play,329);text(play.slice(4),375,39)}
+ else text(play,357,81)
+ c.restore();return
+ }
  const accent=['#ebc477','#dadada','#ffd54d','#ff474a','#dadada','#dadada','#ff4b57','#ffca34','#fed486'][n]
  const barY=[4,23,2,19,7,20,4,23,5][n]-23
  const scoring=typeof down==='string'&&/TOUCHDOWN|EXTRA POINT|FIELD GOAL|TWO POINTS/.test(down)
@@ -1268,7 +1349,7 @@ window.RBMpresent=()=>{
  const notice=window.rbNotice?.end>now?rbNotice:null;const age=now-scoredAt
  clockPulse=age<2100&&!reducedMotion.matches?Math.sin(Math.PI*Math.floor(age/35)/60):0
  for(const side of [0,1]){
-  const u=Math.floor((now-scoreTimes[side])/35)/80
+  const u=Math.floor((now-scoreTimes[side])/20)/140
   roll[side]=1-Math.pow(1-Math.min(1,u*1.55),1.65)
   pulses[side]=u>=1||reducedMotion.matches?0:Math.sin(Math.PI*u)**.65
  }

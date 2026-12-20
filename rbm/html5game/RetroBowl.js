@@ -216067,7 +216067,7 @@ function _ya6() {
 					window._7b6("yyRequestAnimationFrame", "*")
 			}
 	}
-	if (!_625) {
+	if (!_625 && !window.rbUserPaused) {
 			_1b6();
 			var _8b6 = 10;
 			var _L54 = false;
