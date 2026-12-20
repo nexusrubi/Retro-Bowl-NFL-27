@@ -346,3 +346,10 @@ html,body,#gm4html5_div_id,#launch{height:100dvh}
  html.rbMatch #gameScore{bottom:calc(50dvh - 37.5vw + 1dvh)}
  html.rbMatch #scoreName{bottom:calc(50dvh - 24vw);font-size:2.4vw}
 }
+#lineup{width:min(96vw,240dvh);max-height:94dvh;overflow:auto;background:#103ea7}
+#lineup nav,#lineup section{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 8px;color:white;font:clamp(9px,1.7vmin,17px) ProPixel;text-align:center}
+#lineup nav button{flex:1}
+#lineup nav button[aria-pressed=true]{background:#ffda27;color:#0a245b}
+#lineup img{aspect-ratio:3360/700;background:#287c3c;object-fit:contain}
+#lineup.sheet img{aspect-ratio:auto;height:48dvh}
+#lineup footer{border-top:2px solid #3069ff}
