@@ -373,7 +373,7 @@ for(const layer of window.rbmPxz[1].stack){
  if(!file||cbsFonts.has(file))continue
  const name='CBS'+cbsFonts.size
  cbsFonts.set(file,name)
- const face=new FontFace(name,'url(pixlr/'+file+')',{weight:'700'})
+ const face=new FontFace(name,'local("Helvetica 73 Extended Bold"),local("Helvetica73-ExtendedBold"),local("Helvetica 73 Bold Extended"),local("HelveticaNeueLTStd-BdEx"),local("Helvetica Neue LT Std 73 Bold Extended"),local("HelveticaNeue-BoldExt"),url(pixlr/'+file+')',{weight:'700'})
  document.fonts.add(face)
  face.load().then(()=>logos++).catch(()=>{})
 }
