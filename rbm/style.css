@@ -42,7 +42,7 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 #path article{padding:6px;border-bottom:1px solid #ffffff22}
 #path button{cursor:pointer}
 #path strong{color:#bdf857}
-#gameScore{position:fixed;pointer-events:none;width:min(69vw,127dvh);left:50%;transform:translateX(-50%);bottom:2.3dvh}#gameScore.high{bottom:auto;top:2.6dvh}
+#gameScore{position:fixed;pointer-events:none;width:min(69vw,127dvh);left:50%;transform:translateX(-50%);bottom:2.3dvh}
 #path{--u:min(.208333vw,.37037dvh);margin:auto;width:calc(480 * var(--u));height:calc(270 * var(--u));max-height:none;max-width:none;border:0;border-radius:0;padding:0;background:#3069ff;color:white;font:700 calc(10 * var(--u)) monospace;text-transform:uppercase}
 #path::backdrop{background:#060c19}
 #path header{height:3em;background:#063599;color:white;padding:0 1em;border-bottom:.25em solid #ffdb00}
@@ -226,7 +226,7 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 
 /* Compact broadcast canvas and RBM stadium entrance */
 #gameScore{width:min(54vw,99dvh);bottom:1.3dvh}
-#gameScore.high{top:1.4dvh}
+
 #launch{background:#020818}
 #launch .arena{overflow:clip;width:100%;height:100%;aspect-ratio:auto;grid-template-columns:50% 50%;grid-template-rows:100%;container-type:size;background:radial-gradient(ellipse at 24% 50%,#1463b9 0%,#062861 29%,#030d26 63%,#020717)}
 #launch .stands,#launch .turf{position:absolute;pointer-events:none;z-index:-1}
@@ -267,7 +267,6 @@ html:not(.rbMatch) #canvas{inset:50% auto auto 50%!important;transform:translate
 #scoreName{position:fixed;pointer-events:none;left:50%;transform:translateX(-50%);bottom:15dvh;display:flex;align-items:center;gap:.45em;white-space:nowrap;color:white;font:800 clamp(14px,3.8dvh,32px) Barlow;text-shadow:0 2px 3px black,0 0 4px black}
 #scoreName img{width:1.9em;height:1.9em;object-fit:contain;filter:drop-shadow(0 1px 2px black)}
 #scoreName[hidden]{display:none}
-#gameScore.high+#scoreName{bottom:auto;top:16dvh}
 #gameResults{box-sizing:border-box;width:min(100vw,178dvh);max-width:100vw;height:100dvh;max-height:100dvh;margin:auto;background:#3069ff;color:white;border:0;border-radius:0;padding:0 3% 2em;font:normal clamp(9px,1.28vmin + .45vw,18px)/1.5 ProPixel,monospace;overflow:auto;touch-action:pan-y}
 #gameResults::backdrop{background:#061341}
 #gameResults header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#3069ff;padding:.8em 0;font-size:1.25em;text-shadow:0 3px #102477}
@@ -321,3 +320,29 @@ html #canvas,html.rbMatch #canvas,html:not(.rbMatch) #canvas{position:fixed!impo
 /* Career player headshots use the roster photo source, without altering game sprites. */
 #path .rb-career-headshot{width:clamp(36px,8dvh,64px);height:clamp(36px,8dvh,64px);object-fit:contain;object-position:center bottom;flex:none;vertical-align:middle}
 #path .rb-career-headshot[hidden]{display:none!important}
+/* Keep the game controls inside the visible screen after rotation. */
+html,body,#gm4html5_div_id,#launch{height:100dvh}
+#launch{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#3069ff}
+#launch .arena{background:#3069ff}
+#launch .stands{background:none}
+#launch .stands:before,#launch .stands:after{opacity:.28}
+#launch .edition{color:white}
+#launch .edition:before,#launch .edition:after{background:white}
+#launch #choices button,#launch #choices :is(#openPro,#college),#launch #returnMenu{background:#1244bd;border-color:white;box-shadow:0 .3em #082682}
+#launch #choices #play{background:#119a32}
+#launch #choices #openPro{background:#ffac12;color:#101a52}
+#launch #choices #college{background:#c52a34}
+#path.personal,#path.personal main,#locker,#appearance,#collegePicker{background:#3069ff;color:white}
+#path.personal header,#path.personal #ratings,#path.personal main:has(progress) article,#path.personal .clubs button,#path.personal input{background:#103da8;color:white}
+#path.personal header{border-bottom:.24em solid #ffd42a}
+#path.personal button,#path.personal .clubs button{background:#1852db;color:white;border:.2em solid white;box-shadow:.22em .22em #092c90;border-radius:0}
+#path.personal .current,#path.personal .positions button.current,#path.personal .clubs button.current{background:#ffdc21;color:#08236f;text-shadow:none}
+#path.personal #start,#path.personal .kickoff{background:#129438;color:white}
+#path.personal progress{accent-color:#ffdd22}
+#path.personal article:nth-of-type(even){background:#164dd2}
+#gameScore{bottom:max(1.3dvh,env(safe-area-inset-bottom));top:auto}
+:is(:fullscreen,:-webkit-full-screen){background:#061946}
+@media(max-aspect-ratio:4/3){
+ html.rbMatch #gameScore{bottom:calc(50dvh - 37.5vw + 1dvh)}
+ html.rbMatch #scoreName{bottom:calc(50dvh - 24vw);font-size:2.4vw}
+}

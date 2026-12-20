@@ -43,11 +43,11 @@ function proInit(b){
 }
 function proStep(b,m){
  proBall=b
+ // Kicks use the engine power meter and aiming sweep.
+ if(m._Lo){b.pro=null;return false}
  if(b.pro===undefined)b.pro=proInit(b)
  const pro=b.pro
  if(!pro||b._Lu1)return false
- if(m._Lo===3)return false
- if(m._Lo)return proKick(b)
  const {hero,role}=pro
  if(role===1&&hero)return false
  if(b._qA===0){
@@ -92,31 +92,6 @@ function proStep(b,m){
  b._mt1=v;b._ot1=v*.35;b._kt1=false;b._Us1=v/qb._nt1
  _pt1(b,b)
  return true
-}
-function proKick(b){
- if(b._qA>2)return false
- if(b._qA===0){
- const m=_Jm(b,b,99)
- b.x=m._Vg1;b.y=m._Xg1;_Is1(b,b)
- if(++b.pro.ticks>=32){b._Rt1=50;b._qA=1}
- return true
- }
- if(b._qA===1){
- b._qA=2;_wz(b,10)
- const k=_Jm(b,b,b._J71)
- _0t1(k,b,14)
- return true
- }
- if(b._J71>0){
- const k=_Jm(b,b,b._J71)
- _Is1(b,b)
- if(Math.hypot(b.x-k.x,b.y-k.y)>12&&++b.pro.ticks<110)return true
- b._8t1=(k._H71===-1?180:0)+_OF(-1,1)*Math.max(.8,5-.4*k._as1)
- b._mt1=100*k._1u1;b._ot1=b._mt1*.4
- _2u1(b,b)
- return true
- }
- return false
 }
 function proRun(o,b){
  if(b._Lu1||o._uv1||o._wu1!==2||window.rbReplayActive)return

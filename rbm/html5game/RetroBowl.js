@@ -77589,7 +77589,7 @@ function _en1(_dm, _em) {
 							{
 									_in1(true);
 									_hn1._jn1 = _kn1();
-									_hn1._ln1 = _mn1();
+									_hn1._ln1 = rbFieldHeight();
 									_hn1.rbRatio=rbDensity();_hn1._nn1 = 2;
 									_hn1._on1 = yyfdivide(_Mm(_hn1._jn1), _Mm(_hn1._ln1));
 									_Nm(_hn1, _dm, yyfplus("Aspect Ratio = ", _Mm(_Om(_hn1._on1))));
@@ -104474,6 +104474,7 @@ function _pO(_dm, _em, _mm, _nm) {
 function _l52(_dm, _em) {
 	(_dm._m52 = _um(_dm, _Mn1));
 }
+function rbFieldHeight(){return Math.min(_mn1(),_kn1()*.75)}
 function rbDensity(){
  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight)
  return Math.min(Math.max(1,devicePixelRatio||1),1920/w,1080/h)
@@ -115705,7 +115706,7 @@ function _N7(_dm, _em) {
 	}
 	;if (yyGetBool(global._UO)) {
 			{
-					if (_dm.rbRatio!==rbDensity() || (yyGetBool(yyfnotequal(_dm._jn1, _kn1()))) || (yyGetBool(yyfnotequal(_dm._ln1, _mn1())))) {
+					if (_dm.rbRatio!==rbDensity() || (yyGetBool(yyfnotequal(_dm._jn1, _kn1()))) || (yyGetBool(yyfnotequal(_dm._ln1, rbFieldHeight())))) {
 							_en1(_dm, _em)
 					}
 					;

@@ -1,25 +1,40 @@
 (()=>{
-const screen=document.querySelector('#canvas'),chip=document.querySelector('#tv'),names=['NBC • SNF','CBS','FOX','ESPN • MNF','TNF','NFL Network','RedZone','ABC','Retro Bowl']
+const screen=document.querySelector('#canvas'),chip=document.querySelector('#tv'),names=['NBC • SNF','CBS','FOX','ESPN • MNF','TNF','Netflix','RedZone','ABC','Retro Bowl']
 let n=0,hide,frame,key,logos=0
 
 function show(){chip.hidden=false;chip.textContent=fixture?(campus?'COLLEGE FOOTBALL':names[n]):'RBM';clearTimeout(hide);hide=setTimeout(()=>chip.hidden=true,2400)}
 
-async function full(){
- try{
- if(document.fullscreenElement||document.webkitFullscreenElement){
- await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
- }else{
- const root=document.documentElement
- await (root.requestFullscreen||root.webkitRequestFullscreen).call(root,{navigationUI:'hide'})
- if(matchMedia('(pointer:coarse)').matches)await window.screen.orientation?.lock?.('landscape')
- }
- }catch{ /* Orientation lock and browser fullscreen are optional on mobile. */ }
+const inFull=()=>document.fullscreenElement||document.webkitFullscreenElement
+let settle
+function syncDisplay(){
+ const active=!!inFull()
+ document.querySelector('#full').textContent=active?'Exit fullscreen':'Fullscreen'
+ document.querySelector('#expand').textContent=active?'EXIT FULLSCREEN':'FULLSCREEN'
+ if(!active)try{window.screen.orientation?.unlock?.()}catch{}
+ clearTimeout(settle)
+ settle=setTimeout(()=>window.dispatchEvent(new Event('resize')),180)
 }
-for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,()=>{
- document.querySelector('#full').textContent=document.fullscreenElement||document.webkitFullscreenElement?'Exit fullscreen':'⛶ Fullscreen'
- requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))
-})
-const titles=['Sunday Night Football','NFL on CBS','NFL on FOX','Monday Night Football','Thursday Night Football','NFL Network','RedZone','ABC Primetime','Retro Bowl Championship']
+async function full(){
+ const root=document.documentElement
+ try{
+  if(inFull())await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  else{
+   if(root.requestFullscreen)await root.requestFullscreen({navigationUI:'hide'})
+   else if(root.webkitRequestFullscreen)await root.webkitRequestFullscreen()
+   else throw Error()
+   if(matchMedia('(pointer:coarse)').matches)try{await window.screen.orientation?.lock?.('landscape')}catch{}
+  }
+ }catch{
+  for(const id of ['full','expand'])document.getElementById(id).textContent='USE HOME SCREEN'
+  setTimeout(syncDisplay,3000)
+  return
+ }
+ syncDisplay()
+}
+for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,syncDisplay)
+for(const event of ['orientationchange','pageshow'])window.addEventListener(event,syncDisplay)
+window.visualViewport?.addEventListener('resize',()=>{clearTimeout(settle);settle=setTimeout(()=>window.dispatchEvent(new Event('resize')),150)})
+const titles=['Sunday Night Football','NFL on CBS','NFL on FOX','Monday Night Football','Thursday Night Football','Netflix','RedZone','ABC Primetime','Retro Bowl Championship']
 document.querySelector('#full').onclick=full
 const held=new Set()
 let drag=null
@@ -52,6 +67,20 @@ addEventListener('pointermove',e=>{if(e.clientY<32&&!pathPanel.open)show()})
 addEventListener('pointerdown',e=>{if(e.clientY<40&&!pathPanel.open)show()})
 for(const f of ['800 24px Barlow','700 24px BC','700 24px Teko'])document.fonts.load(f).then(()=>logos++)
 const teams={}
+function netflixMark(code,club){
+ if(code!=='LAR')return club.logo
+ if(!club.goldMark){
+  const mark=document.createElement('canvas')
+  mark.width=mark.height=320
+  const g=mark.getContext('2d')
+  g.drawImage(club.logo,0,0,320,320)
+  g.globalCompositeOperation='source-in'
+  const gold=g.createLinearGradient(0,80,0,240)
+  gold.addColorStop(0,'#ffe777');gold.addColorStop(.6,'#ffc619');gold.addColorStop(1,'#df8706')
+  g.fillStyle=gold;g.fillRect(0,0,320,320);club.goldMark=mark
+ }
+ return club.goldMark
+}
 for(const [code,,,color,,url] of RBMteams){
  const logo=new Image;logo.onload=()=>logos++;logo.src=url;teams[code]={color,logo}
 }
@@ -131,7 +160,7 @@ function venue(code){
 }
 const pools={}
 function drawFeed(league,choices){
- const key='rbmRotation58.'+league
+ const key='rbmRotation63.'+league
  let pool=pools[league]
  if(!pool)try{pool=JSON.parse(localStorage.getItem(key))}catch{}
  if(!pool||!Array.isArray(pool.bag))pool={bag:[]}
@@ -150,7 +179,7 @@ window.RBMfield=(away,home,week,year,playoffs,view)=>{
  if(fixture!==id){
  fixture=id;gameWeek=week;postseason=week>=playoffs;art=null;pending=null;previous=null;tdAt=scoredAt=-5000;resume()
  if(campus){feed=drawFeed('college',Array.from({length:18},(_,i)=>i));n=0}
- else n=drawFeed('pro',[1,2,3,4])
+ else n=drawFeed('pro',[1,2,3,4,5])
  key=null;scoreTimes.fill(-5000)
  show()
  }
@@ -354,7 +383,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  const label=scoring?down:titles[n].toUpperCase()
  const tag=gameWeek?'WK '+gameWeek:'RBM'
  // Keep the single-strip packages flat, with the clock alongside the down.
- if(![1,2,3,4].includes(n)){
+ if(![1,2,3,4,5].includes(n)){
  poly([[203,barY],[597,barY],[586,barY+23],[214,barY+23]],'#131313f5')
  poly([[203,barY],[280,barY],[289,barY+23],[214,barY+23]],accent)
  type(tag,246,barY+12,15,'#131313',55,false,'Barlow')
@@ -362,7 +391,7 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  box(526,barY+5,1,13,'#ffffff55')
  box(537,barY+9,6,6,'#ff434c',3)
  type(window.RBMweather===2?'SNOW':window.RBMweather===1?'RAIN':'LIVE',562,barY+12,13,'white',32,false,'BC')
- }else if(n!==4&&n!==2&&(scoring||window.RBMweather)){
+ }else if(n!==5&&n!==4&&n!==2&&(scoring||window.RBMweather)){
  const info=scoring?down:window.RBMweather===2?'SNOW':'RAIN'
  box(311,barY,178,23,'#12171f');box(311,barY,4,23,accent)
  type(info,402,barY+12,17,'white',158)
@@ -851,14 +880,48 @@ function paint([a,b,x,y,q,clock,down,tos,ball,records=[]]){
  type(window.rbSpot==null?'–':50-Math.abs(window.rbSpot),351,69,18,'#e3e6ef',31,false,'Barlow')
  c.restore()
  }else if(n===5){
- box(6,20,788,61,'#131313',6)
- box(6,20,91,61,'#242424',6);box(6,77,90,4,'#ee4051')
- type('NFL',51,40,27,'white',65);type('NETWORK',51,65,13,'white',74,false,'Barlow')
- team(0,97,191,20,61);team(1,289,191,20,61)
- timer(555,51,135,27)
- box(632,20,162,61,'#eeeeee')
- box(632,20,162,5,'#c01f3d')
- type(detail||possession,713,52,24,'#131313',145)
+ // Netflix: a shallow curved lower edge and a dark central clock face.
+ c.save()
+ const shell=new Path2D('M17 3 H783 Q795 3 795 15 V85 Q795 95 783 94 Q400 58 17 94 Q5 95 5 85 V15 Q5 3 17 3Z')
+ c.shadowColor='#000';c.shadowBlur=6*quality;c.shadowOffsetY=2
+ c.fillStyle='#10151d';c.fill(shell);c.shadowBlur=0;c.shadowOffsetY=0
+ c.strokeStyle='#b1b4b7';c.lineWidth=2;c.stroke(shell);c.clip(shell)
+ for(const side of [0,1]){
+  const code=normalize(String(side?b:a).replaceAll('.',''))
+  const club=teams[code]
+  c.save()
+  if(side){c.translate(800,0);c.scale(-1,1)}
+  box(5,4,286,92,club?.color||'#263c55')
+  const shade=c.createLinearGradient(0,4,0,90)
+  shade.addColorStop(0,'#ffffff20');shade.addColorStop(.45,'#0009');shade.addColorStop(1,'#0000')
+  box(5,4,286,92,shade)
+  for(let j=0;j<3;j++){
+   const u=158+j*37
+   c.strokeStyle=j<(tos[side]??3)?'#fff':'#ffffff4a';c.lineWidth=3
+   c.beginPath();c.moveTo(u,77-j*2);c.lineTo(u+33,75-j*2);c.stroke()
+  }
+  c.restore()
+  c.save()
+  c.beginPath();c.rect(side?655:5,4,140,90);c.clip()
+  c.shadowColor='#000';c.shadowBlur=4*quality
+  if(club?.logo.naturalWidth)c.drawImage(netflixMark(code,club),side?641:-5,-34,164,164)
+  c.restore()
+  scoreType(side,side?y:x,side?586:214,40,58,'#fff',99,false,'Barlow')
+  if(ball===side){
+   const u=side?519:281
+   c.save();c.shadowColor='white';c.shadowBlur=7*quality
+   poly([[u,34],[u,47],[u+(side?14:-14),40]],'white');c.restore()
+  }
+ }
+ c.restore()
+ const center=new Path2D('M289 4 H511 V92 Q400 78 289 92 Z')
+ const slate=c.createLinearGradient(0,4,0,92)
+ slate.addColorStop(0,'#11171e');slate.addColorStop(1,'#293347')
+ c.fillStyle=slate;c.fill(center)
+ type(scoring?down:detail||possession,400,23,27,'white',202,false,'Barlow')
+ type(period,321,61,20,'#ddd',47,false,'Barlow')
+ type(clock,398,60,35,'white',109,false,'Barlow')
+ type(window.rbSpot==null?'–':50-Math.abs(window.rbSpot),476,61,21,'#ddd',35,false,'Barlow')
  }else if(n===6){
  box(124,4,552,61,'#52040e',9)
  team(0,127,218,7,55);team(1,455,218,7,55,true)
